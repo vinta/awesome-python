@@ -388,10 +388,15 @@ document.addEventListener("click", function (e) {
 
 if (searchInput) {
   let searchTimer;
-  searchInput.addEventListener("input", function () {
+  function scheduleFilters(e) {
+    // An input method sends input events for text the user is still composing
+    if (e.isComposing) return;
     clearTimeout(searchTimer);
     searchTimer = setTimeout(applyFilters, 150);
-  });
+  }
+  searchInput.addEventListener("input", scheduleFilters);
+  // Chrome sends its last input event before the composition ends
+  searchInput.addEventListener("compositionend", scheduleFilters);
 
   document.addEventListener("keydown", function (e) {
     if (
