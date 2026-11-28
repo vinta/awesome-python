@@ -119,6 +119,10 @@ class TestBuild:
             '{% extends "base.html" %}{% block content %}<h1>Sponsor</h1>{% endblock %}',
             encoding="utf-8",
         )
+        (tpl_dir / "404.html").write_text(
+            '{% extends "base.html" %}{% block content %}<h1>Page not found</h1>{% endblock %}',
+            encoding="utf-8",
+        )
         (tpl_dir / "llms.txt").write_text(
             "# Awesome Python\n\nHomepage: {{ site_url }}\n\n## Categories\n\n{{ categories_md }}\n",
             encoding="utf-8",
@@ -1028,6 +1032,36 @@ class TestBuild:
             {"@type": "ListItem", "position": 1, "name": "Awesome Python", "item": "https://awesome-python.com/"},
             {"@type": "ListItem", "position": 2, "name": "Sponsorship", "item": "https://awesome-python.com/sponsorship/"},
         ]
+
+    def test_build_writes_noindex_404_page_outside_sitemap(self, tmp_path):
+        readme = textwrap.dedent("""\
+            # T
+
+            ## Projects
+
+            **Tools**
+
+            ## Widgets
+
+            - [w1](https://example.com/w1) - A widget.
+
+            # Contributing
+
+            Done.
+        """)
+        self._copy_real_templates(tmp_path)
+        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
+        build(tmp_path)
+
+        site = tmp_path / "website" / "output"
+        html = (site / "404.html").read_text(encoding="utf-8")
+        parser = HeadMetadataParser()
+        parser.feed(html)
+
+        assert parser.title.strip() == "Page not found - Awesome Python"
+        assert parser.meta_by_name["robots"] == "noindex"
+        assert "<h1>Page not found</h1>" in html
+        assert "404.html" not in (site / "sitemap.xml").read_text(encoding="utf-8")
 
     def test_build_creates_group_pages(self, tmp_path):
         readme = textwrap.dedent("""\

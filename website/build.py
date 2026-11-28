@@ -967,6 +967,17 @@ def build(repo_root: Path) -> None:
         encoding="utf-8",
     )
 
+    # GitHub Pages serves a root 404.html for every missing URL.
+    (site_dir / "404.html").write_text(
+        env.get_template("404.html").render(
+            categories=categories,
+            entries=entries,
+            total_categories=len(categories),
+            category_urls=category_urls,
+        ),
+        encoding="utf-8",
+    )
+
     subcat_to_entries: dict[str, list[TemplateEntry]] = {}
     subcat_meta: dict[str, tuple[str, str, str]] = {}  # value -> (cat_slug, sub_slug, sub_name)
     cat_slug_by_url_prefix = {f"/categories/{c['slug']}/": c["slug"] for c in categories}
