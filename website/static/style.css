@@ -1378,6 +1378,11 @@ th[data-sort].sort-asc::after {
   margin-top: 1.9rem;
 }
 
+/* The 404 page has no content below its hero, so the hero takes the spare height above the footer */
+.not-found-hero {
+  flex-grow: 1;
+}
+
 .sponsorship-section {
   --section-pad: clamp(2.75rem, 5.5vw, 4.25rem);
   padding-block: var(--section-pad);
