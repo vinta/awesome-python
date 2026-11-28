@@ -3,6 +3,7 @@ Analyze images and video with OpenCV, and train object detectors with Ultralytic
 How to choose:
 
 - Image and video processing, feature detection, and camera work: OpenCV
+- Machine vision in a factory, like inspecting labels or guiding robots: OpenCV
 - Training your own detection, segmentation, or pose model: Ultralytics
 - Clean printed text on a CPU, with the lightest setup: pytesseract
 - Rotated, noisy, or low-resolution scans, Chinese text, and tables: PaddleOCR
@@ -13,7 +14,7 @@ How to choose:
 
 ### OpenCV
 
-Start with OpenCV for image and video work: filtering, geometric transforms, feature detection, camera calibration, and video analysis. Move to Kornia when the same operations run on GPU batches inside a PyTorch model. Kornia's own README says [OpenCV wins single-image `uint8` CPU work](https://github.com/kornia/kornia#when-to-use-kornia). OpenCV's Python bindings [work on NumPy arrays](https://docs.opencv.org/4.x/d0/de3/tutorial_py_intro.html): `cv2.imread()` loads an image as one, so you can pass it straight to other NumPy-based libraries.
+Start with OpenCV for image and video work: filtering, geometric transforms, feature detection, camera calibration, and video analysis. It fits machine vision too: OpenCV's about page lists [inspecting labels in factories and helping robots pick up objects](https://opencv.org/about/) among its uses. Move to Kornia when the same operations run on GPU batches inside a PyTorch model. Kornia's own README says [OpenCV wins single-image `uint8` CPU work](https://github.com/kornia/kornia#when-to-use-kornia). OpenCV's Python bindings [work on NumPy arrays](https://docs.opencv.org/4.x/d0/de3/tutorial_py_intro.html): `cv2.imread()` loads an image as one, so you can pass it straight to other NumPy-based libraries.
 
 ### Ultralytics
 
