@@ -1248,6 +1248,7 @@ _Useful libraries or tools that don't fit in the categories above._
 
 - [blinker](https://github.com/pallets-eco/blinker) - A fast Python in-process signal/event dispatching system.
 - [boltons](https://github.com/mahmoud/boltons) - A set of pure-Python utilities.
+- [pyresilience](https://github.com/AhsanSheraz/pyresilience) - Retry, circuit breaker, timeout, bulkhead, rate limiting, and more in one decorator.
 
 ## Resources
 
