@@ -22,7 +22,7 @@
       </div>
     </div>
 
-    {%+ with nav_categories = categories %}{% include "_category_nav.html" %}{% endwith +%}
+    {%+ with nav_categories = categories, nav_keep_open = true %}{% include "_category_nav.html" %}{% endwith +%}
   </div>
 </header>
 {% endblock %}
