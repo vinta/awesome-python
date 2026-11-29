@@ -68,10 +68,10 @@
     {% block header %}{% endblock %}
     <main id="content">
       <noscript
-        ><p class="noscript-msg">
+        ><div class="noscript-msg" data-nosnippet>
           Search, sorting, and row details need JavaScript. The full list is also on
           <a href="https://github.com/vinta/awesome-python">GitHub</a>.
-        </p></noscript
+        </div></noscript
       >
       {% block content %}{% endblock %}
     </main>
