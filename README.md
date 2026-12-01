@@ -162,6 +162,7 @@ _Libraries for building AI applications, LLM integrations, and autonomous agents
   - [AstrBot](https://github.com/AstrBotDevs/AstrBot) - A multi-platform AI assistant that connects LLMs to chat apps like Telegram, Slack, and QQ, extensible with Python plugins.
 - Prompt Optimization
   - [dspy](https://github.com/stanfordnlp/dspy) - A framework for programming, not prompting, language models.
+  - [tokenslim](https://github.com/kamalmosadegh/tokenslim) - Cut LLM agent token usage with verifiable savings (2,150 → 592 tokens, −72.5% on a realistic session); audit, compress, trim and compact context.
 - Data Layer
   - [instructor](https://github.com/567-labs/instructor) - A library for extracting structured data from LLMs, powered by Pydantic.
   - [llama-index](https://github.com/run-llama/llama_index) - A toolkit for building RAG pipelines and agents over your data.
