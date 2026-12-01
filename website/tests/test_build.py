@@ -1173,6 +1173,32 @@ class TestBuild:
         assert "noindex" not in stub
         assert "old-widgets" not in (site / "sitemap.xml").read_text(encoding="utf-8")
 
+    @pytest.mark.skipif(shutil.which("node") is None, reason="node is required to run the redirect script")
+    def test_redirect_stub_keeps_query_and_fragment(self, tmp_path):
+        self._copy_real_templates(tmp_path)
+        (tmp_path / "README.md").write_text(self._REDIRECT_README, encoding="utf-8")
+        self._write_redirects(tmp_path, {"/categories/old-widgets/": "/categories/widgets/"})
+        build(tmp_path)
+
+        stub = (tmp_path / "website" / "output" / "categories" / "old-widgets" / "index.html").read_text(encoding="utf-8")
+        match = re.search(r"<script>(.*?)</script>", stub, re.DOTALL)
+        assert match
+        script = match.group(1)
+        runner = """
+const vm = require("node:vm");
+const script = require("node:fs").readFileSync(0, "utf8");
+let replaced = null;
+const location = { search: "?sort=name", hash: "#entry-w1", replace: url => { replaced = url; } };
+const context = vm.createContext({ location });
+vm.runInContext(script, context);
+const target = replaced ?? (typeof context.location === "string" ? context.location : context.location.href);
+process.stdout.write(JSON.stringify({ target, replaced: replaced !== null }));
+"""
+        result = json.loads(subprocess.run(["node", "-e", runner], input=script, capture_output=True, text=True, check=True).stdout)
+        assert result["target"] == "https://awesome-python.com/categories/widgets/?sort=name#entry-w1"
+        # replace() keeps the stub out of history, so Back does not bounce through it again
+        assert result["replaced"]
+
     def test_build_renders_category_intro_and_uses_lead_as_meta_description(self, tmp_path):
         self._copy_real_templates(tmp_path)
         (tmp_path / "README.md").write_text(self._REDIRECT_README, encoding="utf-8")
