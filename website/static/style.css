@@ -592,6 +592,8 @@ kbd {
   border-radius: 0.4rem;
   background: var(--hero-line);
   color: var(--hero-text);
+  /* "anywhere" also shrinks min-content, so long code can't widen the grid past a phone screen */
+  overflow-wrap: anywhere;
 }
 
 .jump-links {
@@ -646,6 +648,20 @@ kbd {
   display: grid;
   gap: 0.35rem;
   padding-left: 1.25rem;
+}
+
+.guide-body h3 {
+  color: var(--hero-text);
+  font-family: var(--font-display);
+  font-size: var(--display-sm);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+/* Extra space above binds each heading to the paragraph below it */
+.guide-body h3:not(:first-child) {
+  margin-block-start: 1.25rem;
 }
 
 .sponsor-band {
@@ -1360,6 +1376,11 @@ th[data-sort].sort-asc::after {
 
 .sponsorship-hero .hero-actions {
   margin-top: 1.9rem;
+}
+
+/* The 404 page has no content below its hero, so the hero takes the spare height above the footer */
+.not-found-hero {
+  flex-grow: 1;
 }
 
 .sponsorship-section {

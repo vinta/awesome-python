@@ -43,9 +43,11 @@ BUNDLED_PREFIX_RE = re.compile(r"^\(part of ")
 # Category intros name projects as their docs do, README entries by their PyPI name
 PICK_ALIASES = {
     "Airflow": "apache-airflow",
+    "AWS SDK for pandas": "awswrangler",
     "Beautiful Soup": "beautifulsoup4",
     "Cacheops": "django-cacheops",
     "Chroma": "chromadb",
+    "Colour": "colour-science",
     "Coverage.py": "coverage",
     "Django AI Skills": "django-ai-plugins",
     "Django ORM": "django.db.models",
@@ -61,6 +63,7 @@ PICK_ALIASES = {
     "Monty": "pydantic-monty",
     "OpenAI Agents SDK": "openai-agents",
     "OpenCV": "opencv-python",
+    "pgvector-python": "pgvector",
     "Playwright": "playwright-python",
     "PyAV": "av",
     "Python-Markdown": "markdown",
@@ -310,17 +313,18 @@ def link_pick_names(pick: str, slugs_by_key: dict[str, str]) -> str:
     Names match ignoring case and punctuation, so the README's PyPI-style
     "django-ninja" matches the intro's "Django Ninja".
     """
-    words = list(re.finditer(r"`[^`]*`|[^\s,]+", pick))
+    words = list(re.finditer(r"`[^`]*`|[^\s,;]+", pick))
     parts, pos, i = [], 0, 0
     while i < len(words):
         for j in range(min(len(words), i + 4), i, -1):
             start, end = words[i].start(), words[j - 1].end()
-            span = pick[start:end]
+            # A possessive like "Jinja's sandbox" links the name and leaves "'s" outside
+            span = pick[start:end].removesuffix("'s")
             slug = slugs_by_key.get(entry_name_key(span))
             # Code spans and dangling punctuation like "Django -" stay outside links
             if slug and span[0].isalnum() and span[-1].isalnum() and "," not in span and "`" not in span:
                 parts.append(f"{pick[pos:start]}[{span}](#entry-{slug})")
-                pos, i = end, j
+                pos, i = start + len(span), j
                 break
         else:
             i += 1
@@ -340,8 +344,13 @@ def link_intro_picks(text: str, entry_names: Sequence[str]) -> str:
     for i, line in enumerate(lines):
         if not line.startswith("- "):
             break
-        situation, _, pick = line.rpartition(": ")
-        lines[i] = f"{situation}: {link_pick_names(pick, slugs_by_key)}"
+        # A line can pair several situations with their picks: "- Physical units: Pint; astronomy: Astropy"
+        # A "; " that no "situation: " follows belongs to the pick
+        segments = []
+        for segment in re.split(r"; (?=[^;]*: )", line):
+            situation, sep, pick = segment.rpartition(": ")
+            segments.append(f"{situation}{sep}{link_pick_names(pick, slugs_by_key)}" if sep else segment)
+        lines[i] = "; ".join(segments)
     return head + marker + "\n".join(lines)
 
 
@@ -954,6 +963,17 @@ def build(repo_root: Path) -> None:
             hero_stats=hero_stats,
             sponsorship_description=SPONSORSHIP_DESCRIPTION,
             sponsorship_json_ld=json.dumps(build_sponsorship_json_ld(), ensure_ascii=False).replace("</", "<\\/"),
+        ),
+        encoding="utf-8",
+    )
+
+    # GitHub Pages serves a root 404.html for every missing URL.
+    (site_dir / "404.html").write_text(
+        env.get_template("404.html").render(
+            categories=categories,
+            entries=entries,
+            total_categories=len(categories),
+            category_urls=category_urls,
         ),
         encoding="utf-8",
     )

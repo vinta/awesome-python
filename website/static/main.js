@@ -104,8 +104,16 @@ function collapseAll() {
   });
 }
 
+function searchWords(text) {
+  // "+" and "#" stay in a word so "c++" and "c#" don't shrink to "c"
+  return text.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}+#]*/gu) || [];
+}
+
 function applyFilters() {
-  const query = searchInput ? searchInput.value.toLowerCase().trim() : "";
+  const queryWords = searchWords(searchInput ? searchInput.value : "");
+  // The leading space pins the query to the start of a word: "ai" must not match "toolchain"
+  const queryPhrase = " " + queryWords.join(" ");
+  const queryCompact = queryWords.join("");
   const descRowsVisible = !isIndexDocument;
   let visibleCount = 0;
 
@@ -116,18 +124,27 @@ function applyFilters() {
   orderedRows.forEach(function (row) {
     let show = true;
 
-    if (query) {
-      if (!row._searchText) {
-        let text = row.textContent.toLowerCase();
-        if (row._descRow) {
-          text += " " + row._descRow.textContent.toLowerCase();
-        }
-        if (row._expandRow) {
-          text += " " + row._expandRow.textContent.toLowerCase();
-        }
-        row._searchText = text;
+    if (queryWords.length) {
+      if (row._searchPhrase === undefined) {
+        const name = row.querySelector(".col-name a").textContent;
+        // Name, labels, description, and related projects: counts, dates, and URLs are not searched
+        const texts = [name];
+        row.querySelectorAll(".col-cat .tag").forEach(function (tag) {
+          texts.push(tag.textContent);
+        });
+        if (row._descRow) texts.push(row._descRow.textContent);
+        row._expandRow
+          .querySelectorAll(".expand-also-see a")
+          .forEach(function (link) {
+            texts.push(link.textContent);
+          });
+        row._searchPhrase = " " + searchWords(texts.join(" ")).join(" ");
+        row._searchName = searchWords(name).join("");
       }
-      show = row._searchText.includes(query);
+      show =
+        row._searchPhrase.includes(queryPhrase) ||
+        // A project name also matches mid-word, so "torch" finds pytorch
+        (queryCompact.length >= 3 && row._searchName.includes(queryCompact));
     }
 
     if (row.hidden !== !show) row.hidden = !show;
@@ -371,10 +388,15 @@ document.addEventListener("click", function (e) {
 
 if (searchInput) {
   let searchTimer;
-  searchInput.addEventListener("input", function () {
+  function scheduleFilters(e) {
+    // An input method sends input events for text the user is still composing
+    if (e.isComposing) return;
     clearTimeout(searchTimer);
     searchTimer = setTimeout(applyFilters, 150);
-  });
+  }
+  searchInput.addEventListener("input", scheduleFilters);
+  // Chrome sends its last input event before the composition ends
+  searchInput.addEventListener("compositionend", scheduleFilters);
 
   document.addEventListener("keydown", function (e) {
     if (

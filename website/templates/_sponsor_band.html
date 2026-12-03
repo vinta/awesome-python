@@ -1,5 +1,5 @@
 {% if sponsors %}
-<section class="sponsor-band" aria-labelledby="sponsor-heading">
+<section class="sponsor-band" aria-labelledby="sponsor-heading" data-nosnippet>
   <div class="section-shell sponsor-shell">
     <header class="sponsor-meta">
       <p class="section-label" id="sponsor-heading">Sponsors</p>
@@ -12,7 +12,7 @@
           class="sponsor-link"
           href="{{ sponsor.url }}"
           target="_blank"
-          rel="noopener"
+          rel="sponsored noopener"
         >
           <span class="sponsor-name">{{ sponsor.name }}</span>
         </a>

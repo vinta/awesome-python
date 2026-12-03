@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Page not found - Awesome Python{% endblock %}
+{% block description %}This page doesn't exist, or it moved. The full list is one click away.{% endblock %}
+{% block canonical_url %}https://awesome-python.com/404.html{% endblock %}
+{% block alternate_links %}{% endblock %}
+{% block extra_head %}
+<meta name="robots" content="noindex" />
+{% endblock %}
+{% block header %}
+<header class="category-hero sponsorship-hero not-found-hero">
+  <div class="hero-noise" aria-hidden="true"></div>
+
+  <div class="category-hero-shell">
+    {%+ include "_topbar.html" +%}
+
+    <div class="category-hero-copy sponsorship-hero-copy">
+      <h1>Page not found</h1>
+      <p class="category-subtitle">This page doesn't exist, or it moved. The full list is one click away.</p>
+
+      <div class="hero-actions">
+        <a href="/" class="hero-action hero-action-primary">Browse the list</a>
+      </div>
+    </div>
+
+    {%+ with nav_categories = categories, nav_keep_open = true %}{% include "_category_nav.html" %}{% endwith +%}
+  </div>
+</header>
+{% endblock %}
