@@ -33,7 +33,7 @@ Usage: python fetch_pypi_downloads_via_clickpy.py
 
 import json
 import re
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx2
@@ -83,9 +83,22 @@ def collect_names(readme_text: str) -> list[str]:
     return sorted(names)
 
 
+def download_date_filter(date_column: str) -> str:
+    """Select the 30 complete UTC dates preceding today in both download queries."""
+    today = datetime.now(UTC).date()
+    start = today - timedelta(days=30)
+    return f"{date_column} >= DATE '{start}' AND {date_column} < DATE '{today}'"
+
+
 def fetch_clickpy(names: list[str]) -> dict[str, int]:
     in_list = ", ".join(f"'{name}'" for name in names)
-    query = f"SELECT project, sum(count) AS downloads FROM pypi.pypi_downloads_per_day WHERE project IN ({in_list}) AND date >= today() - 30 GROUP BY project FORMAT JSON"
+    query = f"""
+        SELECT project, sum(count) AS downloads
+        FROM pypi.pypi_downloads_per_day
+        WHERE project IN ({in_list}) AND {download_date_filter("date")}
+        GROUP BY project
+        FORMAT JSON
+    """
     resp = httpx2.post(CLICKPY_URL, content=query, timeout=60)
     resp.raise_for_status()
     return {row["project"]: int(row["downloads"]) for row in resp.json()["data"]}

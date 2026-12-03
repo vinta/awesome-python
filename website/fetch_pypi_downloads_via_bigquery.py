@@ -28,21 +28,19 @@ import subprocess
 import sys
 from json import loads
 
-from fetch_pypi_downloads_via_clickpy import resolve
+from fetch_pypi_downloads_via_clickpy import download_date_filter, resolve
 
 MAX_BYTES_BILLED = 400_000_000_000
 
 
 def fetch_bigquery(names: list[str], dry_run: bool) -> dict[str, int]:
     in_list = ", ".join(f"'{name}'" for name in names)
-    query = (
-        "SELECT project, COUNT(*) AS downloads "
-        "FROM `bigquery-public-data.pypi.file_downloads` "
-        "WHERE DATE(timestamp) BETWEEN DATE_SUB(CURRENT_DATE(), INTERVAL 30 DAY) "
-        "AND CURRENT_DATE() "
-        f"AND project IN ({in_list}) "
-        "GROUP BY project"
-    )
+    query = f"""
+        SELECT project, COUNT(*) AS downloads
+        FROM `bigquery-public-data.pypi.file_downloads`
+        WHERE {download_date_filter("DATE(timestamp)")} AND project IN ({in_list})
+        GROUP BY project
+    """
     cmd = ["bq", "query", "--use_legacy_sql=false", "--format=json", f"--maximum_bytes_billed={MAX_BYTES_BILLED}"]
     if dry_run:
         cmd.append("--dry_run")
