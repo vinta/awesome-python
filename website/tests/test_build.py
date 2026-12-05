@@ -65,6 +65,11 @@ class HeadMetadataParser(HTMLParser):
             self.title += data
 
 
+def project_row_names(html: str) -> list[str]:
+    tbody = html.split("<tbody>", 1)[1].split("</tbody>", 1)[0]
+    return re.findall(r'<td class="col-name">\s*<a\b[^>]*>\s*([^<]+?)\s*</a\s*>', tbody)
+
+
 class TestSlugify:
     def test_simple(self):
         assert slugify("Admin Panels") == "admin-panels"
@@ -572,9 +577,7 @@ class TestBuild:
         build(tmp_path)
 
         html = (tmp_path / "website" / "output" / "index.html").read_text(encoding="utf-8")
-        # Star-sorted: high-stars (5000) before low-stars (100) before no-stars (None)
-        assert html.index("high-stars") < html.index("low-stars")
-        assert html.index("low-stars") < html.index("no-stars")
+        assert project_row_names(html) == ["high-stars", "low-stars", "no-stars"]
         assert "5,000" in html
         assert "100" in html
         assert "expand-content" in html
@@ -587,10 +590,10 @@ class TestBuild:
 
             ## Stuff
 
-            - [My-Lib](https://github.com/org/mylib) - On PyPI.
             - [no-pypi](https://example.com/none) - Not on PyPI.
             - [asyncio](https://docs.python.org/3/library/asyncio.html) - Stdlib.
             - [my-lib.thing](https://github.com/org/mylib) - (part of My-Lib) A bundled feature.
+            - [My-Lib](https://github.com/org/mylib) - On PyPI.
 
             # Contributing
 
@@ -614,7 +617,7 @@ class TestBuild:
         # Stdlib entries never show PyPI counts: the asyncio row is the backport package
         assert "26,305,454" not in html
         # Default sort: entries with download counts come first
-        assert html.index("My-Lib") < html.index("no-pypi")
+        assert project_row_names(html)[0] == "My-Lib"
         # Each no-download entry gets the badge matching why it has no count
         assert html.count('<span class="source-badge">Stdlib</span>') == 1
         assert html.count('<span class="source-badge">Bundled</span>') == 1
