@@ -200,7 +200,7 @@ class TestMainSkipsFreshCache:
         assert "0 repos to fetch" in output
         assert "Cache is up to date" in output
 
-    def test_fetches_when_cache_is_stale(self, tmp_path, monkeypatch, capsys):
+    def test_fetches_when_cache_is_stale(self, tmp_path, monkeypatch):
         from datetime import datetime, timedelta
         from unittest.mock import MagicMock
 
@@ -258,10 +258,10 @@ class TestMainSkipsFreshCache:
 
         main()
 
-        output = capsys.readouterr().out
-        assert "2 repos to fetch" in output
-        assert "Done. Fetched 2 repos" in output
         mock_client.post.assert_called_once()
+        saved = json.loads(cache_file.read_text(encoding="utf-8"))
+        assert {repo: entry["stars"] for repo, entry in saved.items()} == {"psf/requests": 53000, "vinta/awesome-python": 231000}
+        assert all(now <= datetime.fromisoformat(entry["fetched_at"]) <= datetime.now(UTC) for entry in saved.values())
 
 
 class TestMainOnFailedFetch:
