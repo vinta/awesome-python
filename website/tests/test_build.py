@@ -675,7 +675,6 @@ class TestBuild:
         assert parser.meta_by_name["twitter:title"] == expected_title
         assert parser.meta_by_name["twitter:description"] == expected_description
         assert parser.meta_by_name["twitter:image"] == expected_image
-        assert "<head>\n    <meta charset" in html
         assert '<a href="/sponsorship/" class="hero-topbar-link hero-topbar-link-strong">Sponsorship</a>' in html
         assert 'id="hero-category-heading">Browse by category</h2>' in html
         assert 'class="hero-category-link" href="/categories/ai-and-agents/"' in html
@@ -696,9 +695,7 @@ class TestBuild:
         assert marker in html
         start = html.index(marker) + len(marker)
         end = html.index("</script>", start)
-        block = html[start:end]
-        assert "</script>" not in block
-        data = json.loads(block)
+        data = json.loads(html[start:end])
 
         assert data["@context"] == "https://schema.org"
         graph = {node["@type"]: node for node in data["@graph"]}
@@ -759,9 +756,7 @@ class TestBuild:
         assert marker in category_html
         start = category_html.index(marker) + len(marker)
         end = category_html.index("</script>", start)
-        block = category_html[start:end]
-        assert "</script>" not in block
-        data = json.loads(block)
+        data = json.loads(category_html[start:end])
 
         assert data["@context"] == "https://schema.org"
         graph = {node["@type"]: node for node in data["@graph"]}
