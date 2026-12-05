@@ -1187,17 +1187,11 @@ class TestBuild:
         runner = """
 const vm = require("node:vm");
 const script = require("node:fs").readFileSync(0, "utf8");
-let replaced = null;
-const location = { search: "?sort=name", hash: "#entry-w1", replace: url => { replaced = url; } };
-const context = vm.createContext({ location });
-vm.runInContext(script, context);
-const target = replaced ?? (typeof context.location === "string" ? context.location : context.location.href);
-process.stdout.write(JSON.stringify({ target, replaced: replaced !== null }));
+const location = { search: "?sort=name&order=asc", hash: "#entry-w1", replace: url => process.stdout.write(url) };
+vm.runInNewContext(script, { location });
 """
-        result = json.loads(subprocess.run(["node", "-e", runner], input=script, capture_output=True, text=True, check=True).stdout)
-        assert result["target"] == "https://awesome-python.com/categories/widgets/?sort=name#entry-w1"
-        # replace() keeps the stub out of history, so Back does not bounce through it again
-        assert result["replaced"]
+        result = subprocess.run(["node", "-e", runner], input=script, capture_output=True, text=True, check=True)
+        assert result.stdout == "https://awesome-python.com/categories/widgets/?sort=name&order=asc#entry-w1"
 
     def test_build_renders_category_intro_and_uses_lead_as_meta_description(self, tmp_path):
         self._copy_real_templates(tmp_path)
