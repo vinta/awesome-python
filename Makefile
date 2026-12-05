@@ -4,6 +4,10 @@ export
 install:
 	uv sync --locked
 
+.PHONY: fetch fetch_github_stars fetch_pypi_downloads
+fetch:
+	$(MAKE) -j2 fetch_github_stars fetch_pypi_downloads
+
 fetch_github_stars:
 	uv run python website/fetch_github_stars.py
 
