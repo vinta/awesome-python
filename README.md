@@ -155,6 +155,7 @@ _Libraries for building AI applications, LLM integrations, and autonomous agents
 - Model Context Protocol
   - [mcp](https://github.com/modelcontextprotocol/python-sdk) - The official Python SDK for building Model Context Protocol servers and clients.
   - [fastmcp](https://github.com/PrefectHQ/fastmcp) - A high-level, Pythonic framework for building MCP servers and clients.
+  - [pypi-package-metadata-releases-mcp](https://github.com/theluckystrike/pypi-package-metadata-releases-mcp) - Zero-key MCP server for querying PyPI package metadata, release history, and dependency requirements.
 - Code Sandboxes
   - [pydantic-monty](https://github.com/pydantic/monty) - A secure Python sandbox written in Rust for running AI-written code.
 - Personal Assistants
