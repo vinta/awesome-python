@@ -5,7 +5,7 @@ How to choose:
 - Crawling a site for structured data: Scrapy
 - Pages turned into Markdown for an LLM or RAG pipeline: Crawl4AI
 - A goal an AI agent works out in a real browser: browser-use
-- A scripted browser flow with AI for the steps that break: Stagehand
+- Markdown or structured data from a hosted API, with no crawler to run: firecrawl-py
 - Selectors that still find elements after a redesign: Scrapling
 - HTML you already have, converted to Markdown: markdownify
 - RSS, Atom, and JSON feeds: feedparser
@@ -21,11 +21,11 @@ Pick Crawl4AI when the pages you crawl go into an LLM or a RAG pipeline: it [tur
 
 ### browser-use
 
-Pick browser-use when you know the goal but not the steps: you give it a task, and [the agent completes it in a real browser](https://docs.browser-use.com/open-source/introduction). If you can script most of the flow yourself, Stagehand fits better. Start with `Agent('<task>').run_sync()`. [The task is the agent's only instruction](https://docs.browser-use.com/open-source/agent#writing-tasks), so say where to start and what done looks like. Keep passwords out of the task text, and [pass them as secrets the agent types without seeing](https://docs.browser-use.com/open-source/secrets).
+Pick browser-use when you know the goal but not the steps: you give it a task, and [the agent completes it in a real browser](https://docs.browser-use.com/open-source/introduction). Start with `Agent('<task>').run_sync()`. [The task is the agent's only instruction](https://docs.browser-use.com/open-source/agent#writing-tasks), so say where to start and what done looks like. Keep passwords out of the task text, and [pass them as secrets the agent types without seeing](https://docs.browser-use.com/open-source/secrets).
 
-### Stagehand
+### Firecrawl
 
-Pick Stagehand when you can script a browser flow and want AI only for the steps that break when a page changes. [One script mixes AI calls like `act()` and `extract()` with plain page calls](https://docs.stagehand.dev/first-steps/introduction). Its docs recommend [one instruction per action](https://docs.stagehand.dev/best-practices/prompting-best-practices#break-work-into-steps), so you can debug and cache each step by itself. [Pass passwords as variables](https://docs.stagehand.dev/best-practices/prompting-best-practices#protect-sensitive-data), so the model sees only their names.
+Pick Firecrawl when you want pages as Markdown or structured data and don't want to run the crawler yourself. Its API [handles proxies, rate limits, and JavaScript-rendered pages](https://docs.firecrawl.dev/features/scrape). Start with `scrape()`. You can self-host it, but its docs say to [start with the cloud service unless infrastructure control is worth the operational work](https://docs.firecrawl.dev/contributing/open-source-or-cloud). To run the crawler inside your own Python code, pick Crawl4AI.
 
 ### Scrapling
 
