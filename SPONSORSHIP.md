@@ -56,6 +56,7 @@ Sponsor links carry UTM tags, so clicks show up in your own analytics as `awesom
 
 - [Warp](https://www.warp.dev/) - The terminal for modern developers.
 - [pyr](https://pyrun.dev) - Zero-config Python project manager.
+- [PyUiBuilder](https://pyuibuilder.com/) - Build your Python GUIs like Canva using drag and drop.
 
 ## Editorial Independence
 
