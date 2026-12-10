@@ -1181,6 +1181,7 @@ _Libraries for storing and parsing configuration options._
 - [pydantic-settings](https://github.com/pydantic/pydantic-settings) - Settings management using Pydantic models with validation, loading from environment variables and secrets files.
 - [hydra-core](https://github.com/hydra-ecosystem/hydra) - Hydra is a framework for elegantly configuring complex applications.
 - [dynaconf](https://github.com/dynaconf/dynaconf) - Dynaconf is a configuration manager with plugins for Django and Flask.
+- [dature](https://github.com/reagento/dature) - Type-safe configuration loader for dataclasses from files, env vars, and secret stores.
 
 **Security**
 
