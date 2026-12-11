@@ -452,6 +452,7 @@ _Libraries for connecting and operating databases._
 - MySQL - [awesome-mysql](https://github.com/shlomi-noach/awesome-mysql)
   - [pymysql](https://github.com/PyMySQL/PyMySQL) - A pure-Python MySQL and MariaDB client library, based on PEP 249.
   - [mysqlclient](https://github.com/PyMySQL/mysqlclient) - MySQL and MariaDB connector ([MySQLdb1](https://github.com/farcepest/MySQLdb1) fork).
+  - [rustmy](https://github.com/M4RC0Sx/rustmy) - A MySQL and MariaDB driver written in Rust, with DB-API 2.0 and asyncio APIs.
 - PostgreSQL - [awesome-postgres](https://github.com/dhamaniasad/awesome-postgres)
   - [psycopg](https://github.com/psycopg/psycopg) - A PostgreSQL adapter for Python, the successor to psycopg2.
   - [asyncpg](https://github.com/MagicStack/asyncpg) - A fast PostgreSQL database client library for Python/asyncio.
