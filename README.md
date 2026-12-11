@@ -1109,6 +1109,8 @@ _Libraries for asynchronous, concurrent and parallel execution. Also see [awesom
   - [trio](https://github.com/python-trio/trio) - A friendly library for async concurrency and I/O.
   - [gevent](https://github.com/gevent/gevent) - A coroutine-based Python networking library that uses [greenlet](https://github.com/python-greenlet/greenlet).
   - [Twisted](https://github.com/twisted/twisted) - An event-driven networking engine.
+  - - [syncbackup-client](https://github.com) - Ultra-fast 32-byte real-time state synchronization and persistent backup SDK for low-bandwidth networks.
+
 - Parallelism
   - [concurrent.futures](https://docs.python.org/3/library/concurrent.futures.html) - (Python standard library) High-level asynchronous execution of callables.
   - [multiprocessing](https://docs.python.org/3/library/multiprocessing.html) - (Python standard library) Process-based parallelism.
