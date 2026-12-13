@@ -53,12 +53,13 @@ def test_full_review_can_park_a_previous_verdict(scan, rejected):
     assert "Example/Project" in review
     assert ("rejected" if rejected else "screened out") in review
 
-    module.LEDGER.write_text(history + "example/project\t2026-10-16\tparked\n")
+    parked_history = history + "example/project\t2026-10-16\tparked\n"
+    module.LEDGER.write_text(parked_history)
     if rejected:
         module.REGISTER.write_text("## Rejected Additions\n")
 
     assert "Example/Project" in run().out
-    assert module.LEDGER.read_text().startswith(history)
+    assert module.LEDGER.read_text() == parked_history
 
 
 @pytest.mark.parametrize("decision", ["screen", "reject"])
