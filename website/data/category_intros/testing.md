@@ -7,6 +7,7 @@ How to choose:
 - Running your tests across Python versions: tox, or Nox to write the setup in Python
 - New browser tests: Playwright
 - Staying on Selenium: Selenium, or SeleniumBase for built-in waits and a pytest runner
+- A scripted browser flow with AI for the steps that break: Stagehand
 - Load tests written in Python: Locust
 - Benchmarks inside your pytest suite: pytest-benchmark
 - Tests generated from an API schema: Schemathesis
@@ -43,6 +44,10 @@ Pick Playwright for new end-to-end browser tests: it was [created specifically](
 ### Selenium
 
 Keep Selenium for an existing Selenium suite. It implements [the W3C WebDriver specification](https://www.selenium.dev/documentation/), so the same code runs in every major browser, and Selenium Manager handles the browser drivers for you. By default, Selenium doesn't wait for an element that hasn't loaded yet. Its docs call [explicit waits](https://www.selenium.dev/documentation/webdriver/waits/) a great choice to name the exact condition each step waits for.
+
+### Stagehand
+
+Pick Stagehand when you can script a browser flow and want AI only for the steps that break when a page changes. [One script mixes AI calls like `act()` and `extract()` with plain page calls](https://docs.stagehand.dev/first-steps/introduction). Its docs recommend [one instruction per action](https://docs.stagehand.dev/best-practices/prompting-best-practices#break-work-into-steps), so you can debug and cache each step by itself. [Pass passwords as variables](https://docs.stagehand.dev/best-practices/prompting-best-practices#protect-sensitive-data), so the model sees only their names.
 
 ### SeleniumBase
 

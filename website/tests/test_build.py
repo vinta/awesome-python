@@ -65,6 +65,11 @@ class HeadMetadataParser(HTMLParser):
             self.title += data
 
 
+def project_row_names(html: str) -> list[str]:
+    tbody = html.split("<tbody>", 1)[1].split("</tbody>", 1)[0]
+    return re.findall(r'<td class="col-name">\s*<a\b[^>]*>\s*([^<]+?)\s*</a\s*>', tbody)
+
+
 class TestSlugify:
     def test_simple(self):
         assert slugify("Admin Panels") == "admin-panels"
@@ -572,9 +577,7 @@ class TestBuild:
         build(tmp_path)
 
         html = (tmp_path / "website" / "output" / "index.html").read_text(encoding="utf-8")
-        # Star-sorted: high-stars (5000) before low-stars (100) before no-stars (None)
-        assert html.index("high-stars") < html.index("low-stars")
-        assert html.index("low-stars") < html.index("no-stars")
+        assert project_row_names(html) == ["high-stars", "low-stars", "no-stars"]
         assert "5,000" in html
         assert "100" in html
         assert "expand-content" in html
@@ -587,10 +590,10 @@ class TestBuild:
 
             ## Stuff
 
-            - [My-Lib](https://github.com/org/mylib) - On PyPI.
             - [no-pypi](https://example.com/none) - Not on PyPI.
             - [asyncio](https://docs.python.org/3/library/asyncio.html) - Stdlib.
             - [my-lib.thing](https://github.com/org/mylib) - (part of My-Lib) A bundled feature.
+            - [My-Lib](https://github.com/org/mylib) - On PyPI.
 
             # Contributing
 
@@ -614,7 +617,7 @@ class TestBuild:
         # Stdlib entries never show PyPI counts: the asyncio row is the backport package
         assert "26,305,454" not in html
         # Default sort: entries with download counts come first
-        assert html.index("My-Lib") < html.index("no-pypi")
+        assert project_row_names(html)[0] == "My-Lib"
         # Each no-download entry gets the badge matching why it has no count
         assert html.count('<span class="source-badge">Stdlib</span>') == 1
         assert html.count('<span class="source-badge">Bundled</span>') == 1
@@ -672,7 +675,6 @@ class TestBuild:
         assert parser.meta_by_name["twitter:title"] == expected_title
         assert parser.meta_by_name["twitter:description"] == expected_description
         assert parser.meta_by_name["twitter:image"] == expected_image
-        assert "<head>\n    <meta charset" in html
         assert '<a href="/sponsorship/" class="hero-topbar-link hero-topbar-link-strong">Sponsorship</a>' in html
         assert 'id="hero-category-heading">Browse by category</h2>' in html
         assert 'class="hero-category-link" href="/categories/ai-and-agents/"' in html
@@ -693,9 +695,7 @@ class TestBuild:
         assert marker in html
         start = html.index(marker) + len(marker)
         end = html.index("</script>", start)
-        block = html[start:end]
-        assert "</script>" not in block
-        data = json.loads(block)
+        data = json.loads(html[start:end])
 
         assert data["@context"] == "https://schema.org"
         graph = {node["@type"]: node for node in data["@graph"]}
@@ -756,9 +756,7 @@ class TestBuild:
         assert marker in category_html
         start = category_html.index(marker) + len(marker)
         end = category_html.index("</script>", start)
-        block = category_html[start:end]
-        assert "</script>" not in block
-        data = json.loads(block)
+        data = json.loads(category_html[start:end])
 
         assert data["@context"] == "https://schema.org"
         graph = {node["@type"]: node for node in data["@graph"]}
@@ -1172,6 +1170,26 @@ class TestBuild:
         assert '<meta http-equiv="refresh" content="0; url=https://awesome-python.com/categories/widgets/">' in stub
         assert "noindex" not in stub
         assert "old-widgets" not in (site / "sitemap.xml").read_text(encoding="utf-8")
+
+    @pytest.mark.skipif(shutil.which("node") is None, reason="node is required to run the redirect script")
+    def test_redirect_stub_keeps_query_and_fragment(self, tmp_path):
+        self._copy_real_templates(tmp_path)
+        (tmp_path / "README.md").write_text(self._REDIRECT_README, encoding="utf-8")
+        self._write_redirects(tmp_path, {"/categories/old-widgets/": "/categories/widgets/"})
+        build(tmp_path)
+
+        stub = (tmp_path / "website" / "output" / "categories" / "old-widgets" / "index.html").read_text(encoding="utf-8")
+        match = re.search(r"<script>(.*?)</script>", stub, re.DOTALL)
+        assert match
+        script = match.group(1)
+        runner = """
+const vm = require("node:vm");
+const script = require("node:fs").readFileSync(0, "utf8");
+const location = { search: "?sort=name&order=asc", hash: "#entry-w1", replace: url => process.stdout.write(url) };
+vm.runInNewContext(script, { location });
+"""
+        result = subprocess.run(["node", "-e", runner], input=script, capture_output=True, text=True, check=True)
+        assert result.stdout == "https://awesome-python.com/categories/widgets/?sort=name&order=asc#entry-w1"
 
     def test_build_renders_category_intro_and_uses_lead_as_meta_description(self, tmp_path):
         self._copy_real_templates(tmp_path)

@@ -200,7 +200,7 @@ class TestMainSkipsFreshCache:
         assert "0 repos to fetch" in output
         assert "Cache is up to date" in output
 
-    def test_fetches_when_cache_is_stale(self, tmp_path, monkeypatch, capsys):
+    def test_fetches_when_cache_is_stale(self, tmp_path, monkeypatch):
         from datetime import datetime, timedelta
         from unittest.mock import MagicMock
 
@@ -258,10 +258,10 @@ class TestMainSkipsFreshCache:
 
         main()
 
-        output = capsys.readouterr().out
-        assert "2 repos to fetch" in output
-        assert "Done. Fetched 2 repos" in output
         mock_client.post.assert_called_once()
+        saved = json.loads(cache_file.read_text(encoding="utf-8"))
+        assert {repo: entry["stars"] for repo, entry in saved.items()} == {"psf/requests": 53000, "vinta/awesome-python": 231000}
+        assert all(now <= datetime.fromisoformat(entry["fetched_at"]) <= datetime.now(UTC) for entry in saved.values())
 
 
 class TestMainOnFailedFetch:
@@ -326,3 +326,25 @@ class TestMainOnFailedFetch:
         cache_file, code = self._run(tmp_path, monkeypatch, cache=restored, response=self._http_502())
         assert code == 1
         assert json.loads(cache_file.read_text(encoding="utf-8")) == restored
+
+    def _graphql_200(self, body):
+        from unittest.mock import MagicMock
+
+        response = MagicMock()
+        response.json.return_value = body
+        return response
+
+    def test_rate_limited_200_fails_and_keeps_a_restored_cache(self, tmp_path, monkeypatch, capsys):
+        restored = {"psf/requests": {"stars": 52000, "owner": "psf", "last_commit_at": "2025-01-01T00:00:00+00:00", "fetched_at": "2025-01-01T00:00:00+00:00"}}
+        response = self._graphql_200({"errors": [{"type": "RATE_LIMITED", "message": "API rate limit exceeded"}]})
+        cache_file, code = self._run(tmp_path, monkeypatch, cache=restored, response=response)
+        assert code == 1
+        assert json.loads(cache_file.read_text(encoding="utf-8")) == restored
+        assert "deleted/private/renamed" not in capsys.readouterr().out
+
+    def test_null_data_fails_cleanly(self, tmp_path, monkeypatch):
+        # A GraphQL execution error returns "data": null rather than leaving the key out
+        response = self._graphql_200({"data": None, "errors": [{"message": "Something went wrong while executing your query."}]})
+        cache_file, code = self._run(tmp_path, monkeypatch, cache=None, response=response)
+        assert code == 1
+        assert not cache_file.exists()

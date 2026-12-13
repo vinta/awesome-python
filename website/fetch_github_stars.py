@@ -32,6 +32,10 @@ GITHUB_OWNER_RE = re.compile(r"^[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?$")
 GITHUB_NAME_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]*$")
 
 
+class GraphQLQueryError(Exception):
+    """A GraphQL response with no data, so no repo in the batch was looked up."""
+
+
 def extract_github_repos(text: str) -> set[str]:
     """Extract unique owner/repo pairs from GitHub URLs in markdown text."""
     repos = set()
@@ -98,7 +102,11 @@ def fetch_batch(repos: Sequence[str], client: httpx2.Client) -> dict[str, dict]:
     if "errors" in result:
         for err in result["errors"]:
             print(f"  Warning: {err.get('message', err)}", file=sys.stderr)
-    data = result.get("data", {})
+    # Per-repo misses arrive as null aliases inside data. A response with no data
+    # at all (a 200 rate limit, or "data": null on an execution error) looked up nothing.
+    data = result.get("data")
+    if not data:
+        raise GraphQLQueryError("; ".join(str(err.get("message", err)) for err in result.get("errors", [])) or "response has no data")
     return parse_graphql_response(data, repos)
 
 
@@ -160,6 +168,11 @@ def main() -> None:
                 if e.response.status_code == 401:
                     print("Error: Invalid GITHUB_TOKEN.", file=sys.stderr)
                     sys.exit(1)
+                print("Saving partial cache and exiting.", file=sys.stderr)
+                save_cache(cache)
+                sys.exit(1)
+            except GraphQLQueryError as e:
+                print(f"GraphQL query failed: {e}", file=sys.stderr)
                 print("Saving partial cache and exiting.", file=sys.stderr)
                 save_cache(cache)
                 sys.exit(1)
