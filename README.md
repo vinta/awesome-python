@@ -283,6 +283,7 @@ _Traditional full stack web frameworks. Also see [Web APIs](#web-apis)._
   - [starlette](https://github.com/Kludex/starlette) - A lightweight ASGI framework and toolkit for building high-performance async services.
   - [tornado](https://github.com/tornadoweb/tornado) - A web framework and asynchronous networking library.
   - [litestar](https://github.com/litestar-org/litestar) - Production-ready, capable and extensible ASGI web framework.
+  - [sanic](https://github.com/sanic-org/sanic) - A fast, asynchronous web framework and server with a Flask-like API.
   - [reflex](https://github.com/reflex-dev/reflex) - A framework for building reactive, full-stack web applications entirely with Python.
 
 ### Web APIs
