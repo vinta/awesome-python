@@ -204,6 +204,7 @@ _Frameworks for neural networks and deep learning. Also see [awesome-deep-learni
 - Reinforcement Learning
   - [gymnasium](https://github.com/Farama-Foundation/Gymnasium) - A standard API for reinforcement learning environments with popular reference environments ([gym](https://github.com/openai/gym) successor).
   - [stable-baselines3](https://github.com/DLR-RM/stable-baselines3) - PyTorch implementations of Stable Baselines (deep) reinforcement learning algorithms.
+  - [torchrl](https://github.com/pytorch/rl) - PyTorch's modular library for building reinforcement learning systems.
 
 ### Machine Learning
 
