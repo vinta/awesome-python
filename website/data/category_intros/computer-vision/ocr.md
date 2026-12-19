@@ -8,7 +8,7 @@ How to choose:
 
 ### pytesseract
 
-To find "TOTAL" on a receipt, search the text from [pytesseract's `image_to_string()`](https://github.com/madmaze/pytesseract#usage). To highlight it on the scan, get the word's [bounding box](https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html#tsv-output) from `image_to_data()`.
+To highlight "TOTAL" on a receipt, use [pytesseract's `image_to_data()`](https://github.com/madmaze/pytesseract#usage). Find "TOTAL" in the `text` column and use the [bounding box on the same row](https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html#tsv-output).
 
 ### EasyOCR
 
