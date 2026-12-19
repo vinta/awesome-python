@@ -159,6 +159,7 @@ _Libraries for building AI applications, LLM integrations, and autonomous agents
 - Personal Assistants
   - [hermes-agent](https://github.com/NousResearch/hermes-agent) - An adaptive personal AI assistant that grows with you.
   - [AstrBot](https://github.com/AstrBotDevs/AstrBot) - A multi-platform AI assistant that connects LLMs to chat apps like Telegram, Slack, and QQ, extensible with Python plugins.
+  - [freefall](https://github.com/walidboulanouar/freefall) - A voice and screen agent for macOS that works with any model.
 - Prompt Optimization
   - [dspy](https://github.com/stanfordnlp/dspy) - A framework for programming, not prompting, language models.
 - Data Layer
