@@ -38,6 +38,8 @@ class ParsedSection(TypedDict):
     description: str  # plain text, links resolved to text
     description_html: str  # inline HTML, properly escaped
     entries: list[ParsedEntry]
+    lines: tuple[int, int]  # Markdown source ranges are zero-based and end-exclusive
+    subcategory_lines: dict[str, tuple[int, int]]
     entry_count: int
 
 
@@ -184,6 +186,7 @@ def _extract_description_html(inline: SyntaxTreeNode, first_link: SyntaxTreeNode
 
 def _parse_list_entries(
     bullet_list: SyntaxTreeNode,
+    subcategory_lines: dict[str, tuple[int, int]],
     *,
     subcategory: str = "",
 ) -> list[ParsedEntry]:
@@ -215,7 +218,9 @@ def _parse_list_entries(
             label = _SUBCAT_TRAILING_RE.sub("", render_inline_text(pre_link)) if pre_link else render_inline_text(inline.children)
             nested = _find_child(list_item, "bullet_list")
             if nested:
-                entries.extend(_parse_list_entries(nested, subcategory=label))
+                assert list_item.map is not None
+                subcategory_lines[label] = list_item.map
+                entries.extend(_parse_list_entries(nested, subcategory_lines, subcategory=label))
             continue
 
         name = render_inline_text(first_link.children)
@@ -252,22 +257,26 @@ def _parse_list_entries(
     return entries
 
 
-def _parse_section_entries(content_nodes: list[SyntaxTreeNode]) -> list[ParsedEntry]:
-    """Extract all entries from a section's content nodes."""
+def _parse_section_entries(content_nodes: list[SyntaxTreeNode]) -> tuple[list[ParsedEntry], dict[str, tuple[int, int]]]:
+    """Extract all entries and the source range of each subcategory, including its label."""
     entries: list[ParsedEntry] = []
+    subcategory_lines: dict[str, tuple[int, int]] = {}
     for node in content_nodes:
         if node.type == "bullet_list":
-            entries.extend(_parse_list_entries(node))
-    return entries
+            entries.extend(_parse_list_entries(node, subcategory_lines))
+    return entries, subcategory_lines
 
 
-def _build_section(name: str, body: list[SyntaxTreeNode]) -> ParsedSection:
+def _build_section(heading: SyntaxTreeNode, body: list[SyntaxTreeNode]) -> ParsedSection:
     """Build a ParsedSection from a heading name and its body nodes."""
+    name = _heading_text(heading)
+    last_node = body[-1] if body else heading
+    assert heading.map is not None and last_node.map is not None
     desc_children = _extract_description_children(body)
     desc = render_inline_text(desc_children) if desc_children else ""
     desc_html = render_inline_html(desc_children) if desc_children else ""
     content_nodes = body[1:] if desc_children else body
-    entries = _parse_section_entries(content_nodes)
+    entries, subcategory_lines = _parse_section_entries(content_nodes)
     entry_count = len(entries) + sum(len(e["also_see"]) for e in entries)
     return ParsedSection(
         name=name,
@@ -275,6 +284,8 @@ def _build_section(name: str, body: list[SyntaxTreeNode]) -> ParsedSection:
         description=desc,
         description_html=desc_html,
         entries=entries,
+        lines=(heading.map[0], last_node.map[1]),
+        subcategory_lines=subcategory_lines,
         entry_count=entry_count,
     )
 
@@ -310,15 +321,15 @@ def _parse_grouped_sections(
     groups: list[ParsedGroup] = []
     current_group_name: str | None = None
     current_group_cats: list[ParsedSection] = []
-    current_cat_name: str | None = None
+    current_heading: SyntaxTreeNode | None = None
     current_cat_body: list[SyntaxTreeNode] = []
 
     def flush_cat() -> None:
-        nonlocal current_cat_name
-        if current_cat_name is None:
+        nonlocal current_heading
+        if current_heading is None:
             return
-        current_group_cats.append(_build_section(current_cat_name, current_cat_body))
-        current_cat_name = None
+        current_group_cats.append(_build_section(current_heading, current_cat_body))
+        current_heading = None
 
     def flush_group() -> None:
         nonlocal current_group_name, current_group_cats
@@ -343,9 +354,9 @@ def _parse_grouped_sections(
             current_cat_body = []
         elif node.type == "heading" and node.tag in ("h2", "h3"):
             flush_cat()
-            current_cat_name = _heading_text(node)
+            current_heading = node
             current_cat_body = []
-        elif current_cat_name is not None:
+        elif current_heading is not None:
             current_cat_body.append(node)
 
     flush_cat()

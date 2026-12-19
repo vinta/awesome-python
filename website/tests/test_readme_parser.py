@@ -352,7 +352,7 @@ def _content_nodes(md_text: str) -> list[SyntaxTreeNode]:
 class TestParseSectionEntries:
     def test_flat_entries(self):
         nodes = _content_nodes("- [django](https://example.com/d) - A web framework.\n- [flask](https://example.com/f) - A micro framework.\n")
-        entries = _parse_section_entries(nodes)
+        entries, _ = _parse_section_entries(nodes)
         assert len(entries) == 2
         assert entries[0]["name"] == "django"
         assert entries[0]["url"] == "https://example.com/d"
@@ -362,14 +362,15 @@ class TestParseSectionEntries:
 
     def test_link_only_entry(self):
         nodes = _content_nodes("- [tool](https://x.com)\n")
-        entries = _parse_section_entries(nodes)
+        entries, _ = _parse_section_entries(nodes)
         assert len(entries) == 1
         assert entries[0]["name"] == "tool"
         assert entries[0]["description"] == ""
 
     def test_subcategorized_entries(self):
         nodes = _content_nodes("- Algorithms\n  - [algos](https://x.com/a) - Algo lib.\n  - [sorts](https://x.com/s) - Sort lib.\n- Design Patterns\n  - [patterns](https://x.com/p) - Pattern lib.\n")
-        entries = _parse_section_entries(nodes)
+        entries, ranges = _parse_section_entries(nodes)
+        assert ranges == {"Algorithms": (0, 3), "Design Patterns": (3, 5)}
         assert len(entries) == 3
         assert entries[0]["name"] == "algos"
         assert entries[2]["name"] == "patterns"
@@ -380,7 +381,7 @@ class TestParseSectionEntries:
             "  - [mysqlclient](https://example.com/mysqlclient) - MySQL connector.\n"
             "  - [pymysql](https://example.com/pymysql) - Pure Python MySQL driver.\n"
         )
-        entries = _parse_section_entries(nodes)
+        entries, _ = _parse_section_entries(nodes)
         # awesome-mysql is a subcategory label, not an entry
         assert len(entries) == 2
         names = [e["name"] for e in entries]
@@ -394,7 +395,7 @@ class TestParseSectionEntries:
             "  - [awesome-asyncio](https://github.com/timofurrer/awesome-asyncio)\n"
             "- [trio](https://github.com/python-trio/trio) - Friendly async.\n"
         )
-        entries = _parse_section_entries(nodes)
+        entries, _ = _parse_section_entries(nodes)
         assert len(entries) == 2
         assert entries[0]["name"] == "asyncio"
         assert len(entries[0]["also_see"]) == 1
@@ -425,7 +426,7 @@ class TestParseSectionEntries:
 
     def test_description_html_escapes_xss(self):
         nodes = _content_nodes("- [lib](https://x.com) - A <script>alert(1)</script> lib.\n")
-        entries = _parse_section_entries(nodes)
+        entries, _ = _parse_section_entries(nodes)
         assert "<script>" not in entries[0]["description"]
         assert "&lt;script&gt;" in entries[0]["description"]
 
