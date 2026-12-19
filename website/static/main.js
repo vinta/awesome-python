@@ -109,7 +109,12 @@ function searchWords(text) {
   return text.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}+#]*/gu) || [];
 }
 
+let searchTimer;
+
 function applyFilters() {
+  clearTimeout(searchTimer);
+  searchTimer = undefined;
+
   const queryWords = searchWords(searchInput ? searchInput.value : "");
   // The leading space pins the query to the start of a word: "ai" must not match "toolchain"
   const queryPhrase = " " + queryWords.join(" ");
@@ -358,11 +363,16 @@ function revealTableTarget(hash) {
   }
   // Sorting flattens the groups. Restore them before deciding whether the search needs clearing.
   const groupRow = target.closest(".group-row");
-  if (!groupRow || !groupRow.hidden) return;
+  if (!groupRow) return;
   if (activeSort.col !== "editorial") {
     activeSort = defaultSort;
     sortRows();
     updateSortIndicators();
+  } else if (searchTimer) {
+    // Back can run before the latest search has updated the group rows
+    applyFilters();
+  } else if (!groupRow.hidden) {
+    return;
   }
   if (groupRow.hidden && searchInput) {
     searchInput.value = "";
@@ -391,7 +401,6 @@ document.addEventListener("click", function (e) {
 });
 
 if (searchInput) {
-  let searchTimer;
   function scheduleFilters(e) {
     // An input method sends input events for text the user is still composing
     if (e.isComposing) return;
