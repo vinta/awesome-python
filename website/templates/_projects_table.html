@@ -1,5 +1,5 @@
 {% macro projects_table(count, scope, editorial=false) %}
-  <div class="controls section-shell">
+  <div class="controls section-shell" data-nosnippet>
     <h2 class="sr-only">Search and filter</h2>
     <div class="search-wrap">
       <svg
@@ -64,7 +64,7 @@
     </table>
   </div>
 
-  <div class="no-results" hidden>
+  <div class="no-results" hidden data-nosnippet>
     <p>No projects match your search.</p>
     <p class="no-results-hint">
       Try a broader term, or
