@@ -482,6 +482,34 @@ class TestBuild:
         assert llms_txt != readme
         assert "# Contributing" not in llms_txt
 
+    def test_llms_links_each_use_case_under_its_own_category(self, tmp_path):
+        readme = textwrap.dedent("""\
+            # Awesome Python
+
+            ## Categories
+
+            - [Database Drivers](#database-drivers)
+            - [ORM](#orm)
+
+            ## Projects
+
+            ### Database Drivers
+
+            - NoSQL Databases - [More](https://example.com/more)
+              - [driver](https://example.com/driver) - A driver.
+
+            ### ORM
+
+            - NoSQL Databases
+              - [mapper](https://example.com/mapper) - A mapper.
+        """)
+        self._make_repo(tmp_path, readme)
+        build(tmp_path)
+
+        text = (tmp_path / "website" / "output" / "llms.txt").read_text(encoding="utf-8")
+        assert "- [NoSQL Databases](https://awesome-python.com/categories/database-drivers/nosql-databases/) - [More](https://example.com/more)\n  - [driver]" in text
+        assert "- [NoSQL Databases](https://awesome-python.com/categories/orm/nosql-databases/)\n  - [mapper]" in text
+
     def test_homepage_sponsor_link_tags_website_clicks(self, tmp_path):
         readme = textwrap.dedent("""\
             # Awesome Python

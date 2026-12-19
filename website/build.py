@@ -615,15 +615,18 @@ def github_markdown_anchor(text: str) -> str:
     return f"#{anchor}"
 
 
-def link_llms_category_index_to_canonical_pages(markdown: str, categories: Sequence[ParsedSection]) -> str:
-    """Point the README-derived category index at canonical category pages."""
+def link_llms_categories(readme_text: str, categories: Sequence[ParsedSection]) -> str:
+    """Link the category index and use-case labels to their canonical pages."""
+    # Subcategory line numbers refer to the full README, before we trim it for llms.txt.
+    lines = readme_text.splitlines(keepends=True)
     category_urls = {}
     for category in categories:
         public_url = category_public_url(category)
         category_urls[f"#{category['slug']}"] = public_url
         category_urls[github_markdown_anchor(category["name"])] = public_url
-    lines = markdown.splitlines(keepends=True)
-    out: list[str] = []
+        for name, (start, _) in category["subcategory_lines"].items():
+            url = subcategory_public_url(category["slug"], slugify(name))
+            lines[start] = lines[start].replace(name, f"[{name}]({url})", 1)
 
     def replace_link(match: re.Match[str]) -> str:
         target = match.group(2)
@@ -632,10 +635,7 @@ def link_llms_category_index_to_canonical_pages(markdown: str, categories: Seque
             return match.group(0)
         return match.group(0).replace(f"({target})", f"({url})", 1)
 
-    for line in lines:
-        out.append(MARKDOWN_LINK_RE.sub(replace_link, line))
-
-    return "".join(out)
+    return "".join(MARKDOWN_LINK_RE.sub(replace_link, line) for line in lines)
 
 
 def link_description_anchors_to_category_pages(categories: Sequence[ParsedSection]) -> None:
@@ -665,11 +665,9 @@ def build_llms_txt(
     total_entries: int,
 ) -> str:
     """Render the llms.txt entry point with the curated category shortlist."""
+    linked_readme = link_llms_categories(readme_text, categories)
     categories_md = annotate_entries_with_stats(
-        link_llms_category_index_to_canonical_pages(
-            extract_categories_body(readme_text).rstrip(),
-            categories,
-        ),
+        extract_categories_body(linked_readme).rstrip(),
         stars_data,
         downloads_data,
     )
