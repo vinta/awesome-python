@@ -377,6 +377,7 @@ window.addEventListener("hashchange", function () {
 });
 
 document.addEventListener("click", function (e) {
+  if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const link = e.target.closest('a[href*="#"]');
   if (!link || link.pathname !== location.pathname) return;
   revealTableTarget(link.hash);
