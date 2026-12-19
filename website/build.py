@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build a single-page HTML site from README.md for the awesome-python website."""
 
+import hashlib
 import json
 import re
 import shutil
@@ -10,7 +11,7 @@ from collections import Counter
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TypedDict
+from typing import TypedDict, cast
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from jinja2 import Environment, FileSystemLoader
@@ -881,6 +882,12 @@ def build(repo_root: Path) -> None:
         shutil.rmtree(site_dir)
     site_dir.mkdir(parents=True)
 
+    shutil.copytree(website / "static", site_dir / "static")
+    main_js = site_dir / "static" / "main.js"
+    # Jinja's inferred globals type only includes its built-in functions.
+    template_globals = cast(dict[str, object], env.globals)
+    template_globals["main_js_version"] = hashlib.sha256(main_js.read_bytes()).hexdigest()[:12]
+
     homepage_json_ld = json.dumps(
         build_homepage_json_ld(entries, len(categories)),
         ensure_ascii=False,
@@ -1054,11 +1061,6 @@ def build(repo_root: Path) -> None:
             raise ValueError(f"redirect target {new_path} for {old_path} does not exist")
         stub.parent.mkdir(parents=True, exist_ok=True)
         stub.write_text(tpl_redirect.render(target_url=SITE_URL + new_path.lstrip("/")), encoding="utf-8")
-
-    static_src = website / "static"
-    static_dst = site_dir / "static"
-    if static_src.exists():
-        shutil.copytree(static_src, static_dst, dirs_exist_ok=True)
 
     llms_template = (website / "templates" / "llms.txt").read_text(encoding="utf-8")
     llms_txt = build_llms_txt(
