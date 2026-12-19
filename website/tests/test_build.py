@@ -363,9 +363,9 @@ class TestBuild:
         assert '<a href="/sponsorship/" class="hero-topbar-link hero-topbar-link-strong">Sponsorship</a>' in category_html
         assert "<h1>Widgets</h1>" in category_html
         assert 'Widget libraries. Also see <a href="https://example.com/widgets" target="_blank" rel="noopener">awesome-widgets</a>.' in category_html
-        assert 'href="https://example.com/w1"' in category_html
+        project_links = re.findall(r'<a\s+class="project-link"\s+href="([^"]+)"', category_html)
+        assert project_links == ["https://example.com/w1"] * 2 + ["https://github.com/owner/w2"] * 2
         assert "A widget." in category_html
-        assert 'href="https://github.com/owner/w2"' in category_html
         assert '<table class="table" data-default-sort="editorial">' in category_html
         assert "42" in category_html
         assert "2026-01-01T00:00:00+00:00" in category_html
