@@ -393,7 +393,7 @@ def load_category_intro(path: Path, entry_names: Sequence[str] = ()) -> tuple[st
     """
     if not path.exists():
         return "", "", "", ""
-    md = MarkdownIt("commonmark")
+    md = MarkdownIt("commonmark", {"html": False})
     tokens = md.parse(link_intro_picks(path.read_text(encoding="utf-8"), entry_names))
     for token in tokens:
         for child in token.children or []:

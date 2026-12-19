@@ -1245,6 +1245,22 @@ vm.runInNewContext(script, { location });
         assert '<li>Small apps: <a href="#entry-w1">w1</a></li>' in category_html
         assert '<a href="https://example.com/docs" target="_blank" rel="noopener">the docs</a>' in category_html
 
+    def test_build_escapes_raw_html_in_category_intros_guides_and_group_leads(self, tmp_path):
+        self._copy_real_templates(tmp_path)
+        (tmp_path / "README.md").write_text(self._REDIRECT_README, encoding="utf-8")
+        intros_dir = tmp_path / "website" / "data" / "category_intros"
+        intros_dir.mkdir(parents=True)
+        (intros_dir / "widgets.md").write_text("Use `w1` for <mark>widgets</mark>.\n\n<div>Setup</div>\n", encoding="utf-8")
+        build(tmp_path)
+
+        categories = tmp_path / "website" / "output" / "categories"
+        category_html = (categories / "widgets" / "index.html").read_text(encoding="utf-8")
+        group_html = (categories / "tools" / "index.html").read_text(encoding="utf-8")
+        lead = "Use <code>w1</code> for &lt;mark&gt;widgets&lt;/mark&gt;."
+        assert lead in category_html
+        assert lead in group_html
+        assert "&lt;div&gt;Setup&lt;/div&gt;" in category_html
+
     def test_build_shows_readme_subtitle_only_without_intro(self, tmp_path):
         self._copy_real_templates(tmp_path)
         (tmp_path / "README.md").write_text(self._REDIRECT_README.replace("### Widgets\n", "### Widgets\n\n_Widget libraries._\n"), encoding="utf-8")
