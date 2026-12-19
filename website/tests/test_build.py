@@ -8,8 +8,10 @@ import subprocess
 import textwrap
 import xml.etree.ElementTree as ET
 from datetime import UTC, date, datetime
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -1107,6 +1109,20 @@ class TestBuild:
         page = (tmp_path / "website" / "output" / "sponsorship" / "index.html").read_text(encoding="utf-8")
         assert re.findall(r'<span class="proof-stat">([^<]*)</span>', page) == proof
 
+    def test_sponsorship_page_prefills_indie_inquiry(self, tmp_path):
+        self._build(tmp_path, self._REDIRECT_README)
+
+        html = (tmp_path / "website" / "output" / "sponsorship" / "index.html").read_text(encoding="utf-8")
+        links = re.findall(r'href="(mailto:[^"]+)"\s+data-tier="indie"', html)
+        assert len(links) == 2 and links[0] == links[1]
+        email = urlsplit(unescape(links[0]))
+        assert email.path == "sponsorship@awesome-python.com"
+        fields = parse_qs(email.query)
+        assert "Indie Dev" in fields["subject"][0]
+        body = fields["body"][0]
+        for detail in ("one month", "$99", "Product URL", "start date", "time zone", "one-person company"):
+            assert detail in body
+
     def test_sponsorship_page_contains_json_ld(self, tmp_path):
         readme = textwrap.dedent("""\
             # T
@@ -1130,7 +1146,7 @@ class TestBuild:
 
         assert parser.title.strip() == "Sponsor Awesome Python"
         assert parser.meta_by_name["description"] == (
-            "Sponsorship for Awesome Python: tiers, audience, and how to get your product in front of professional Python developers evaluating tools for production use."
+            "Solo founders can sponsor Awesome Python for $99 a month. Reach Python developers in the GitHub README, on the homepage, and on every category page."
         )
         assert parser.links_by_rel["canonical"] == "https://awesome-python.com/sponsorship/"
         assert '<a href="/sponsorship/" class="hero-topbar-link hero-topbar-link-strong">Sponsorship</a>' in html
