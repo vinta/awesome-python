@@ -965,6 +965,7 @@ _Libraries for parsing and manipulating specific file formats._
 - Excel
   - [openpyxl](https://openpyxl.readthedocs.io/en/stable/) - A library for reading and writing Excel 2010 xlsx/xlsm/xltx/xltm files.
   - [xlsxwriter](https://github.com/jmcnamara/XlsxWriter) - A Python module for creating Excel .xlsx files.
+  - [rustpy-xlsxwriter](https://github.com/rahmadafandi/rustpy-xlsxwriter) - A Rust-powered library for fast Excel and CSV file generation.
 - Word
   - [python-docx](https://github.com/python-openxml/python-docx) - Creates, reads, and updates Microsoft Word (.docx) files.
 - PowerPoint
