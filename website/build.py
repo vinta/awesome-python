@@ -882,11 +882,17 @@ def build(repo_root: Path) -> None:
         shutil.rmtree(site_dir)
     site_dir.mkdir(parents=True)
 
-    shutil.copytree(website / "static", site_dir / "static")
-    main_js = site_dir / "static" / "main.js"
+    static_dir = site_dir / "static"
+    shutil.copytree(website / "static", static_dir)
+
+    def asset_url(filename: str) -> str:
+        version = hashlib.sha256((static_dir / filename).read_bytes()).hexdigest()[:12]
+        return f"/static/{filename}?v={version}"
+
     # Jinja's inferred globals type only includes its built-in functions.
     template_globals = cast(dict[str, object], env.globals)
-    template_globals["main_js_version"] = hashlib.sha256(main_js.read_bytes()).hexdigest()[:12]
+    template_globals["stylesheet_url"] = asset_url("style.css")
+    template_globals["main_js_url"] = asset_url("main.js")
 
     homepage_json_ld = json.dumps(
         build_homepage_json_ld(entries, len(categories)),

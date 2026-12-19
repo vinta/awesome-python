@@ -93,9 +93,10 @@ class TestBuild:
     @pytest.fixture(autouse=True)
     def _make_build_inputs(self, tmp_path):
         (tmp_path / "SPONSORSHIP.md").write_text("# Sponsorship\n", encoding="utf-8")
-        script = tmp_path / "website" / "static" / "main.js"
-        script.parent.mkdir(parents=True)
-        script.touch()
+        static = tmp_path / "website" / "static"
+        static.mkdir(parents=True)
+        (static / "main.js").touch()
+        (static / "style.css").touch()
 
     def _make_repo(self, tmp_path, readme):
         (tmp_path / "README.md").write_text(readme, encoding="utf-8")
@@ -698,22 +699,29 @@ class TestBuild:
         with pytest.raises(ValueError, match="slug collision"):
             build(tmp_path)
 
-    def test_main_script_url_follows_script_contents(self, tmp_path):
+    def test_stylesheet_and_script_urls_change_independently(self, tmp_path):
         self._copy_real_templates(tmp_path)
         (tmp_path / "README.md").write_text(self._REDIRECT_README, encoding="utf-8")
         website = tmp_path / "website"
 
-        def script_url(source):
-            (website / "static" / "main.js").write_text(source, encoding="utf-8")
+        def asset_urls(css, js):
+            (website / "static" / "style.css").write_text(css, encoding="utf-8")
+            (website / "static" / "main.js").write_text(js, encoding="utf-8")
             build(tmp_path)
             html = (website / "output" / "index.html").read_text(encoding="utf-8")
-            match = re.search(r'<script src="(/static/main\.js[^"]*)"', html)
-            assert match
-            return match.group(1)
+            stylesheet = re.search(r'href="(/static/style\.css[^"]*)"', html)
+            script = re.search(r'src="(/static/main\.js[^"]*)"', html)
+            assert stylesheet and script
+            return stylesheet.group(1), script.group(1)
 
-        original = script_url("const version = 1;")
-        assert script_url("const version = 2;") != original
-        assert script_url("const version = 1;") == original
+        css, js = asset_urls("body { margin: 1px; }", "const version = 1;")
+        new_css, same_js = asset_urls("body { margin: 2px; }", "const version = 1;")
+        assert new_css != css
+        assert same_js == js
+        same_css, new_js = asset_urls("body { margin: 2px; }", "const version = 2;")
+        assert same_css == new_css
+        assert new_js != js
+        assert asset_urls("body { margin: 1px; }", "const version = 1;") == (css, js)
 
     def test_index_contains_aligned_homepage_metadata(self, tmp_path):
         readme = (Path(__file__).parents[2] / "README.md").read_text(encoding="utf-8")

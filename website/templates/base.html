@@ -41,7 +41,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="{{ stylesheet_url }}" />
     <script>
       // Local previews must not report to the production property.
       if (["localhost", "127.0.0.1"].includes(location.hostname)) {
@@ -100,6 +100,6 @@
       </div>
     </footer>
 
-    <script src="/static/main.js?v={{ main_js_version }}"></script>
+    <script src="{{ main_js_url }}"></script>
   </body>
 </html>
