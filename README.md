@@ -2,7 +2,7 @@
 
 An opinionated guide to the best Python frameworks, libraries, and tools.
 
-**Visit the [website](https://awesome-python.com/) to search and filter projects more easily.**
+**Visit the [website](https://awesome-python.com/?utm_source=github.com&utm_medium=referral&utm_campaign=project_search&utm_content=readme#library-index) to search and filter projects more easily.**
 
 ## **Sponsors**
 
