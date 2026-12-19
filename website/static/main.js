@@ -115,10 +115,11 @@ function filterProjects(query) {
   if (words.length < 2) return filterRows(words);
 
   // Match the existing tags instead of reading "python cli" as "Python client".
-  const topic = words
+  const librarySuffix = ["lib", "library", "libraries"].includes(words.at(-1));
+  const topic = (librarySuffix ? words.slice(0, -1) : words)
     .join(" ")
     .replace(/^python /, "")
-    .replace(/ (?:lib|library|libraries|frameworks?)$/, "");
+    .replace(/ frameworks?$/, "");
   if (topic === "cli" || topic === "command line interface") {
     return filterRows(["cli", "development"]);
   }
@@ -129,8 +130,13 @@ function filterProjects(query) {
 
   // Prefer full phrases like "Python Language" before trying the topic alone.
   const count = filterRows(words);
-  if (!count && /^python\s/i.test(query)) return filterRows(words.slice(1));
-  return count;
+  if (count) return count;
+
+  // Keep package names like "python-docx" and category names like "Web Frameworks".
+  const fallback = words.slice();
+  if (/^python\s/i.test(query)) fallback.shift();
+  if (librarySuffix && fallback.length > 1) fallback.pop();
+  return fallback.length === words.length ? 0 : filterRows(fallback);
 }
 
 function filterRows(queryWords) {
