@@ -109,20 +109,36 @@ function searchWords(text) {
   return text.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}+#]*/gu) || [];
 }
 
-let searchTimer;
+function filterProjects(query) {
+  const words = searchWords(query);
+  // A single word like "cli" can also match a project name like pgcli.
+  if (words.length < 2) return filterRows(words);
 
-function applyFilters() {
-  clearTimeout(searchTimer);
-  searchTimer = undefined;
+  // Match the existing tags instead of reading "python cli" as "Python client".
+  const topic = words
+    .join(" ")
+    .replace(/^python /, "")
+    .replace(/ (?:lib|library|libraries|frameworks?)$/, "");
+  if (topic === "cli" || topic === "command line interface") {
+    return filterRows(["cli", "development"]);
+  }
+  if (topic === "gui") return filterRows(["gui", "development"]);
+  if (["tui", "cli ui", "terminal ui", "terminal gui"].includes(topic)) {
+    return filterRows(["tui", "frameworks"]);
+  }
 
-  const queryWords = searchWords(searchInput ? searchInput.value : "");
+  // Prefer full phrases like "Python Language" before trying the topic alone.
+  const count = filterRows(words);
+  if (!count && /^python\s/i.test(query)) return filterRows(words.slice(1));
+  return count;
+}
+
+function filterRows(queryWords) {
   // The leading space pins the query to the start of a word: "ai" must not match "toolchain"
   const queryPhrase = " " + queryWords.join(" ");
   const queryCompact = queryWords.join("");
   const descRowsVisible = !isIndexDocument;
   let visibleCount = 0;
-
-  collapseAll();
 
   // Number rows in their sorted DOM order, not the load order `rows` keeps
   const orderedRows = tbody ? tbody.querySelectorAll("tr.row") : rows;
@@ -168,6 +184,17 @@ function applyFilters() {
       }
     }
   });
+
+  return visibleCount;
+}
+
+let searchTimer;
+
+function applyFilters() {
+  clearTimeout(searchTimer);
+  searchTimer = undefined;
+  collapseAll();
+  const visibleCount = filterProjects(searchInput ? searchInput.value.trim() : "");
 
   groupRows.forEach(function (groupRow) {
     groupRow.hidden = true;
