@@ -1875,6 +1875,16 @@ th[data-sort].sort-asc::after {
     white-space: nowrap;
   }
 
+  .hero-topbar-link:not(.hero-topbar-link-strong) {
+    display: none;
+  }
+
+  /* Long category names can widen the grid column shared with the navigation. */
+  .category-hero h1 {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+
   .hero-action {
     width: 100%;
   }
