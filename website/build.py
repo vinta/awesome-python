@@ -296,7 +296,9 @@ def build_homepage_json_ld(entries: Sequence[TemplateEntry], total_categories: i
 
 def category_meta_title(name: str, parent_name: str | None = None) -> str:
     topic = parent_name or name
-    if parent_name and name in parent_name.split(" and "):
+    if not parent_name and name == "AI and Agents":
+        title = "Libraries for AI and Agents"
+    elif parent_name and (name == "TUI Frameworks" or name in parent_name.split(" and ")):
         title = name
     elif parent_name and name == "Frameworks":
         title = f"{topic} {name}"

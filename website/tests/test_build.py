@@ -918,7 +918,12 @@ class TestBuild:
         assert category_meta_title("Natural Language Processing") == "Python Natural Language Processing Libraries"
         assert category_meta_title("Chinese", "Natural Language Processing") == "Python Natural Language Processing Libraries: Chinese"
 
+    def test_ai_title_mentions_libraries_only_on_the_landing_page(self):
+        assert category_meta_title("AI and Agents") == "Python Libraries for AI and Agents - Awesome Python"
+        assert category_meta_title("Agent Skills", "AI and Agents") == "Python AI and Agents: Agent Skills - Awesome Python"
+
     def test_subcategory_titles_avoid_redundant_words(self):
+        assert category_meta_title("TUI Frameworks", "CLI Development") == "Python TUI Frameworks - Awesome Python"
         assert category_meta_title("Frameworks", "Testing") == "Python Testing Frameworks - Awesome Python"
         assert category_meta_title("Design Patterns", "Algorithms and Design Patterns") == "Python Design Patterns - Awesome Python"
         assert category_meta_title("Class Boilerplate", "Built-in Classes Enhancement") == "Python Built-in Class Extensions: Class Boilerplate"
