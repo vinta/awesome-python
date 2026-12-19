@@ -12,8 +12,8 @@ If you know the right title, use Mutagen to fix the ID3 tag. With [`audio = Easy
 
 ### tinytag
 
-If the filenames are just track numbers, use tinytag to list the songs. [`TinyTag.get("01.mp3").title`](https://github.com/tinytag/tinytag#usage) returns the title from the tag or `None` if it's missing.
+For a read-only app, tinytag is an MIT-licensed alternative to [GPL-licensed Mutagen](https://mutagen.readthedocs.io/en/latest/). [`TinyTag.get("01.mp3").title`](https://github.com/tinytag/tinytag#usage) returns the song title or `None` if it's missing.
 
 ### beets
 
-Use beets with the [MusicBrainz plugin](https://docs.beets.io/en/latest/plugins/musicbrainz.html) to look up a whole album. Keep one album per folder and run [`beet import album/`](https://docs.beets.io/en/latest/guides/tagger.html#overview). If the prompt doesn't list your album, choose [Enter search](https://docs.beets.io/en/latest/guides/tagger.html#choices) and type in the artist and album name.
+Use beets with the [MusicBrainz plugin](https://docs.beets.io/en/latest/plugins/musicbrainz.html) to look up a whole album. Keep one album per folder and run [`beet import album/`](https://docs.beets.io/en/latest/guides/tagger.html#overview).
