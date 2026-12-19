@@ -109,7 +109,12 @@ function searchWords(text) {
   return text.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}+#]*/gu) || [];
 }
 
+let searchTimer;
+
 function applyFilters() {
+  clearTimeout(searchTimer);
+  searchTimer = undefined;
+
   const queryWords = searchWords(searchInput ? searchInput.value : "");
   // The leading space pins the query to the start of a word: "ai" must not match "toolchain"
   const queryPhrase = " " + queryWords.join(" ");
@@ -349,34 +354,43 @@ function openEntryRow(row) {
   setRowOpen(row, true);
 }
 
-function openHashedRow() {
-  const linkedRow = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-  if (linkedRow && linkedRow.matches("tr.row")) openEntryRow(linkedRow);
-}
-
-// Editing the hash or going back/forward on the same page does not reload it
-window.addEventListener("hashchange", openHashedRow);
-
-// Group headings are hidden while sorted flat or filtered out by search, so a link to one must restore them first
-document.addEventListener("click", function (e) {
-  const link = e.target.closest('a[href*="#"]');
-  if (!link || link.pathname !== location.pathname) return;
-  const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
-  if (target && target.matches("tr.row")) {
+function revealTableTarget(hash) {
+  const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+  if (!target) return;
+  if (target.matches("tr.row")) {
     openEntryRow(target);
     return;
   }
-  const groupRow = target ? target.closest(".group-row") : null;
+  // Sorting flattens the groups. Restore them before deciding whether the search needs clearing.
+  const groupRow = target.closest(".group-row");
   if (!groupRow) return;
   if (activeSort.col !== "editorial") {
     activeSort = defaultSort;
     sortRows();
     updateSortIndicators();
+  } else if (searchTimer) {
+    // Back can run before the latest search has updated the group rows
+    applyFilters();
+  } else if (!groupRow.hidden) {
+    return;
   }
   if (groupRow.hidden && searchInput) {
     searchInput.value = "";
     applyFilters();
   }
+  // On hashchange the browser already tried to scroll while the heading was hidden.
+  target.scrollIntoView();
+}
+
+window.addEventListener("hashchange", function () {
+  revealTableTarget(location.hash);
+});
+
+document.addEventListener("click", function (e) {
+  if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const link = e.target.closest('a[href*="#"]');
+  if (!link || link.pathname !== location.pathname) return;
+  revealTableTarget(link.hash);
 });
 
 // Mailto clicks leave no page view, so the sponsor funnel needs its own event
@@ -387,7 +401,6 @@ document.addEventListener("click", function (e) {
 });
 
 if (searchInput) {
-  let searchTimer;
   function scheduleFilters(e) {
     // An input method sends input events for text the user is still composing
     if (e.isComposing) return;
@@ -476,6 +489,6 @@ if (backToTop) {
     sortRows();
   }
   updateSortIndicators();
-  // Filtering collapses rows, so open a linked entry after restoring URL state.
-  if (location.hash) openHashedRow();
+  // Filtering can collapse entries and hide group headings.
+  if (location.hash) revealTableTarget(location.hash);
 })();
