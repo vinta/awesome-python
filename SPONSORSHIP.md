@@ -2,15 +2,13 @@
 
 **The #10 most-starred repository on all of GitHub.**
 
-**Run a one-person company?** One month of Indie Dev sponsorship costs $99. Pick your start date and pay once. There's no automatic renewal.
-
-Your product appears in three places where Python developers look for tools.
+Put your product in three places where Python developers look for tools.
 
 - In the [GitHub README](README.md#sponsors), above the list of categories
 - On the [homepage](https://awesome-python.com/), above the project search
 - On every category page, including [Web APIs](https://awesome-python.com/categories/web-apis/), above the project table
 
-[Ask about one month of Indie Dev](https://awesome-python.com/sponsorship/#indie-dev) or compare all three tiers below.
+Solo founders pay $99 a month. Companies start at $200 a month. Slots are open now. Pick your start date and pay once. There's no automatic renewal.
 
 ## GitHub Stats
 
@@ -23,6 +21,16 @@ Your product appears in three places where Python developers look for tools.
 
 ## Sponsorship Tiers
 
+### Headline Sponsor - $500/month or $4,500/year
+
+- Large logo and one-line description (max 120 characters) pinned at the very top of the README, above all project entries
+- Logo link in the sponsor section of [awesome-python.com](https://awesome-python.com/)
+
+### Featured Sponsor - $200/month or $1,800/year
+
+- Small logo and text entry (`[Name](URL) - Description.`, max 120 characters) pinned at the top of the README, directly below Headline sponsors
+- Logo and text link in the sponsor section of [awesome-python.com](https://awesome-python.com/)
+
 ### Indie Dev Sponsor - $99/month, $249/quarter, or $891/year
 
 - Text entry (`[Name](URL) - Description.`, max 120 characters) below Featured sponsors in the README
@@ -30,19 +38,9 @@ Your product appears in three places where Python developers look for tools.
 
 Indie Dev is for solo founders running one-person companies. Funded startups, agencies, recruiters, larger companies, and products with enterprise sales teams should choose Featured or Headline.
 
-### Featured Sponsor - $200/month or $1,800/year
-
-- Small logo and text entry (`[Name](URL) - Description.`, max 120 characters) pinned at the top of the README, directly below Headline sponsors
-- Logo and text link in the sponsor section of [awesome-python.com](https://awesome-python.com/)
-
-### Headline Sponsor - $500/month or $4,500/year
-
-- Large logo and one-line description (max 120 characters) pinned at the very top of the README, above all project entries
-- Logo link in the sponsor section of [awesome-python.com](https://awesome-python.com/)
-
 ## Get Started
 
-To check availability, email [sponsorship@awesome-python.com](mailto:sponsorship@awesome-python.com?subject=Awesome%20Python%20Sponsorship) with your product URL, preferred tier, start date, and time zone. For Indie Dev, confirm that you run a one-person company.
+Email [sponsorship@awesome-python.com](mailto:sponsorship@awesome-python.com?subject=Awesome%20Python%20Sponsorship) with your product URL, preferred tier, start date, and time zone. For Indie Dev, confirm that you run a one-person company.
 
 When you're ready to book, include these details in your email.
 

@@ -8,7 +8,7 @@ An opinionated guide to the best Python frameworks, libraries, and tools.
 
 - [iPulse AI](https://ipulseai.com?utm_source=awesome-python&utm_medium=sponsorship&utm_campaign=sponsor&utm_content=readme) - Open Agentic Investment Research Platform. Inspect deep multi-agent market forecasts and stock picks.
 
-> Solo founders can put their product here, on the homepage, and on every category page for **$99 a month**. The **#10 most-starred repo on GitHub**. [See sponsorship options](https://awesome-python.com/sponsorship/?utm_source=github.com&utm_medium=referral&utm_campaign=sponsorship&utm_content=readme).
+> Put your product here, on the homepage, and on every category page. **$99/month** for solo founders, from $200/month for companies. The **#10 most-starred repo on GitHub**. [See sponsorship options](https://awesome-python.com/sponsorship/?utm_source=github.com&utm_medium=referral&utm_campaign=sponsorship&utm_content=readme).
 
 ## Categories
 

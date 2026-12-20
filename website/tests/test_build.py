@@ -1114,13 +1114,13 @@ class TestBuild:
 
         html = (tmp_path / "website" / "output" / "sponsorship" / "index.html").read_text(encoding="utf-8")
         links = re.findall(r'href="(mailto:[^"]+)"\s+data-tier="indie"', html)
-        assert len(links) == 2 and links[0] == links[1]
-        email = urlsplit(unescape(links[0]))
+        (link,) = links
+        email = urlsplit(unescape(link))
         assert email.path == "sponsorship@awesome-python.com"
         fields = parse_qs(email.query)
         assert "Indie Dev" in fields["subject"][0]
         body = fields["body"][0]
-        for detail in ("one month", "$99", "Product URL", "start date", "time zone", "one-person company"):
+        for detail in ("$99", "$249", "Product URL", "Start date", "time zone", "one-person company"):
             assert detail in body
 
     def test_sponsorship_page_contains_json_ld(self, tmp_path):
@@ -1146,7 +1146,7 @@ class TestBuild:
 
         assert parser.title.strip() == "Sponsor Awesome Python"
         assert parser.meta_by_name["description"] == (
-            "Solo founders can sponsor Awesome Python for $99 a month. Reach Python developers in the GitHub README, on the homepage, and on every category page."
+            "Sponsor Awesome Python from $99 a month. Reach Python developers in the GitHub README, on the homepage, and on every category page."
         )
         assert parser.links_by_rel["canonical"] == "https://awesome-python.com/sponsorship/"
         assert '<a href="/sponsorship/" class="hero-topbar-link hero-topbar-link-strong">Sponsorship</a>' in html

@@ -58,7 +58,7 @@ BUILTIN_FILTER = "Stdlib"
 BUILTIN_SLUG = "built-in"
 
 SPONSORSHIP_PUBLIC_URL = f"{SITE_URL}sponsorship/"
-SPONSORSHIP_DESCRIPTION = "Solo founders can sponsor Awesome Python for $99 a month. Reach Python developers in the GitHub README, on the homepage, and on every category page."
+SPONSORSHIP_DESCRIPTION = "Sponsor Awesome Python from $99 a month. Reach Python developers in the GitHub README, on the homepage, and on every category page."
 
 # Category intros name projects as their docs do, README entries by their PyPI name
 PICK_ALIASES = {

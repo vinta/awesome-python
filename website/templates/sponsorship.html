@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% set indie_body = "I'd like to check availability for one month of Indie Dev ($99).\r\n\r\nProduct URL: \r\nPreferred start date and time zone: \r\nIs this a one-person company? " %}
+{% set indie_body = "I'd like to sponsor Awesome Python at the Indie Dev tier.\r\n\r\nProduct URL: \r\nTerm (1 month $99, 1 quarter $249, or 1 year $891): \r\nStart date and time zone: \r\nIs this a one-person company? " %}
 {% set indie_email = "mailto:sponsorship@awesome-python.com?subject=Awesome%20Python%20Sponsorship%20-%20Indie%20Dev%20Tier&body=" ~ (indie_body | urlencode) %}
 {% set sponsor_anchor = "#sponsor-heading" if sponsors else "" %}
 {% block title %}Sponsor Awesome Python{% endblock %}
@@ -19,10 +19,10 @@
       <p class="hero-kicker">Sponsorship</p>
       <h1>Sponsor Awesome Python</h1>
       <p class="category-subtitle">
-        The #10 most-starred repository on GitHub. Run a one-person company?
-        For $99, put your product in the GitHub README, on the homepage, and
-        on every category page for one month. Pick your start date. No
-        automatic renewal.
+        The #10 most-starred repository on GitHub. Put your product in the
+        GitHub README, on the homepage, and on every category page. Solo
+        founders pay $99 a month, companies from $200. Slots are open. Pick
+        your start date. No automatic renewal.
       </p>
 
       {% if repo_stars %}
@@ -33,10 +33,10 @@
 
       <div class="hero-actions">
         <a
-          href="{{ indie_email }}"
-          data-tier="indie"
+          href="mailto:sponsorship@awesome-python.com?subject=Awesome%20Python%20Sponsorship"
+          data-tier="general"
           class="hero-action hero-action-primary"
-          >Ask about Indie Dev</a
+          >Email us</a
         >
         <a href="#tiers" class="hero-action hero-action-secondary">Compare tiers</a>
       </div>
@@ -97,28 +97,28 @@
     </header>
     <div class="sponsorship-body">
       <ol class="tier-list">
-        <li class="tier" id="indie-dev">
-          <p class="tier-eyebrow">Indie Dev Sponsor</p>
+        <li class="tier">
+          <p class="tier-eyebrow">Headline Sponsor</p>
           <p class="tier-price">
-            <span class="tier-amount">$99</span>
-            <span class="tier-cadence">/&nbsp;month, $249&nbsp;/&nbsp;quarter, or $891&nbsp;/&nbsp;year</span>
+            <span class="tier-amount">$500</span>
+            <span class="tier-cadence">/&nbsp;month or $4,500&nbsp;/&nbsp;year</span>
           </p>
           <p class="tier-summary">
-            A text link for solo founders running one-person companies.
+            Logo pinned at the top of the README. Logo on the website.
           </p>
           <ul class="tier-includes">
             <li>
-              Your product name and description (max 120 characters) below
-              Featured sponsors in the README.
+              Large logo and one-line description (max 120 characters) pinned at
+              the very top of the README, above all project entries.
             </li>
-            <li>The same text link and description on the website.</li>
-            <li>
-              Funded startups, agencies, recruiters, larger companies, and
-              products with enterprise sales teams should choose Featured or
-              Headline.
-            </li>
+            <li>Logo link in the sponsor section of awesome-python.com.</li>
           </ul>
-          <a href="{{ indie_email }}" data-tier="indie" class="tier-cta">Ask about one month</a>
+          <a
+            href="mailto:sponsorship@awesome-python.com?subject=Awesome%20Python%20Sponsorship%20-%20Headline%20Tier"
+            data-tier="headline"
+            class="tier-cta"
+            >Email about Headline tier</a
+          >
         </li>
         <li class="tier">
           <p class="tier-eyebrow">Featured Sponsor</p>
@@ -148,27 +148,27 @@
           >
         </li>
         <li class="tier">
-          <p class="tier-eyebrow">Headline Sponsor</p>
+          <p class="tier-eyebrow">Indie Dev Sponsor</p>
           <p class="tier-price">
-            <span class="tier-amount">$500</span>
-            <span class="tier-cadence">/&nbsp;month or $4,500&nbsp;/&nbsp;year</span>
+            <span class="tier-amount">$99</span>
+            <span class="tier-cadence">/&nbsp;month, $249&nbsp;/&nbsp;quarter, or $891&nbsp;/&nbsp;year</span>
           </p>
           <p class="tier-summary">
-            Logo pinned at the top of the README. Logo on the website.
+            A text link for solo founders running one-person companies.
           </p>
           <ul class="tier-includes">
             <li>
-              Large logo and one-line description (max 120 characters) pinned at
-              the very top of the README, above all project entries.
+              Your product name and description (max 120 characters) below
+              Featured sponsors in the README.
             </li>
-            <li>Logo link in the sponsor section of awesome-python.com.</li>
+            <li>The same text link and description on the website.</li>
+            <li>
+              Funded startups, agencies, recruiters, larger companies, and
+              products with enterprise sales teams should choose Featured or
+              Headline.
+            </li>
           </ul>
-          <a
-            href="mailto:sponsorship@awesome-python.com?subject=Awesome%20Python%20Sponsorship%20-%20Headline%20Tier"
-            data-tier="headline"
-            class="tier-cta"
-            >Email about Headline tier</a
-          >
+          <a href="{{ indie_email }}" data-tier="indie" class="tier-cta">Email about Indie Dev tier</a>
         </li>
       </ol>
     </div>
@@ -216,7 +216,7 @@
     </header>
     <div class="sponsorship-body">
       <p class="sponsorship-lede">
-        To check availability, email
+        Email
         <a
           href="mailto:sponsorship@awesome-python.com?subject=Awesome%20Python%20Sponsorship"
           data-tier="general"
