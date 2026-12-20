@@ -21,12 +21,12 @@ Solo founders pay $99 a month. Companies start at $200 a month. Slots are open n
 
 ## Sponsorship Tiers
 
-### Headline Sponsor - $500/month or $4,500/year
+### Headline Sponsor - $500/month or $1,250/quarter
 
 - Large logo and one-line description (max 120 characters) pinned at the very top of the README, above all project entries
 - Logo link in the sponsor section of [awesome-python.com](https://awesome-python.com/)
 
-### Featured Sponsor - $200/month or $1,800/year
+### Featured Sponsor - $200/month or $500/quarter
 
 - Small logo and text entry (`[Name](URL) - Description.`, max 120 characters) pinned at the top of the README, directly below Headline sponsors
 - Logo and text link in the sponsor section of [awesome-python.com](https://awesome-python.com/)
@@ -44,7 +44,7 @@ Email [sponsorship@awesome-python.com](mailto:sponsorship@awesome-python.com?sub
 
 - **Tier:** Headline, Featured, or Indie Dev. For Indie Dev, confirm that you run a one-person company.
 - **Content:** a `[Name](URL) - Description.` entry, plus a logo for Headline and Featured
-- **Duration:** 1, 3, 6, or 12 months (a year gets 3 months free)
+- **Duration:** 1, 3, 6, or 12 months (an Indie Dev year gets 3 months free)
 - **Start date:** any day you pick, with your time zone
 - **Payment method:** PayPal, US bank transfer (ACH/wire), or card via [Open Collective](https://opencollective.com/awesome-python)
 
