@@ -1,16 +1,16 @@
-For Python agent skills, pick wshobson/agents to write tests and Django AI Skills to review Django code. If you suspect N+1 queries, use Sentry Skills.
+For Python agent skills, pick Django AI Skills to review Django code and Sentry Skills to trace N+1 queries. To rethink a plan or cut over-engineering, use HAL 9000.
 
 How to choose:
 
-- Writing tests with pytest: wshobson-agents
+- Rethinking a plan or cutting over-engineered code: hal-9000
 - Reviewing Django code: django-ai-plugins
 - Tracking down N+1 queries in Django: sentry-skills
 - Training a classifier: scientific-agent-skills
 - Writing a standalone script: trailofbits-skills
 
-### wshobson/agents
+### HAL 9000
 
-To test your retry logic, ask your agent to use [python-testing-patterns](https://github.com/wshobson/agents/blob/main/plugins/python-development/skills/python-testing-patterns/SKILL.md) to mock a request that fails twice and then succeeds.
+Pick HAL 9000 to make your agent rethink, research, and simplify, in any project. Before you add a plugin system to your CLI, ask your agent to use [rethink](https://github.com/vinta/hal-9000/blob/main/skills/rethink/SKILL.md) to check whether the plan solves the right problem, the right way, and as simply as possible. [best-practices](https://github.com/vinta/hal-9000/blob/main/skills/best-practices/SKILL.md) searches the web for the recommended way and common gotchas. [fuck-over-engineering](https://github.com/vinta/hal-9000/blob/main/skills/fuck-over-engineering/SKILL.md) ranks what to cut in your codebase and deletes only what you pick, and [refactor-agents-md](https://github.com/vinta/hal-9000/blob/main/skills/refactor-agents-md/SKILL.md) keeps every line of your CLAUDE.md or AGENTS.md worth its always-loaded cost.
 
 ### Django AI Skills
 
