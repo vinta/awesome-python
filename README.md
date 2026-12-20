@@ -1053,6 +1053,7 @@ _Awesome game development libraries._
 
 - 3D Engines
   - [panda3d](https://github.com/panda3d/panda3d) - 3D game engine developed jointly by Disney and contributors from around the world.
+  - [ursina](https://github.com/pokepetter/ursina) - A 3D and 2D game engine for Python.
 - Game Frameworks
   - [pyglet](https://github.com/pyglet/pyglet) - A cross-platform windowing and multimedia library for Python.
   - [pygame-ce](https://github.com/pygame-community/pygame-ce) - An actively developed drop-in replacement with new features and performance improvements ([pygame](https://github.com/pygame/pygame) fork).
