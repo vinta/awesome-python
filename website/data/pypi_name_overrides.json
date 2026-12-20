@@ -19,6 +19,7 @@
   "google-cloud-python": { "package": null, "reason": "monorepo umbrella; ships as many google-cloud-* packages", "badge": "Multiple on PyPI" },
   "graphify": { "package": "graphifyy", "reason": null },
   "gzip": { "package": null, "reason": "stdlib module" },
+  "hal-9000": { "package": null, "reason": "agent skills repo; PyPI hal-9000 is an unrelated deep learning framework" },
   "httpx-url": { "package": null, "reason": "class in the httpx package, not a package" },
   "jinja": { "package": "jinja2", "reason": "PyPI jinja is Jinja1; current releases publish as jinja2" },
   "mem0": { "package": "mem0ai", "reason": null },
@@ -48,7 +49,6 @@
   "unittest-mock": { "package": null, "reason": "stdlib module" },
   "uv-audit": { "package": null, "reason": "part of uv (the `uv audit` subcommand); PyPI uv-audit is an unrelated third-party tool by rocshers" },
   "winpython": { "package": null, "reason": "distribution with its own installer; PyPI name is a 2012 relic" },
-  "wshobson-agents": { "package": null, "reason": "agent skills repo, not a package" },
   "zipfile": { "package": null, "reason": "stdlib module" },
   "zoneinfo": { "package": null, "reason": "stdlib module" }
 }

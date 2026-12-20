@@ -4,7 +4,7 @@ How to choose:
 
 - Agent frameworks: pydantic-ai across model providers, langgraph for control over state, crewai for role-based teams
 - One model vendor: claude-agent-sdk, openai-agents, or google-adk, whichever matches it
-- Skills for your coding agent: django-ai-plugins for Django, trailofbits-skills for security, scientific-agent-skills for research
+- Skills for your coding agent: django-ai-plugins for Django, trailofbits-skills for security, scientific-agent-skills for science, hal-9000 for any project
 - MCP servers: fastmcp, or mcp for protocol-level control
 - Running AI-written code without a container: pydantic-monty
 - A personal agent that learns from use: hermes-agent, or AstrBot for a chatbot across chat apps
@@ -43,7 +43,7 @@ Pick ADK when your team builds on Google Cloud and Gemini: it's [optimized for G
 
 ### Agent skill collections
 
-Pick a skill collection by your work: django-ai-plugins for Django, DRF, and Celery, scientific-agent-skills for research with scientific Python packages, and trailofbits-skills for security audits and testing. sentry-skills holds the code review and pull request skills Sentry's own engineers use, and wshobson-agents covers Python, Django, FastAPI, testing, and packaging among many other plugins. Most of them follow the open [Agent Skills format](https://agentskills.io/): each skill is a folder your coding agent can use, with a `SKILL.md` file of instructions plus any scripts.
+Pick a skill collection by your work: django-ai-plugins for Django, DRF, and Celery, scientific-agent-skills for research with scientific Python packages, and trailofbits-skills for security audits and testing. sentry-skills holds the code review and pull request skills Sentry's own engineers use, and hal-9000 makes your agent rethink plans, research best practices, and cut over-engineering in any project. Most of them follow the open [Agent Skills format](https://agentskills.io/): each skill is a folder your coding agent can use, with a `SKILL.md` file of instructions plus any scripts.
 
 ### FastMCP
 
