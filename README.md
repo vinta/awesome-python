@@ -237,6 +237,7 @@ _Libraries for working with human languages._
   - [spacy](https://github.com/explosion/spaCy) - A library for industrial-strength natural language processing in Python and Cython.
   - [gensim](https://github.com/piskvorky/gensim) - Topic Modeling for Humans.
   - [stanza](https://github.com/stanfordnlp/stanza) - The Stanford NLP Group's official Python library, supporting 60+ languages.
+  - [language_tool_python](https://github.com/jxmorris12/language_tool_python) - Multilingual grammar, style, and spell checker powered by LanguageTool.
 - Chinese
   - [jieba](https://github.com/fxsjy/jieba) - The most popular Chinese text segmentation library.
   - [pypinyin](https://github.com/mozillazg/python-pinyin) - Convert Chinese hanzi (漢字) to pinyin (拼音).
