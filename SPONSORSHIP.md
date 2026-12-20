@@ -40,13 +40,13 @@ Indie Dev is for solo founders running one-person companies. Funded startups, ag
 
 ## Get Started
 
-Email [sponsorship@awesome-python.com](mailto:sponsorship@awesome-python.com?subject=Awesome%20Python%20Sponsorship) with your product URL, preferred tier, start date, and time zone. For Indie Dev, confirm that you run a one-person company.
+Email [sponsorship@awesome-python.com](mailto:sponsorship@awesome-python.com?subject=Awesome%20Python%20Sponsorship) with:
 
-When you're ready to book, include these details in your email.
-
-- Send a `[Name](URL) - Description.` entry, plus a logo for Featured and Headline.
-- Choose 1, 3, 6, or 12 months. A year gets 3 months free.
-- Choose PayPal, US bank transfer (ACH/wire), or card via [Open Collective](https://opencollective.com/awesome-python).
+- **Tier:** Headline, Featured, or Indie Dev. For Indie Dev, confirm that you run a one-person company.
+- **Content:** a `[Name](URL) - Description.` entry, plus a logo for Headline and Featured
+- **Duration:** 1, 3, 6, or 12 months (a year gets 3 months free)
+- **Start date:** any day you pick, with your time zone
+- **Payment method:** PayPal, US bank transfer (ACH/wire), or card via [Open Collective](https://opencollective.com/awesome-python)
 
 Pay once upfront. Setup takes less than 24 hours. Your term starts on the agreed date.
 
