@@ -117,5 +117,19 @@ assert.equal(row.attrs["aria-expanded"], "true");
 assert.equal(scrolled, 1);
 // The pending debounce must not re-hide the revealed entry.
 assert.equal(timerCallback, undefined);
+// Filter the entry out, clear the search, then go to its hash before the
+// debounce fires: flushing the search unhides the row, but the browser
+// already tried to scroll while it was hidden, so it still needs a scroll.
+input.value = "requests";
+input.dispatchEvent(new Event("input"));
+timerCallback();
+assert.equal(row.hidden, true);
+input.value = "";
+input.dispatchEvent(new Event("input"));
+handlers.hashchange();
+assert.equal(row.hidden, false);
+assert.equal(row.attrs["aria-expanded"], "true");
+assert.equal(scrolled, 2);
+assert.equal(timerCallback, undefined);
 """
     subprocess.run(["node", "-e", runner], input=script.read_text(encoding="utf-8"), text=True, check=True)
