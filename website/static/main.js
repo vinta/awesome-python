@@ -391,7 +391,12 @@ function revealTableTarget(hash) {
   const target = document.getElementById(decodeURIComponent(hash.slice(1)));
   if (!target) return;
   if (target.matches("tr.row")) {
+    // Back can run before the latest search has updated the rows
+    if (searchTimer) applyFilters();
+    const wasHidden = target.hidden;
     openEntryRow(target);
+    // On hashchange the browser already tried to scroll while the row was hidden.
+    if (wasHidden) target.scrollIntoView();
     return;
   }
   // Sorting flattens the groups. Restore them before deciding whether the search needs clearing.
