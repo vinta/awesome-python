@@ -700,6 +700,7 @@ _Libraries for testing codebases and generating test data. Also see [awesome-pyt
   - [locust](https://github.com/locustio/locust) - Scalable user load testing tool written in Python.
 - Benchmarking
   - [pytest-benchmark](https://github.com/ionelmc/pytest-benchmark) - A pytest fixture for benchmarking code.
+  - [pairbench](https://github.com/eugo-inc/pairbench) - Tells real benchmark differences from noise with paired, alternating runs.
 - API Testing
   - [schemathesis](https://github.com/schemathesis/schemathesis) - Automatic property-based testing of web APIs from OpenAPI, GraphQL, or gRPC specs.
 - Mock
