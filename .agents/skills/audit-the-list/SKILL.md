@@ -1,6 +1,6 @@
 ---
 name: audit-the-list
-description: Use when the maintainer asks to audit, sweep, prune, re-check, or maintain README.md sections, or asks whether a listed or proposed entry deserves its slot. Re-verifies every entry against the shortlist rules with live data, promotes or demotes challengers, restructures oversized use cases, prunes, and judges proposed additions. For the open PR queue, use review-prs, which delegates its admission judgment here.
+description: Use when the maintainer asks to audit, sweep, prune, re-check, or maintain README.md sections, or asks whether a listed or proposed entry deserves its slot. Re-verifies every entry against the shortlist rules with live data, promotes or demotes challengers, restructures oversized use cases, prunes, and judges proposed additions.
 argument-hint: "[all, specific sections, or none for a recommendation]"
 ---
 
