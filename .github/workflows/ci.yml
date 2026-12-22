@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  test-python:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -27,7 +27,7 @@ jobs:
         run: uv sync --group build --locked
 
       - name: Run tests
-        run: make test
+        run: make test-python
 
       - name: Build website
         run: make build

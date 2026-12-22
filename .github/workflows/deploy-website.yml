@@ -47,7 +47,7 @@ jobs:
 
       - name: Run tests
         if: github.event_name == 'schedule'
-        run: make test
+        run: make test-python
 
       - name: Get date
         id: date
