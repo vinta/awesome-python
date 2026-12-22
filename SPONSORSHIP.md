@@ -44,7 +44,7 @@ Email [sponsorship@awesome-python.com](mailto:sponsorship@awesome-python.com?sub
 
 - **Tier:** Headline, Featured, or Indie Dev. For Indie Dev, confirm that you run a one-person company.
 - **Content:** a `[Name](URL) - Description.` entry, plus a logo for Headline and Featured
-- **Duration:** 1, 3, 6, or 12 months (an Indie Dev year gets 3 months free)
+- **Duration:** 1, 3, 6, or 12 months. 6 and 12 months use the quarterly rate, but an Indie Dev year gets 3 months free.
 - **Start date:** any day you pick, with your time zone
 - **Payment method:** PayPal, US bank transfer (ACH/wire), or card via [Open Collective](https://opencollective.com/awesome-python)
 
