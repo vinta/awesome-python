@@ -347,13 +347,14 @@ def parse_sponsors(text: str) -> list[ParsedEntry]:
 
     Returns [] if no Sponsors section exists.
     """
+    sponsors: list[ParsedEntry] = []
     in_sponsors = False
     for node in SyntaxTreeNode(MarkdownIt("commonmark").parse(text)).children:
-        if node.type == "heading":
-            in_sponsors = _heading_text(node) == "Sponsors"
+        if _heading_level(node) in (1, 2):
+            in_sponsors = _heading_text(node).lower() == "sponsors"
         elif in_sponsors and node.type == "bullet_list":
-            return _parse_list_entries(node, {})
-    return []
+            sponsors.extend(_parse_list_entries(node, {}))
+    return sponsors
 
 
 def parse_readme(text: str) -> list[ParsedGroup]:

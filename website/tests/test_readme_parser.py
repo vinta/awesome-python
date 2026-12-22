@@ -52,6 +52,12 @@ class TestParseSponsors:
             ("Bolt", "https://bolt.example.com", "Ships fast."),
         ]
 
+    def test_reads_every_list_under_tier_headings(self):
+        sponsors = parse_sponsors(
+            "## sponsors\n\n### Headline\n\n- [Acme](https://acme.example.com) - A.\n\n### Featured\n\n- [Bolt](https://bolt.example.com) - B.\n\nThanks!\n\n- [Cog](https://cog.example.com) - C.\n\n## Categories\n\n- [Web](#web)\n"
+        )
+        assert [s["name"] for s in sponsors] == ["Acme", "Bolt", "Cog"]
+
     def test_returns_empty_without_a_sponsors_section(self):
         assert parse_sponsors("# T\n\n## Projects\n\n- [a](https://example.com) - A.\n") == []
 

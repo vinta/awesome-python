@@ -422,7 +422,7 @@ class TestBuild:
 
             ## **Sponsors**
 
-            - **[Sponsor](https://sponsor.example.com)**: Sponsored tool.
+            - [Sponsor](https://sponsor.example.com) - Sponsored tool.
 
             > Become a sponsor: [Sponsor us](SPONSORSHIP.md).
 
