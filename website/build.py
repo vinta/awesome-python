@@ -51,10 +51,7 @@ PLURAL_NOUNS = {
 
 BUILTIN_FILTER = "Stdlib"
 BUILTIN_SLUG = "built-in"
-BUILTIN_PATH = f"/categories/{BUILTIN_SLUG}/"
-BUILTIN_PUBLIC_URL = f"{SITE_URL}categories/{BUILTIN_SLUG}/"
 
-SPONSORSHIP_PATH = "/sponsorship/"
 SPONSORSHIP_PUBLIC_URL = f"{SITE_URL}sponsorship/"
 SPONSORSHIP_DESCRIPTION = "Sponsorship for Awesome Python: tiers, audience, and how to get your product in front of professional Python developers evaluating tools for production use."
 
@@ -108,7 +105,7 @@ SOURCE_TYPE_DOMAINS = {
 
 class TemplateSubcategory(TypedDict):
     name: str
-    value: str
+    category: str
     slug: str
     url: str
 
@@ -422,7 +419,7 @@ def group_section_entries(section: ParsedSection, entries_by_key: dict[tuple[str
     for parsed in section["entries"]:
         name = parsed["subcategory"]
         slug = slugify(name) if name else ""
-        group = groups.setdefault(name, EntryGroup(name=name, slug=slug, url=subcategory_path(section["slug"], slug) if name else "", lead="", entries=[]))
+        group = groups.setdefault(name, EntryGroup(name=name, slug=slug, url=category_path(section["slug"], slug) if name else "", lead="", entries=[]))
         group["entries"].append(entries_by_key[(parsed["url"], parsed["name"])])
     return list(groups.values())
 
@@ -438,7 +435,7 @@ def group_entries_by_section(sections: Sequence[ParsedSection], entries_by_key: 
             if key not in placed:
                 placed.add(key)
                 entries.append(entries_by_key[key])
-        groups.append(EntryGroup(name=section["name"], slug=section["slug"], url=category_path(section), lead=load_category_intro(intros_dir / f"{section['slug']}.md")[3], entries=entries))
+        groups.append(EntryGroup(name=section["name"], slug=section["slug"], url=category_path(section["slug"]), lead=load_category_intro(intros_dir / f"{section['slug']}.md")[3], entries=entries))
     return groups
 
 
@@ -507,28 +504,12 @@ def build_sponsorship_json_ld() -> dict:
     }
 
 
-def category_path(category: ParsedSection) -> str:
-    return f"/categories/{category['slug']}/"
+def category_path(*slugs: str) -> str:
+    return f"/categories/{'/'.join(slugs)}/"
 
 
-def category_public_url(category: ParsedSection) -> str:
-    return f"{SITE_URL}categories/{category['slug']}/"
-
-
-def group_path(group_slug: str) -> str:
-    return f"/categories/{group_slug}/"
-
-
-def group_public_url(group_slug: str) -> str:
-    return f"{SITE_URL}categories/{group_slug}/"
-
-
-def subcategory_path(category_slug: str, subcategory_slug: str) -> str:
-    return f"/categories/{category_slug}/{subcategory_slug}/"
-
-
-def subcategory_public_url(category_slug: str, subcategory_slug: str) -> str:
-    return f"{SITE_URL}categories/{category_slug}/{subcategory_slug}/"
+def public_url(path: str) -> str:
+    return SITE_URL + path.lstrip("/")
 
 
 def synthetic_category(name: str, slug: str) -> SyntheticCategory:
@@ -622,11 +603,11 @@ def link_llms_categories(readme_text: str, categories: Sequence[ParsedSection]) 
     lines = readme_text.splitlines(keepends=True)
     category_urls = {}
     for category in categories:
-        public_url = category_public_url(category)
-        category_urls[f"#{category['slug']}"] = public_url
-        category_urls[github_markdown_anchor(category["name"])] = public_url
+        category_url = public_url(category_path(category["slug"]))
+        category_urls[f"#{category['slug']}"] = category_url
+        category_urls[github_markdown_anchor(category["name"])] = category_url
         for name, (start, _) in category["subcategory_lines"].items():
-            url = subcategory_public_url(category["slug"], slugify(name))
+            url = public_url(category_path(category["slug"], slugify(name)))
             lines[start] = lines[start].replace(name, f"[{name}]({url})", 1)
 
     def replace_link(match: re.Match[str]) -> str:
@@ -643,8 +624,8 @@ def link_description_anchors_to_category_pages(categories: Sequence[ParsedSectio
     """Point README anchor links in section descriptions at category pages, which lack those anchors."""
     category_paths = {}
     for category in categories:
-        category_paths[f"#{category['slug']}"] = category_path(category)
-        category_paths[github_markdown_anchor(category["name"])] = category_path(category)
+        category_paths[f"#{category['slug']}"] = category_path(category["slug"])
+        category_paths[github_markdown_anchor(category["name"])] = category_path(category["slug"])
 
     def replace_attrs(match: re.Match[str]) -> str:
         path = category_paths.get(match.group(1))
@@ -795,15 +776,15 @@ def extract_entries(
                 existing["groups"].append(group_name)
             subcat = entry["subcategory"]
             if subcat:
-                scoped = f"{cat['name']} > {subcat}"
-                if not any(s["value"] == scoped for s in existing["subcategories"]):
-                    sub_slug = slugify(subcat)
+                sub_slug = slugify(subcat)
+                sub_url = category_path(cat["slug"], sub_slug)
+                if not any(s["url"] == sub_url for s in existing["subcategories"]):
                     existing["subcategories"].append(
                         TemplateSubcategory(
                             name=subcat,
-                            value=scoped,
+                            category=cat["name"],
                             slug=sub_slug,
-                            url=f"/categories/{cat['slug']}/{sub_slug}/",
+                            url=sub_url,
                         )
                     )
     return entries
@@ -863,11 +844,7 @@ def build(repo_root: Path) -> None:
         entry["badge"] = pypi_badges.get(normalize(entry["name"]))
 
     entries = sort_entries(entries)
-    category_urls = {cat["name"]: category_path(cat) for cat in categories}
-
-    filter_urls: dict[str, str] = dict(category_urls)
-    for group in parsed_groups:
-        filter_urls[group["name"]] = group_path(group["slug"])
+    category_urls = {section["name"]: category_path(section["slug"]) for section in [*categories, *parsed_groups]}
     builtin_entries = [e for e in entries if e.get("source_type") == BUILTIN_FILTER]
 
     env = Environment(
@@ -910,33 +887,29 @@ def build(repo_root: Path) -> None:
             repo_stars=repo_stars,
             sponsors=sponsors,
             category_urls=category_urls,
-            filter_urls=filter_urls,
             homepage_json_ld=homepage_json_ld,
         ),
         encoding="utf-8",
     )
 
     tpl_category = env.get_template("category.html")
-    categories_dir = site_dir / "categories"
 
     def render_category(
         category: TemplateCategory,
         *,
-        category_url: str,
+        path: str,
         entries: Sequence[TemplateEntry],
-        current_path: str,
-        page_dir: Path,
         parent_category: ParsedSection | None = None,
         group_categories: Sequence[ParsedSection] | None = None,
         entry_groups: Sequence[EntryGroup] = (),
     ) -> None:
+        category_url = public_url(path)
+        page_dir = site_dir / path.strip("/")
         page_dir.mkdir(parents=True, exist_ok=True)
         parent_name = parent_category["name"] if parent_category else None
         category_title = category_meta_title(category["name"], parent_name)
         page_entries = [entry for group in entry_groups for entry in group["entries"]] if entry_groups else entries
-        intro_html, guide_html, intro_lead, _ = load_category_intro(
-            website / "data" / "category_intros" / f"{current_path.removeprefix('/categories/').strip('/')}.md", [e["name"] for e in page_entries]
-        )
+        intro_html, guide_html, intro_lead, _ = load_category_intro(website / "data" / "category_intros" / f"{path.removeprefix('/categories/').strip('/')}.md", [e["name"] for e in page_entries])
         if intro_lead:
             category_description = intro_lead
         elif parent_name:
@@ -945,7 +918,7 @@ def build(repo_root: Path) -> None:
             category_description = category_meta_description(category["name"], len(entries), category["description"])
         breadcrumbs = [("Awesome Python", SITE_URL)]
         if parent_category:
-            breadcrumbs.append((parent_category["name"], category_public_url(parent_category)))
+            breadcrumbs.append((parent_category["name"], public_url(category_path(parent_category["slug"]))))
         breadcrumbs.append((category["name"], category_url))
         category_json_ld = json.dumps(
             build_category_json_ld(category_title.removesuffix(" - Awesome Python"), category_url, category_description, page_entries, breadcrumbs),
@@ -963,8 +936,7 @@ def build(repo_root: Path) -> None:
                 entry_groups=entry_groups,
                 total_categories=len(categories),
                 category_urls=category_urls,
-                current_path=current_path,
-                filter_urls=filter_urls,
+                current_path=path,
                 parent_category=parent_category,
                 group_categories=group_categories,
                 category_json_ld=category_json_ld,
@@ -978,20 +950,16 @@ def build(repo_root: Path) -> None:
     for category in categories:
         render_category(
             category,
-            category_url=category_public_url(category),
+            path=category_path(category["slug"]),
             entries=[e for e in entries if category["name"] in e["categories"]],
-            current_path=category_path(category),
-            page_dir=categories_dir / category["slug"],
             entry_groups=section_groups[category["name"]],
         )
 
     for group in parsed_groups:
         render_category(
             synthetic_category(group["name"], group["slug"]),
-            category_url=group_public_url(group["slug"]),
+            path=category_path(group["slug"]),
             entries=[e for e in entries if group["name"] in e["groups"]],
-            current_path=group_path(group["slug"]),
-            page_dir=categories_dir / group["slug"],
             group_categories=group["categories"],
             entry_groups=group_entries_by_section(group["categories"], entries_by_key, website / "data" / "category_intros"),
         )
@@ -999,10 +967,8 @@ def build(repo_root: Path) -> None:
     if builtin_entries:
         render_category(
             synthetic_category(BUILTIN_FILTER, BUILTIN_SLUG),
-            category_url=BUILTIN_PUBLIC_URL,
+            path=category_path(BUILTIN_SLUG),
             entries=builtin_entries,
-            current_path=BUILTIN_PATH,
-            page_dir=categories_dir / BUILTIN_SLUG,
         )
 
     sponsorship_dir = site_dir / "sponsorship"
@@ -1031,29 +997,14 @@ def build(repo_root: Path) -> None:
         encoding="utf-8",
     )
 
-    subcat_to_entries: dict[str, list[TemplateEntry]] = {}
-    subcat_meta: dict[str, tuple[str, str, str]] = {}  # value -> (cat_slug, sub_slug, sub_name)
-    cat_slug_by_url_prefix = {f"/categories/{c['slug']}/": c["slug"] for c in categories}
-    cat_by_slug = {c["slug"]: c for c in categories}
-    for entry in entries:
-        for sub in entry.get("subcategories", []):
-            value = sub["value"]
-            subcat_to_entries.setdefault(value, []).append(entry)
-            if value not in subcat_meta:
-                for prefix, cat_slug in cat_slug_by_url_prefix.items():
-                    if sub["url"].startswith(prefix):
-                        subcat_meta[value] = (cat_slug, sub["slug"], sub["name"])
-                        break
-
-    for value, (cat_slug, sub_slug, sub_name) in subcat_meta.items():
+    use_cases = [(category, group) for category in categories for group in section_groups[category["name"]] if group["name"]]
+    for category, use_case in use_cases:
         render_category(
-            synthetic_category(sub_name, sub_slug),
-            category_url=subcategory_public_url(cat_slug, sub_slug),
-            entries=subcat_to_entries[value],
-            current_path=subcategory_path(cat_slug, sub_slug),
-            page_dir=categories_dir / cat_slug / sub_slug,
-            parent_category=cat_by_slug[cat_slug],
-            entry_groups=[EntryGroup(name="", slug="", url="", lead="", entries=group["entries"]) for group in section_groups[cat_by_slug[cat_slug]["name"]] if group["name"] == sub_name],
+            synthetic_category(use_case["name"], use_case["slug"]),
+            path=use_case["url"],
+            entries=sort_entries(use_case["entries"]),
+            parent_category=category,
+            entry_groups=[EntryGroup(name="", slug="", url="", lead="", entries=use_case["entries"])],
         )
 
     redirects_file = website / "data" / "redirects.json"
@@ -1090,20 +1041,19 @@ def build(repo_root: Path) -> None:
 
     section_dates = {c["slug"]: category_lastmod(c["slug"], readme_last_change(repo_root, c["lines"])) for c in categories}
     sitemap_urls = [(SITE_URL, readme_date)]
-    sitemap_urls.extend((category_public_url(c), section_dates[c["slug"]]) for c in categories)
+    sitemap_urls.extend((public_url(category_path(c["slug"])), section_dates[c["slug"]]) for c in categories)
     for group in parsed_groups:
         latest_section = max(section_dates[c["slug"]] for c in group["categories"])
-        sitemap_urls.append((group_public_url(group["slug"]), category_lastmod(group["slug"], latest_section)))
+        sitemap_urls.append((public_url(category_path(group["slug"])), category_lastmod(group["slug"], latest_section)))
     if builtin_entries:
         # Stdlib entries span sections. Match their primary links, including removed entries.
         builtin_date = git_last_change_date(repo_root, "-G", r"^ *- \[[^]]+\]\(https?://docs\.python\.org/", "--", "README.md")
-        sitemap_urls.append((BUILTIN_PUBLIC_URL, category_lastmod(BUILTIN_SLUG, builtin_date)))
-    for cat_slug, sub_slug, sub_name in sorted(subcat_meta.values()):
+        sitemap_urls.append((public_url(category_path(BUILTIN_SLUG)), category_lastmod(BUILTIN_SLUG, builtin_date)))
+    for parent, use_case in use_cases:
         # The parent heading sets the breadcrumb and URL. Its guide and sibling lists aren't on this page.
-        parent = cat_by_slug[cat_slug]
         heading = parent["lines"][0]
-        entries_date = readme_last_change(repo_root, (heading, heading + 1), parent["subcategory_lines"][sub_name])
-        sitemap_urls.append((subcategory_public_url(cat_slug, sub_slug), category_lastmod(f"{cat_slug}/{sub_slug}", entries_date)))
+        entries_date = readme_last_change(repo_root, (heading, heading + 1), parent["subcategory_lines"][use_case["name"]])
+        sitemap_urls.append((public_url(use_case["url"]), category_lastmod(f"{parent['slug']}/{use_case['slug']}", entries_date)))
     sitemap_urls.append((SPONSORSHIP_PUBLIC_URL, git_last_change_date(repo_root, "--", "SPONSORSHIP.md") or build_day))
     write_sitemap_xml(site_dir / "sitemap.xml", sitemap_urls)
     (site_dir / "llms.txt").write_text(llms_txt, encoding="utf-8")

@@ -18,6 +18,7 @@ from build import (
     annotate_entries_with_stats,
     build,
     category_meta_title,
+    category_path,
     detect_source_type,
     extract_entries,
     extract_github_repo,
@@ -27,7 +28,6 @@ from build import (
     load_stars,
     sort_entries,
     sponsor_website_url,
-    subcategory_path,
 )
 from readme_parser import parse_readme, slugify
 
@@ -84,9 +84,9 @@ class TestSlugify:
         assert slugify("  Date  and  Time  ") == "date-and-time"
 
 
-class TestSubcategoryPath:
+class TestCategoryPath:
     def test_builds_path(self):
-        assert subcategory_path("web-frameworks", "synchronous") == "/categories/web-frameworks/synchronous/"
+        assert category_path("web-frameworks", "synchronous") == "/categories/web-frameworks/synchronous/"
 
 
 class TestBuild:
@@ -1751,7 +1751,7 @@ class TestExtractEntries:
         assert entries[0]["subcategories"] == [
             {
                 "name": "Synchronous",
-                "value": "Web Frameworks > Synchronous",
+                "category": "Web Frameworks",
                 "slug": "synchronous",
                 "url": "/categories/web-frameworks/synchronous/",
             },

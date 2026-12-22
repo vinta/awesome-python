@@ -14,8 +14,8 @@
             <a class="project-link" href="{{ entry.url }}" target="_blank" rel="noopener"
               >{{ entry.name }}</a
             >
-            <span class="mobile-cat{% if grouped_page and (not entry.subcategories or category_urls[entry.subcategories[0].value.split(' > ')[0]] == section_path) %} repeats-heading{% endif %}"
-              >{% if entry.subcategories %}{{ entry.subcategories[0].value.split(' > ')[0] }}{%
+            <span class="mobile-cat{% if grouped_page and (not entry.subcategories or category_urls[entry.subcategories[0].category] == section_path) %} repeats-heading{% endif %}"
+              >{% if entry.subcategories %}{{ entry.subcategories[0].category }}{%
               else %}{{ entry.categories[0] if home else category.name }}{% endif %}</span
             >
           </td>
@@ -50,7 +50,7 @@
           </td>
           <td class="col-cat">
             {% for subcat in entry.subcategories %}
-            <a class="tag{% if subcat.url == current_path %} active{% endif %}{% if grouped_page and category_urls[subcat.value.split(' > ')[0]] == section_path %} repeats-heading{% endif %}" href="{{ category_urls[subcat.value.split(' > ')[0]] }}#{{ subcat.slug }}">
+            <a class="tag{% if subcat.url == current_path %} active{% endif %}{% if grouped_page and category_urls[subcat.category] == section_path %} repeats-heading{% endif %}" href="{{ category_urls[subcat.category] }}#{{ subcat.slug }}">
               {{ subcat.name }}
             </a>
             {% endfor %}
@@ -62,7 +62,7 @@
             >
             {% endfor %}
             {% if entry.groups %}
-            {% set group_url = filter_urls[entry.groups[0]] %}
+            {% set group_url = category_urls[entry.groups[0]] %}
             <a
               class="tag tag-group{% if group_url == current_path %} active{% endif %}"
               href="{{ group_url }}"
