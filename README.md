@@ -303,7 +303,7 @@ _Libraries for building RESTful, GraphQL, and RPC APIs._
   - [strawberry](https://github.com/strawberry-graphql/strawberry) - A GraphQL library that leverages Python type annotations for schema definition.
   - [connexion](https://github.com/spec-first/connexion) - A spec-first framework that handles requests based on your OpenAPI specification.
   - [nse-india-api](https://github.com/85599/nse-india-api) - Self-hosted REST API, async Python SDK, and MCP server for live NSE India market data.
-  - RPC
+- RPC
   - [grpcio](https://github.com/grpc/grpc) - HTTP/2-based RPC framework with Python bindings, built by Google.
 
 ### Web Servers
