@@ -1022,6 +1022,61 @@ class TestBuild:
         assert "fastapi" in async_
         assert "django" not in async_
 
+    def test_subcategory_description_lists_picks_by_downloads(self, tmp_path):
+        readme = textwrap.dedent("""\
+            # T
+
+            ## Projects
+
+            **Web**
+
+            ### Web Frameworks
+
+            - Synchronous
+
+                - [bottle](https://example.com/bottle) - Small.
+                - [django](https://example.com/django) - Big.
+
+            ## Contributing
+        """)
+        self._copy_real_templates(tmp_path)
+        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
+        data = tmp_path / "website" / "data"
+        data.mkdir()
+        (data / "pypi_downloads.tsv").write_text("name\tpackage\tdownloads\tfetched_at\nbottle\tbottle\t10\t2026-01-01\ndjango\tdjango\t99\t2026-01-01\n", encoding="utf-8")
+        build(tmp_path)
+
+        page = (tmp_path / "website" / "output" / "categories" / "web-frameworks" / "synchronous" / "index.html").read_text(encoding="utf-8")
+        parser = HeadMetadataParser()
+        parser.feed(page)
+        assert parser.meta_by_name["description"] == "The Synchronous picks in Awesome Python's Web Frameworks list: django and bottle."
+        assert project_row_names(page) == ["bottle", "django"]
+
+    def test_json_ld_cannot_close_its_script_tag(self, tmp_path):
+        readme = textwrap.dedent("""\
+            # T
+
+            ## Projects
+
+            **Web**
+
+            ### Widgets
+
+            _Tools for `</script>` tags._
+
+            - [w1](https://example.com/w1) - A widget.
+
+            ## Contributing
+        """)
+        self._copy_real_templates(tmp_path)
+        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
+        build(tmp_path)
+
+        page = (tmp_path / "website" / "output" / "categories" / "widgets" / "index.html").read_text(encoding="utf-8")
+        payload = page.partition('<script type="application/ld+json">')[2].partition("</script>")[0]
+        graph = {node["@type"]: node for node in json.loads(payload)["@graph"]}
+        assert graph["CollectionPage"]["description"].startswith("Tools for </script> tags.")
+
     def test_subcategory_page_shows_breadcrumb(self, tmp_path):
         readme = textwrap.dedent("""\
             # T

@@ -63,6 +63,12 @@ README = textwrap.dedent("""\
     - Mocks
         - [mocker](https://example.com/mocker) - Fakes objects.
 
+    ### Repositories
+
+    - [stale](https://github.com/example/stale) - Has a two-month-old commit.
+    - [undated](https://github.com/example/undated) - Has no commit date.
+    - [fresh](https://github.com/example/fresh) - Has a day-old commit.
+
     ## Contributing
 
     Help!
@@ -70,6 +76,12 @@ README = textwrap.dedent("""\
     widgets="\n".join(f"- [widget{n}](https://example.com/widget{n}) - A widget." for n in range(10, 40)),
     runners="\n".join(f"    - [runner{n}](https://example.com/runner{n}) - Runs checks." for n in range(10, 40)),
 )
+
+STARS = {
+    "example/stale": {"stars": 2000, "owner": "example", "last_commit_at": "2025-11-01T00:00:00Z"},
+    "example/undated": {"stars": 10000, "owner": "example", "last_commit_at": ""},
+    "example/fresh": {"stars": 900, "owner": "example", "last_commit_at": "2026-01-09T00:00:00Z"},
+}
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -86,6 +98,7 @@ def base_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
     data = root / "website" / "data"
     data.mkdir()
     (data / "redirects.json").write_text(json.dumps({"/categories/old-widgets/": "/categories/widgets/"}), encoding="utf-8")
+    (data / "github_stars.json").write_text(json.dumps(STARS), encoding="utf-8")
     build(root)
 
     handler = functools.partial(QuietHandler, directory=root / "website" / "output")
@@ -162,6 +175,26 @@ def test_sorted_rows_are_numbered_from_one(page: Page) -> None:
     # Last in README order
     expect(rows.first).to_contain_text("mocker")
     assert rows.locator(".col-num").all_inner_texts() == [str(n) for n in range(1, 32)]
+
+
+def test_commit_dates_are_relative(page: Page) -> None:
+    page.clock.set_fixed_time("2026-01-10T00:00:00Z")
+    page.goto("/categories/repositories/")
+    assert page.locator("td.col-commit").all_inner_texts() == ["2 months ago", "\u2014", "yesterday"]
+    assert page.locator(".expand-commit time").all_text_contents() == ["2 months ago", "yesterday"]
+
+
+@pytest.mark.parametrize(
+    ("column", "names"),
+    [
+        ("Last Commit", ["fresh", "stale", "undated"]),
+        ("GitHub Stars", ["undated", "stale", "fresh"]),
+    ],
+)
+def test_sort_by_number_or_date(page: Page, column: str, names: list[str]) -> None:
+    page.goto("/categories/repositories/")
+    page.get_by_role("button", name=column).click()
+    assert page.locator("tr.row .col-name a").all_inner_texts() == names
 
 
 def test_enter_on_link_in_row_follows_link(page: Page, base_url: str) -> None:
