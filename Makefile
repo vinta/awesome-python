@@ -3,6 +3,7 @@ export
 
 install:
 	uv sync --locked
+	uv run playwright install --only-shell chromium
 
 .PHONY: fetch fetch_github_stars fetch_pypi_downloads
 fetch:
@@ -17,7 +18,6 @@ fetch_pypi_downloads:
 test:
 	uv run pytest website/tests/ -v
 
-# Needs `uv run playwright install --only-shell chromium` once
 test-browser:
 	uv run pytest website/tests/ -m browser -v
 
