@@ -62,16 +62,9 @@ function relativeTime(isoStr) {
   return diffYears === 1 ? "1 year ago" : diffYears + " years ago";
 }
 
-document.querySelectorAll(".col-commit[data-commit]").forEach(function (td) {
-  const time = td.querySelector("time");
-  if (time) time.textContent = relativeTime(td.dataset.commit);
+document.querySelectorAll("time[datetime]").forEach(function (time) {
+  time.textContent = relativeTime(time.getAttribute("datetime"));
 });
-
-document
-  .querySelectorAll(".expand-commit time[datetime]")
-  .forEach(function (time) {
-    time.textContent = relativeTime(time.getAttribute("datetime"));
-  });
 
 let currentGroupRow = null;
 Array.prototype.forEach.call(tbody ? tbody.rows : [], function (tr) {
@@ -242,25 +235,14 @@ function getSortValue(row, col) {
   if (col === "name") {
     return row.querySelector(".col-name a").textContent.trim().toLowerCase();
   }
-  if (col === "stars") {
-    const text = row
-      .querySelector(".col-stars")
-      .textContent.trim()
-      .replace(/,/g, "");
-    const num = parseInt(text, 10);
-    return isNaN(num) ? -1 : num;
-  }
-  if (col === "downloads") {
-    const text = row
-      .querySelector(".col-downloads")
-      .textContent.trim()
-      .replace(/,/g, "");
-    const num = parseInt(text, 10);
+  if (col === "stars" || col === "downloads") {
+    const text = row.querySelector(".col-" + col).textContent;
+    const num = parseInt(text.replace(/,/g, ""), 10);
     return isNaN(num) ? -1 : num;
   }
   if (col === "commit-time") {
-    const attr = row.querySelector(".col-commit").getAttribute("data-commit");
-    return attr ? new Date(attr).getTime() : 0;
+    const time = row.querySelector(".col-commit time");
+    return time ? new Date(time.getAttribute("datetime")).getTime() : 0;
   }
   return 0;
 }

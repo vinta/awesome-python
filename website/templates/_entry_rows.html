@@ -33,16 +33,7 @@
               >{{ entry.source_type }}</span
             >{% else %}&mdash;{% endif %}
           </td>
-          <td
-            class="col-commit"
-            {%
-            if
-            entry.last_commit_at
-            %}data-commit="{{ entry.last_commit_at }}"
-            {%
-            endif
-            %}
-          >
+          <td class="col-commit">
             {% if entry.last_commit_at %}<time
               datetime="{{ entry.last_commit_at }}"
               >{{ entry.last_commit_at[:10] }}</time
