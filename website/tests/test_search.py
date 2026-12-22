@@ -18,7 +18,7 @@ pytestmark = pytest.mark.browser
 WEBSITE = Path(__file__).parents[1]
 DEBOUNCE_MS = 150
 
-# Enough widgets that the last one starts below the fold
+# Enough widgets and runners that whatever follows them starts below the fold
 README = textwrap.dedent("""\
     # Awesome Python
 
@@ -55,10 +55,20 @@ README = textwrap.dedent("""\
 
     {widgets}
 
+    ### Testing
+
+    - Runners
+    {runners}
+    - Mocks
+        - [mocker](https://example.com/mocker) - Fakes objects.
+
     ## Contributing
 
     Help!
-""").format(widgets="\n".join(f"- [widget{n}](https://example.com/widget{n}) - A widget." for n in range(10, 40)))
+""").format(
+    widgets="\n".join(f"- [widget{n}](https://example.com/widget{n}) - A widget." for n in range(10, 40)),
+    runners="\n".join(f"    - [runner{n}](https://example.com/runner{n}) - Runs checks." for n in range(10, 40)),
+)
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -89,8 +99,8 @@ def browser_context_args(browser_context_args: dict) -> dict:
 
 @pytest.fixture
 def page(page: Page, base_url: str) -> Page:
-    """A page that loads nothing external and whose search debounce fires only on `clock.run_for`."""
-    page.route(lambda url: not url.startswith(base_url), lambda route: route.abort())
+    """A page that loads nothing external and whose clock runs until a test calls `clock.pause_at`."""
+    page.context.route(lambda url: not url.startswith(base_url), lambda route: route.abort())
     page.clock.install(time=0)
     return page
 
@@ -107,6 +117,13 @@ def page(page: Page, base_url: str) -> Page:
         ("python cli library", ["click"]),
         ("python-scrapy", []),
         ("python web scraping library?", ["scrapy"]),
+        # Every project's URL has "example"
+        ("example", []),
+        # Inside "requests" in a description, then inside a project name
+        ("quests", []),
+        ("starter", ["jumpstarter"]),
+        # Inside "django", but too short to match mid-name
+        ("ng", []),
     ],
 )
 def test_project_search(page: Page, query: str, names: list[str]) -> None:
@@ -114,6 +131,50 @@ def test_project_search(page: Page, query: str, names: list[str]) -> None:
     page.locator(".search").fill(query)
     page.clock.run_for(DEBOUNCE_MS)
     assert sorted(page.locator("tr.row:visible .col-name a").all_inner_texts()) == names
+
+
+@pytest.mark.only_browser("chromium")
+def test_search_waits_for_composition_to_end(page: Page) -> None:
+    page.goto("/")
+    page.locator(".search").focus()
+    rows = page.locator("tr.row:visible")
+    total = rows.count()
+    # Playwright has no input method API, and only Chromium speaks CDP
+    cdp = page.context.new_cdp_session(page)
+    cdp.send("Input.imeSetComposition", {"text": "django", "selectionStart": 6, "selectionEnd": 6})
+    expect(page.locator(".search")).to_have_value("django")
+    page.clock.run_for(DEBOUNCE_MS)
+    assert rows.count() == total
+    cdp.send("Input.insertText", {"text": "django"})
+    page.clock.run_for(DEBOUNCE_MS)
+    assert rows.locator(".col-name a").all_inner_texts() == ["django"]
+
+
+def test_sorted_rows_are_numbered_from_one(page: Page) -> None:
+    page.goto("/categories/testing/")
+    page.get_by_role("button", name="Project Name").click()
+    rows = page.locator("tr.row")
+    # Last in README order
+    expect(rows.first).to_contain_text("mocker")
+    assert rows.locator(".col-num").all_inner_texts() == [str(n) for n in range(1, 32)]
+
+
+def test_enter_on_link_in_row_follows_link(page: Page, base_url: str) -> None:
+    page.goto("/")
+    page.locator("tr.row", has_text="scrapy").get_by_role("link", name="Web Scraping").press("Enter")
+    expect(page).to_have_url(f"{base_url}/categories/web-scraping/")
+
+
+@pytest.mark.parametrize(
+    ("query", "search"),
+    [("", ""), ("?sort=name&order=asc", ""), ("?q=widget39", "widget39"), ("?q=widget10", "")],
+)
+def test_entry_link_opens_after_url_state_is_restored(page: Page, query: str, search: str) -> None:
+    page.goto(f"/categories/widgets/{query}#entry-widget39")
+    entry = page.locator("#entry-widget39")
+    expect(entry).to_have_attribute("aria-expanded", "true")
+    expect(entry).to_be_in_viewport()
+    expect(page.locator(".search")).to_have_value(search)
 
 
 class TestBackToEntry:
@@ -193,3 +254,78 @@ class TestHashChangeWithoutBrowserScroll:
         self.change_hash(page, entry)
         expect(entry).not_to_be_in_viewport()
         assert page.evaluate("scrollY") == 0
+
+
+class TestGroupHeading:
+    """Go to a use-case heading that sorting or searching hides."""
+
+    @pytest.fixture
+    def heading(self, page: Page) -> Locator:
+        page.goto("/categories/testing/#mocks")
+        page.clock.pause_at(60_000)
+        page.evaluate("location.hash = '#runners'")
+        page.evaluate("scrollTo(0, 0)")
+        return page.locator("#mocks")
+
+    @pytest.fixture
+    def jump_link(self, page: Page) -> Locator:
+        # The URL already has the link's hash, so clicking it sends no `hashchange`
+        page.goto("/categories/testing/#mocks")
+        return page.get_by_role("navigation", name="On this page").get_by_role("link", name="Mocks")
+
+    def sort_by_name(self, page: Page) -> Locator:
+        page.get_by_role("button", name="Project Name").click()
+        header = page.locator("th.col-name")
+        expect(header).to_have_attribute("aria-sort", "ascending")
+        return header
+
+    @pytest.mark.parametrize("query", ["?sort=name&order=asc", "?q=runner10"])
+    def test_loaded_with_url_state(self, page: Page, query: str) -> None:
+        page.goto(f"/categories/testing/{query}#mocks")
+        expect(page.locator("#mocks")).to_be_in_viewport()
+
+    def test_jump_link_after_sort(self, page: Page, jump_link: Locator) -> None:
+        heading = page.locator("#mocks")
+        header = self.sort_by_name(page)
+        expect(heading).to_be_hidden()
+        jump_link.click()
+        expect(heading).to_be_in_viewport()
+        expect(header).not_to_have_attribute("aria-sort", "ascending")
+
+    def test_jump_link_in_new_tab_keeps_sort(self, page: Page, jump_link: Locator) -> None:
+        header = self.sort_by_name(page)
+        with page.context.expect_page():
+            jump_link.click(modifiers=["ControlOrMeta"])
+        expect(header).to_have_attribute("aria-sort", "ascending")
+
+    def test_back_after_search_hid_heading(self, page: Page, heading: Locator) -> None:
+        page.locator(".search").fill("runner10")
+        page.clock.run_for(DEBOUNCE_MS)
+        expect(heading).to_be_hidden()
+        page.go_back()
+        expect(heading).to_be_in_viewport()
+        expect(page.locator(".search")).to_have_value("")
+
+    def test_hashchange_alone_scrolls_to_hidden_heading(self, page: Page, heading: Locator) -> None:
+        # Playwright's Chromium scrolls on Back even when main.js does not
+        self.sort_by_name(page)
+        expect(heading).to_be_hidden()
+        page.evaluate("history.replaceState(null, '', '#mocks')")
+        page.evaluate("dispatchEvent(new HashChangeEvent('hashchange'))")
+        expect(heading).to_be_in_viewport()
+
+    def test_back_before_search_hides_heading(self, page: Page, heading: Locator) -> None:
+        page.locator(".search").fill("runner10")
+        page.go_back()
+        expect(page.locator(".search")).to_have_value("")
+        page.clock.run_for(DEBOUNCE_MS)
+        expect(heading).to_be_in_viewport()
+
+    def test_back_keeps_pending_search_matching_heading(self, page: Page, heading: Locator) -> None:
+        page.locator(".search").fill("runner10")
+        page.clock.run_for(DEBOUNCE_MS)
+        page.locator(".search").fill("mocker")
+        expect(heading).to_be_hidden()
+        page.go_back()
+        expect(heading).to_be_in_viewport()
+        expect(page.locator(".search")).to_have_value("mocker")
