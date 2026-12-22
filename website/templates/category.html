@@ -6,7 +6,7 @@
 {% block canonical_url %}{{ category_url }}{% endblock %}
 {% block alternate_links %}{% endblock %}
 {% block extra_head %}
-<script type="application/ld+json">{{ category_json_ld | safe }}</script>
+<script type="application/ld+json">{{ json_ld | tojson }}</script>
 {% endblock %}
 {% block header %}
 <header class="category-hero">

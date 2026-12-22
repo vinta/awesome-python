@@ -820,10 +820,6 @@ def build(repo_root: Path) -> None:
         f"Explore {len(entries)} curated projects across {len(categories)} categories, "
         "from AI and agents to data science and web development."
     )
-    homepage_json_ld = json.dumps(
-        build_homepage_json_ld(entries, homepage_description),
-        ensure_ascii=False,
-    ).replace("</", "<\\/")
 
     tpl_index = env.get_template("index.html")
     (site_dir / "index.html").write_text(
@@ -836,7 +832,7 @@ def build(repo_root: Path) -> None:
             sponsors=sponsors,
             category_urls=category_urls,
             homepage_description=homepage_description,
-            homepage_json_ld=homepage_json_ld,
+            json_ld=build_homepage_json_ld(entries, homepage_description),
         ),
         encoding="utf-8",
     )
@@ -869,10 +865,6 @@ def build(repo_root: Path) -> None:
         if parent_category:
             breadcrumbs.append((parent_category["name"], public_url(category_path(parent_category["slug"]))))
         breadcrumbs.append((category["name"], category_url))
-        category_json_ld = json.dumps(
-            build_category_json_ld(category_title.removesuffix(" - Awesome Python"), category_url, category_description, page_entries, breadcrumbs),
-            ensure_ascii=False,
-        ).replace("</", "<\\/")
         (page_dir / "index.html").write_text(
             tpl_category.render(
                 category=category,
@@ -887,7 +879,7 @@ def build(repo_root: Path) -> None:
                 current_path=path,
                 parent_category=parent_category,
                 group_categories=group_categories,
-                category_json_ld=category_json_ld,
+                json_ld=build_category_json_ld(category_title.removesuffix(" - Awesome Python"), category_url, category_description, page_entries, breadcrumbs),
                 sponsors=sponsors,
             ),
             encoding="utf-8",
@@ -926,7 +918,7 @@ def build(repo_root: Path) -> None:
         tpl_sponsorship.render(
             repo_stars=repo_stars,
             sponsorship_description=SPONSORSHIP_DESCRIPTION,
-            sponsorship_json_ld=json.dumps(build_sponsorship_json_ld(), ensure_ascii=False).replace("</", "<\\/"),
+            json_ld=build_sponsorship_json_ld(),
         ),
         encoding="utf-8",
     )

@@ -5,7 +5,7 @@
 {% block description %}{{ homepage_description }}{% endblock %}
 {% block canonical_url %}https://awesome-python.com/{% endblock %}
 {% block extra_head %}
-<script type="application/ld+json">{{ homepage_json_ld | safe }}</script>
+<script type="application/ld+json">{{ json_ld | tojson }}</script>
 {% endblock %}
 {% block header %}
 <header class="hero">
