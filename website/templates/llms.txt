@@ -11,8 +11,8 @@ Where available, entries include `PyPI downloads/month: N` (last 30 days, mirror
 ## Primary Links
 
 - Homepage: {{ site_url }}
-- GitHub repository: {{ github_repo_url }}
-- Contributing guide: {{ contributing_url }}
+- GitHub repository: https://github.com/vinta/awesome-python
+- Contributing guide: https://github.com/vinta/awesome-python/blob/master/CONTRIBUTING.md
 - Sponsorship: {{ sponsorship_url }}
 - Sitemap: {{ sitemap_url }}
 

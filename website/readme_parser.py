@@ -168,22 +168,6 @@ def _find_inline(node: SyntaxTreeNode) -> SyntaxTreeNode | None:
     return _find_child(para, "inline")
 
 
-def _extract_description_html(inline: SyntaxTreeNode, first_link: SyntaxTreeNode) -> str:
-    """Extract description HTML from inline content after the first link.
-
-    AST: [link("name"), text(" - Description.")]  ->  "Description."
-    The separator (- / en-dash / em-dash) is stripped.
-    """
-    link_idx = next((i for i, c in enumerate(inline.children) if c is first_link), None)
-    if link_idx is None:
-        return ""
-    desc_children = inline.children[link_idx + 1 :]
-    if not desc_children:
-        return ""
-    html = render_inline_html(desc_children)
-    return _DESC_SEP_RE.sub("", html)
-
-
 def _parse_list_entries(
     bullet_list: SyntaxTreeNode,
     subcategory_lines: dict[str, tuple[int, int]],
@@ -225,7 +209,7 @@ def _parse_list_entries(
 
         name = render_inline_text(first_link.children)
         url = _href(first_link)
-        desc_html = _extract_description_html(inline, first_link)
+        desc_html = _DESC_SEP_RE.sub("", render_inline_html(inline.children[1:]))
 
         also_see: list[AlsoSee] = []
         nested = _find_child(list_item, "bullet_list")

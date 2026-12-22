@@ -1369,11 +1369,6 @@ th[data-sort].sort-asc::after {
   margin-top: 1.6rem;
 }
 
-.sponsorship-proof .proof-sep {
-  color: oklch(100% 0 0 / 0.32);
-  margin-inline: 0.15rem;
-}
-
 .sponsorship-hero .hero-actions {
   margin-top: 1.9rem;
 }

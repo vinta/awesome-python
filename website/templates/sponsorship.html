@@ -23,10 +23,9 @@
         Headline $500, Featured $200, Indie Dev $99.
       </p>
 
-      {% if hero_stats %}
+      {% if repo_stars %}
       <p class="hero-proof sponsorship-proof">
-        {% for stat in hero_stats %}<span class="proof-stat">{{ stat }}</span>{% if not loop.last %}
-        <span class="proof-sep">/</span> {% endif %}{% endfor %}
+        <span class="proof-stat">{{ repo_stars }}+ stars on GitHub</span>
       </p>
       {% endif %}
 

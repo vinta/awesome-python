@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% from "_projects_table.html" import projects_table %}
 {% from "_entry_rows.html" import entry_rows with context %}
+{% block title %}Awesome Python - Curated Libraries, Frameworks, and Tools{% endblock %}
+{% block description %}{{ homepage_description }}{% endblock %}
+{% block canonical_url %}https://awesome-python.com/{% endblock %}
 {% block extra_head %}
 <script type="application/ld+json">{{ homepage_json_ld | safe }}</script>
 {% endblock %}

@@ -1,13 +1,10 @@
 <!doctype html>
 <html lang="en">
   <head>
-    {% set default_meta_title = "Awesome Python - Curated Libraries, Frameworks, and Tools" %}
-    {% set default_meta_description = "An opinionated guide to the best Python frameworks, libraries, and tools. Explore " ~ (entries | length) ~ " curated projects across " ~ total_categories ~ " categories, from AI and agents to data science and web development." %}
-    {% set default_canonical_url = "https://awesome-python.com/" %}
     {% set social_image_url = "https://awesome-python.com/static/og-image.png" %}
-    {% set meta_title %}{% block title %}{{ default_meta_title }}{% endblock %}{% endset %}
-    {% set meta_description %}{% block description %}{{ default_meta_description }}{% endblock %}{% endset %}
-    {% set canonical_url %}{% block canonical_url %}{{ default_canonical_url }}{% endblock %}{% endset %}
+    {% set meta_title %}{% block title %}{% endblock %}{% endset %}
+    {% set meta_description %}{% block description %}{% endblock %}{% endset %}
+    {% set canonical_url %}{% block canonical_url %}{% endblock %}{% endset %}
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{{ meta_title | trim }}</title>

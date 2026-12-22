@@ -20,6 +20,7 @@ from build import (
     category_meta_title,
     category_path,
     detect_source_type,
+    extract_categories_body,
     extract_entries,
     extract_github_repo,
     load_category_intro,
@@ -1135,6 +1136,19 @@ class TestBuild:
         parent = (site / "categories" / "web-frameworks" / "index.html").read_text(encoding="utf-8")
         assert "category-breadcrumb" not in parent
 
+    @pytest.mark.parametrize(("stars", "proof"), [(12345, ["12k+ stars on GitHub"]), (None, [])])
+    def test_sponsorship_page_shows_star_count_when_known(self, tmp_path, stars, proof):
+        self._copy_real_templates(tmp_path)
+        (tmp_path / "README.md").write_text("# T\n\n## Projects\n\n## Contributing\n", encoding="utf-8")
+        if stars:
+            data = tmp_path / "website" / "data"
+            data.mkdir()
+            (data / "github_stars.json").write_text(json.dumps({"vinta/awesome-python": {"stars": stars, "owner": "vinta"}}), encoding="utf-8")
+        build(tmp_path)
+
+        page = (tmp_path / "website" / "output" / "sponsorship" / "index.html").read_text(encoding="utf-8")
+        assert re.findall(r'<span class="proof-stat">([^<]*)</span>', page) == proof
+
     def test_sponsorship_page_contains_json_ld(self, tmp_path):
         readme = textwrap.dedent("""\
             # T
@@ -1756,6 +1770,16 @@ class TestExtractEntries:
                 "url": "/categories/web-frameworks/synchronous/",
             },
         ]
+
+
+class TestExtractCategoriesBody:
+    @pytest.mark.parametrize("end", ["## Resources", "# Contributing"])
+    def test_ends_before_the_section_after_projects(self, end):
+        readme = f"# T\n\nIntro.\n\n## Categories\n\n- [Web](#web)\n\n## Projects\n\n### Web\n\n{end}\n\nMore.\n"
+        assert extract_categories_body(readme) == "- [Web](#web)\n\n## Projects\n\n### Web\n"
+
+    def test_returns_empty_without_categories(self):
+        assert extract_categories_body("# T\n\n## Projects\n") == ""
 
 
 class TestAnnotateEntriesWithStats:

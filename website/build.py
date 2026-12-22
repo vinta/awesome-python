@@ -268,12 +268,7 @@ def _item_list_payload(entries: Sequence[TemplateEntry]) -> dict:
     }
 
 
-def build_homepage_json_ld(entries: Sequence[TemplateEntry], total_categories: int) -> dict:
-    description = (
-        "An opinionated guide to the best Python frameworks, libraries, and tools. "
-        f"Explore {len(entries)} curated projects across {total_categories} categories, "
-        "from AI and agents to data science and web development."
-    )
+def build_homepage_json_ld(entries: Sequence[TemplateEntry], description: str) -> dict:
     return {
         "@context": "https://schema.org",
         "@graph": [
@@ -561,33 +556,10 @@ def write_sitemap_xml(path: Path, urls: Sequence[tuple[str, str]]) -> None:
         f.write(b"\n")
 
 
-def top_level_heading_text(line: str) -> str | None:
-    stripped = line.strip()
-    match = re.match(r"^(#{1,2})\s+(.+)$", stripped)
-    if match is None:
-        return None
-    return match.group(2).strip().strip("#").strip().strip("*").strip()
-
-
 def extract_categories_body(markdown: str) -> str:
     """Return content from `Categories` through `Projects`, excluding later sections."""
-    lines = markdown.splitlines(keepends=True)
-    start_idx = None
-    end_idx = len(lines)
-    for i, line in enumerate(lines):
-        heading = top_level_heading_text(line)
-        if heading is None:
-            continue
-        if start_idx is None and heading.lower() == "categories":
-            start_idx = i + 1
-            while start_idx < len(lines) and lines[start_idx].strip() == "":
-                start_idx += 1
-        elif start_idx is not None and heading.lower() in ("resources", "contributing"):
-            end_idx = i
-            break
-    if start_idx is None:
-        return ""
-    return "".join(lines[start_idx:end_idx]).rstrip() + "\n"
+    match = re.search(r"^#{1,2} Categories\n+(.*?)(?=^#{1,2} (?:Resources|Contributing)$|\Z)", markdown, re.MULTILINE | re.DOTALL)
+    return match[1].rstrip() + "\n" if match else ""
 
 
 def github_markdown_anchor(text: str) -> str:
@@ -603,9 +575,7 @@ def link_llms_categories(readme_text: str, categories: Sequence[ParsedSection]) 
     lines = readme_text.splitlines(keepends=True)
     category_urls = {}
     for category in categories:
-        category_url = public_url(category_path(category["slug"]))
-        category_urls[f"#{category['slug']}"] = category_url
-        category_urls[github_markdown_anchor(category["name"])] = category_url
+        category_urls[github_markdown_anchor(category["name"])] = public_url(category_path(category["slug"]))
         for name, (start, _) in category["subcategory_lines"].items():
             url = public_url(category_path(category["slug"], slugify(name)))
             lines[start] = lines[start].replace(name, f"[{name}]({url})", 1)
@@ -622,10 +592,7 @@ def link_llms_categories(readme_text: str, categories: Sequence[ParsedSection]) 
 
 def link_description_anchors_to_category_pages(categories: Sequence[ParsedSection]) -> None:
     """Point README anchor links in section descriptions at category pages, which lack those anchors."""
-    category_paths = {}
-    for category in categories:
-        category_paths[f"#{category['slug']}"] = category_path(category["slug"])
-        category_paths[github_markdown_anchor(category["name"])] = category_path(category["slug"])
+    category_paths = {github_markdown_anchor(category["name"]): category_path(category["slug"]) for category in categories}
 
     def replace_attrs(match: re.Match[str]) -> str:
         path = category_paths.get(match.group(1))
@@ -658,8 +625,6 @@ def build_llms_txt(
         subtitle=subtitle,
         build_date=build_date,
         site_url=SITE_URL,
-        github_repo_url="https://github.com/vinta/awesome-python",
-        contributing_url="https://github.com/vinta/awesome-python/blob/master/CONTRIBUTING.md",
         sponsorship_url=SPONSORSHIP_PUBLIC_URL,
         sitemap_url=SITEMAP_URL,
         categories_md=categories_md,
@@ -710,27 +675,6 @@ def annotate_entries_with_stats(
         ending = line[len(stripped) :]
         out.append(f"{stripped} ({', '.join(parts)}){ending}")
     return "".join(out)
-
-
-def remove_sponsors_section(markdown: str) -> str:
-    lines = markdown.splitlines(keepends=True)
-    start_idx = None
-    for i, line in enumerate(lines):
-        heading = top_level_heading_text(line)
-        if heading and heading.lower() == "sponsors":
-            start_idx = i
-            break
-
-    if start_idx is None:
-        return markdown
-
-    end_idx = len(lines)
-    for i, line in enumerate(lines[start_idx + 1 :], start=start_idx + 1):
-        if top_level_heading_text(line):
-            end_idx = i
-            break
-
-    return "".join(lines[:start_idx] + lines[end_idx:])
 
 
 def extract_entries(
@@ -871,8 +815,13 @@ def build(repo_root: Path) -> None:
     template_globals["stylesheet_url"] = asset_url("style.css")
     template_globals["main_js_url"] = asset_url("main.js")
 
+    homepage_description = (
+        "An opinionated guide to the best Python frameworks, libraries, and tools. "
+        f"Explore {len(entries)} curated projects across {len(categories)} categories, "
+        "from AI and agents to data science and web development."
+    )
     homepage_json_ld = json.dumps(
-        build_homepage_json_ld(entries, len(categories)),
+        build_homepage_json_ld(entries, homepage_description),
         ensure_ascii=False,
     ).replace("</", "<\\/")
 
@@ -882,11 +831,11 @@ def build(repo_root: Path) -> None:
             categories=categories,
             subtitle=subtitle,
             entries=entries,
-            total_entries=total_entries,
             total_categories=len(categories),
             repo_stars=repo_stars,
             sponsors=sponsors,
             category_urls=category_urls,
+            homepage_description=homepage_description,
             homepage_json_ld=homepage_json_ld,
         ),
         encoding="utf-8",
@@ -934,7 +883,6 @@ def build(repo_root: Path) -> None:
                 guide_html=guide_html,
                 entries=entries,
                 entry_groups=entry_groups,
-                total_categories=len(categories),
                 category_urls=category_urls,
                 current_path=path,
                 parent_category=parent_category,
@@ -974,12 +922,9 @@ def build(repo_root: Path) -> None:
     sponsorship_dir = site_dir / "sponsorship"
     sponsorship_dir.mkdir(parents=True, exist_ok=True)
     tpl_sponsorship = env.get_template("sponsorship.html")
-    hero_stats: list[str] = []
-    if repo_stars:
-        hero_stats.append(f"{repo_stars}+ stars on GitHub")
     (sponsorship_dir / "index.html").write_text(
         tpl_sponsorship.render(
-            hero_stats=hero_stats,
+            repo_stars=repo_stars,
             sponsorship_description=SPONSORSHIP_DESCRIPTION,
             sponsorship_json_ld=json.dumps(build_sponsorship_json_ld(), ensure_ascii=False).replace("</", "<\\/"),
         ),
@@ -990,8 +935,6 @@ def build(repo_root: Path) -> None:
     (site_dir / "404.html").write_text(
         env.get_template("404.html").render(
             categories=categories,
-            entries=entries,
-            total_categories=len(categories),
             category_urls=category_urls,
         ),
         encoding="utf-8",
