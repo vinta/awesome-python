@@ -1,6 +1,7 @@
-"""Exercise main.js on a built page in a real browser. Run with `make test-browser`."""
+"""Exercise built pages in a real browser. Run with `make test-browser`."""
 
 import functools
+import json
 import shutil
 import textwrap
 import threading
@@ -11,7 +12,7 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import Locator, Page, expect
 
-from build import build
+from build import SITE_URL, build
 
 pytestmark = pytest.mark.browser
 
@@ -82,6 +83,9 @@ def base_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
     (root / "README.md").write_text(README, encoding="utf-8")
     for name in ("templates", "static"):
         shutil.copytree(WEBSITE / name, root / "website" / name)
+    data = root / "website" / "data"
+    data.mkdir()
+    (data / "redirects.json").write_text(json.dumps({"/categories/old-widgets/": "/categories/widgets/"}), encoding="utf-8")
     build(root)
 
     handler = functools.partial(QuietHandler, directory=root / "website" / "output")
@@ -92,9 +96,10 @@ def base_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
 
 
 @pytest.fixture(scope="session")
-def browser_context_args(browser_context_args: dict) -> dict:
+def browser_context_args(browser_context_args: dict, base_url: str) -> dict:
+    # The plugin's args are cached for the session, without this module's base_url if another module ran first
     # Smooth scrolling would still be moving when a test reads the position
-    return {**browser_context_args, "reduced_motion": "reduce"}
+    return {**browser_context_args, "base_url": base_url, "reduced_motion": "reduce"}
 
 
 @pytest.fixture
@@ -163,6 +168,13 @@ def test_enter_on_link_in_row_follows_link(page: Page, base_url: str) -> None:
     page.goto("/")
     page.locator("tr.row", has_text="scrapy").get_by_role("link", name="Web Scraping").press("Enter")
     expect(page).to_have_url(f"{base_url}/categories/web-scraping/")
+
+
+def test_redirect_stub_keeps_query_and_fragment(page: Page) -> None:
+    # Stubs point at the production site
+    page.route(f"{SITE_URL}**", lambda route: route.fulfill(body="", content_type="text/html"))
+    page.goto("/categories/old-widgets/?sort=name&order=asc#entry-widget10")
+    expect(page).to_have_url(f"{SITE_URL}categories/widgets/?sort=name&order=asc#entry-widget10")
 
 
 @pytest.mark.parametrize(
