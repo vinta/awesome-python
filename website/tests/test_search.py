@@ -131,5 +131,23 @@ assert.equal(row.hidden, false);
 assert.equal(row.attrs["aria-expanded"], "true");
 assert.equal(scrolled, 2);
 assert.equal(timerCallback, undefined);
+// A settled search has hidden the entry, with no debounce pending.
+input.value = "requests";
+input.dispatchEvent(new Event("input"));
+timerCallback();
+assert.equal(row.hidden, true);
+handlers.hashchange();
+assert.equal(row.hidden, false);
+assert.equal(scrolled, 3);
+// A pending search would hide the still visible entry.
+input.value = "requests";
+input.dispatchEvent(new Event("input"));
+handlers.hashchange();
+assert.equal(row.hidden, false);
+assert.equal(timerCallback, undefined);
+assert.equal(scrolled, 4);
+// Scrolling to an already visible entry would override the position Back restores.
+handlers.hashchange();
+assert.equal(scrolled, 4);
 """
     subprocess.run(["node", "-e", runner], input=script.read_text(encoding="utf-8"), text=True, check=True)
