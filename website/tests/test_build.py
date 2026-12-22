@@ -91,8 +91,12 @@ class TestSubcategoryPath:
 
 class TestBuild:
     @pytest.fixture(autouse=True)
-    def _make_sponsorship_md(self, tmp_path):
+    def _make_build_inputs(self, tmp_path):
         (tmp_path / "SPONSORSHIP.md").write_text("# Sponsorship\n", encoding="utf-8")
+        static = tmp_path / "website" / "static"
+        static.mkdir(parents=True)
+        (static / "main.js").touch()
+        (static / "style.css").touch()
 
     def _make_repo(self, tmp_path, readme):
         (tmp_path / "README.md").write_text(readme, encoding="utf-8")
@@ -248,9 +252,17 @@ class TestBuild:
 
                 - [w1](https://example.com/w1) - A widget.
 
+            - Async
+
+                - [w2](https://example.com/w2) - Another widget.
+
+            - Batch
+
+                - [w3](https://example.com/w3) - A batch widget.
+
             ### Gadgets
 
-            - [g1](https://example.com/g1) - A gadget.
+            - [g1](https://docs.python.org/3/library/g1.html) - A gadget.
 
             ## Contributing
 
@@ -265,22 +277,34 @@ class TestBuild:
 
         subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
         commit("2024-01-01", "initial")
-        (tmp_path / "README.md").write_text(readme.replace("A gadget.", "A better gadget."), encoding="utf-8")
-        commit("2024-02-01", "edit gadgets")
+        readme = readme.replace("### Widgets", "### New Widgets").replace("A gadget.", "A better gadget.")
+        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
+        commit("2024-02-01", "rename widgets and edit gadgets")
         intros_dir = tmp_path / "website" / "data" / "category_intros"
         intros_dir.mkdir(parents=True)
-        (intros_dir / "widgets.md").write_text("Use w1.\n", encoding="utf-8")
+        (intros_dir / "built-in.md").write_text("No installation required.\n", encoding="utf-8")
+        commit("2024-02-10", "add stdlib intro")
+        (tmp_path / "README.md").write_text(readme.replace("A widget.", "See [the docs](https://docs.python.org/3/)."), encoding="utf-8")
+        commit("2024-02-15", "link to Python docs in a third-party widget description")
+        (intros_dir / "new-widgets.md").write_text("Use w1.\n", encoding="utf-8")
         commit("2024-03-01", "add widgets intro")
+        (intros_dir / "tools.md").write_text("Start with widgets.\n", encoding="utf-8")
+        (intros_dir / "new-widgets").mkdir()
+        (intros_dir / "new-widgets" / "async.md").write_text("Use w2.\n", encoding="utf-8")
+        commit("2024-04-01", "add group and subcategory intros")
         build(tmp_path)
 
         sitemap = (tmp_path / "website" / "output" / "sitemap.xml").read_text(encoding="utf-8")
         lastmod_by_loc = dict(re.findall(r"<loc>https://awesome-python\.com(\S*?)</loc>\s*<lastmod>(\S+)</lastmod>", sitemap))
         assert lastmod_by_loc == {
-            "/": "2024-02-01",
-            "/categories/widgets/": "2024-03-01",
+            "/": "2024-02-15",
+            "/categories/new-widgets/": "2024-03-01",
             "/categories/gadgets/": "2024-02-01",
-            "/categories/tools/": "2024-03-01",
-            "/categories/widgets/sync/": "2024-03-01",
+            "/categories/tools/": "2024-04-01",
+            "/categories/built-in/": "2024-02-10",
+            "/categories/new-widgets/sync/": "2024-02-15",
+            "/categories/new-widgets/async/": "2024-04-01",
+            "/categories/new-widgets/batch/": "2024-02-01",
             "/sponsorship/": "2024-01-01",
         }
 
@@ -343,12 +367,16 @@ class TestBuild:
         assert '<a href="/sponsorship/" class="hero-topbar-link hero-topbar-link-strong">Sponsorship</a>' in category_html
         assert "<h1>Widgets</h1>" in category_html
         assert 'Widget libraries. Also see <a href="https://example.com/widgets" target="_blank" rel="noopener">awesome-widgets</a>.' in category_html
-        assert 'href="https://example.com/w1"' in category_html
+        project_links = re.findall(r'<a\s+class="project-link"\s+href="([^"]+)"', category_html)
+        assert project_links == ["https://example.com/w1"] * 2 + ["https://github.com/owner/w2"] * 2
         assert "A widget." in category_html
-        assert 'href="https://github.com/owner/w2"' in category_html
         assert '<table class="table" data-default-sort="editorial">' in category_html
         assert "42" in category_html
         assert "2026-01-01T00:00:00+00:00" in category_html
+
+        for html in (index_html, category_html):
+            assert '<div class="results-intro section-shell" data-nosnippet>' in html
+            assert '<section class="final-cta" data-nosnippet>' in html
 
     def test_build_links_description_anchors_to_category_pages(self, tmp_path):
         readme = textwrap.dedent("""\
@@ -457,6 +485,34 @@ class TestBuild:
         assert "- [w2](https://github.com/owner/w2) - A starred widget. (GitHub stars: 42)" in llms_txt
         assert llms_txt != readme
         assert "# Contributing" not in llms_txt
+
+    def test_llms_links_each_use_case_under_its_own_category(self, tmp_path):
+        readme = textwrap.dedent("""\
+            # Awesome Python
+
+            ## Categories
+
+            - [Database Drivers](#database-drivers)
+            - [ORM](#orm)
+
+            ## Projects
+
+            ### Database Drivers
+
+            - NoSQL Databases - [More](https://example.com/more)
+              - [driver](https://example.com/driver) - A driver.
+
+            ### ORM
+
+            - NoSQL Databases
+              - [mapper](https://example.com/mapper) - A mapper.
+        """)
+        self._make_repo(tmp_path, readme)
+        build(tmp_path)
+
+        text = (tmp_path / "website" / "output" / "llms.txt").read_text(encoding="utf-8")
+        assert "- [NoSQL Databases](https://awesome-python.com/categories/database-drivers/nosql-databases/) - [More](https://example.com/more)\n  - [driver]" in text
+        assert "- [NoSQL Databases](https://awesome-python.com/categories/orm/nosql-databases/)\n  - [mapper]" in text
 
     def test_homepage_sponsor_link_tags_website_clicks(self, tmp_path):
         readme = textwrap.dedent("""\
@@ -643,6 +699,30 @@ class TestBuild:
         with pytest.raises(ValueError, match="slug collision"):
             build(tmp_path)
 
+    def test_stylesheet_and_script_urls_change_independently(self, tmp_path):
+        self._copy_real_templates(tmp_path)
+        (tmp_path / "README.md").write_text(self._REDIRECT_README, encoding="utf-8")
+        website = tmp_path / "website"
+
+        def asset_urls(css, js):
+            (website / "static" / "style.css").write_text(css, encoding="utf-8")
+            (website / "static" / "main.js").write_text(js, encoding="utf-8")
+            build(tmp_path)
+            html = (website / "output" / "index.html").read_text(encoding="utf-8")
+            stylesheet = re.search(r'href="(/static/style\.css[^"]*)"', html)
+            script = re.search(r'src="(/static/main\.js[^"]*)"', html)
+            assert stylesheet and script
+            return stylesheet.group(1), script.group(1)
+
+        css, js = asset_urls("body { margin: 1px; }", "const version = 1;")
+        new_css, same_js = asset_urls("body { margin: 2px; }", "const version = 1;")
+        assert new_css != css
+        assert same_js == js
+        same_css, new_js = asset_urls("body { margin: 2px; }", "const version = 2;")
+        assert same_css == new_css
+        assert new_js != js
+        assert asset_urls("body { margin: 1px; }", "const version = 1;") == (css, js)
+
     def test_index_contains_aligned_homepage_metadata(self, tmp_path):
         readme = (Path(__file__).parents[2] / "README.md").read_text(encoding="utf-8")
         (tmp_path / "README.md").write_text(readme, encoding="utf-8")
@@ -657,7 +737,7 @@ class TestBuild:
         parser = HeadMetadataParser()
         parser.feed(html)
 
-        expected_title = "Awesome Python"
+        expected_title = "Awesome Python - Curated Libraries, Frameworks, and Tools"
         expected_description = f"An opinionated guide to the best Python frameworks, libraries, and tools. Explore {len(entries)} curated projects across {len(categories)} categories, from AI and agents to data science and web development."
         expected_url = "https://awesome-python.com/"
         expected_image = "https://awesome-python.com/static/og-image.png"
@@ -888,7 +968,21 @@ class TestBuild:
         assert parser.title.strip() == "Python Web Frameworks - Awesome Python"
         assert parser.meta_by_property["og:title"] == "Python Web Frameworks - Awesome Python"
         assert graph["CollectionPage"]["name"] == "Python Web Frameworks"
-        assert "<title>Python Web APIs Libraries - Awesome Python</title>" in apis_html
+        assert "<title>Python Web APIs - Awesome Python</title>" in apis_html
+
+    def test_category_title_keeps_the_subject_before_the_brand(self):
+        assert category_meta_title("Natural Language Processing") == "Python Natural Language Processing Libraries"
+        assert category_meta_title("Chinese", "Natural Language Processing") == "Python Natural Language Processing Libraries: Chinese"
+
+    def test_ai_title_mentions_libraries_only_on_the_landing_page(self):
+        assert category_meta_title("AI and Agents") == "Python Libraries for AI and Agents - Awesome Python"
+        assert category_meta_title("Agent Skills", "AI and Agents") == "Python AI and Agents: Agent Skills - Awesome Python"
+
+    def test_subcategory_titles_avoid_redundant_words(self):
+        assert category_meta_title("TUI Frameworks", "CLI Development") == "Python TUI Frameworks - Awesome Python"
+        assert category_meta_title("Frameworks", "Testing") == "Python Testing Frameworks - Awesome Python"
+        assert category_meta_title("Design Patterns", "Algorithms and Design Patterns") == "Python Design Patterns - Awesome Python"
+        assert category_meta_title("Class Boilerplate", "Built-in Classes Enhancement") == "Python Built-in Class Extensions: Class Boilerplate"
 
     def test_category_title_does_not_repeat_leading_python(self):
         assert category_meta_title("Python Language") == "Python Language Libraries - Awesome Python"
@@ -1206,6 +1300,22 @@ vm.runInNewContext(script, { location });
         assert '<div class="category-intro"><p>Use <code>w1</code> for most apps.</p>' in category_html
         assert '<li>Small apps: <a href="#entry-w1">w1</a></li>' in category_html
         assert '<a href="https://example.com/docs" target="_blank" rel="noopener">the docs</a>' in category_html
+
+    def test_build_escapes_raw_html_in_category_intros_guides_and_group_leads(self, tmp_path):
+        self._copy_real_templates(tmp_path)
+        (tmp_path / "README.md").write_text(self._REDIRECT_README, encoding="utf-8")
+        intros_dir = tmp_path / "website" / "data" / "category_intros"
+        intros_dir.mkdir(parents=True)
+        (intros_dir / "widgets.md").write_text("Use `w1` for <mark>widgets</mark>.\n\n<div>Setup</div>\n", encoding="utf-8")
+        build(tmp_path)
+
+        categories = tmp_path / "website" / "output" / "categories"
+        category_html = (categories / "widgets" / "index.html").read_text(encoding="utf-8")
+        group_html = (categories / "tools" / "index.html").read_text(encoding="utf-8")
+        lead = "Use <code>w1</code> for &lt;mark&gt;widgets&lt;/mark&gt;."
+        assert lead in category_html
+        assert lead in group_html
+        assert "&lt;div&gt;Setup&lt;/div&gt;" in category_html
 
     def test_build_shows_readme_subtitle_only_without_intro(self, tmp_path):
         self._copy_real_templates(tmp_path)

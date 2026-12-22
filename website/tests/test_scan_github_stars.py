@@ -8,7 +8,7 @@ import pytest
 
 @pytest.fixture
 def scan(tmp_path, monkeypatch, capsys):
-    script = Path(__file__).resolve().parents[2] / ".claude/skills/scan-github-stars/scripts/scan_github_stars.py"
+    script = Path(__file__).resolve().parents[2] / ".agents/skills/scan-github-stars/scripts/scan_github_stars.py"
     spec = importlib.util.spec_from_file_location("scan_github_stars", script)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)

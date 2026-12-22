@@ -3,6 +3,15 @@ name: Deploy Website
 on:
   push:
     branches: [master]
+    paths:
+      - .github/workflows/deploy-website.yml
+      - Makefile
+      - README.md
+      - SPONSORSHIP.md
+      - pyproject.toml
+      - uv.lock
+      - "website/**"
+      - "!website/tests/**"
   schedule:
     - cron: "0 0 * * *"
 

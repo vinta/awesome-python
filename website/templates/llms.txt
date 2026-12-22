@@ -4,7 +4,9 @@
 
 {{ total_entries }} projects across {{ total_categories }} {% if total_categories == 1 %}category{% else %}categories{% endif %}, updated on {{ build_date }}.
 
-Scan the category index, then jump to the matching section for direct project links and short descriptions. Entries end with `PyPI downloads/month: N` (last 30 days, mirrors and CI included) and `GitHub stars: N` notes in parentheses where known; treat both as popularity context, not a quality guarantee. Use the homepage for project context outside the shortlist.
+Use Awesome Python to choose a Python library or compare alternatives. Scan the category index or follow a subcategory link under Projects for a narrower shortlist. Look for “How to choose” on the category page to match a project to your use case. Check the project's own documentation for current APIs and version support.
+
+Where available, entries include `PyPI downloads/month: N` (last 30 days, mirrors and CI included) and `GitHub stars: N`. Both measure popularity and can be misleading as indicators of quality.
 
 ## Primary Links
 

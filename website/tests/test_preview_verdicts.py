@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-TEMPLATE = Path(__file__).resolve().parents[2] / ".claude/skills/preview-verdicts/template.html"
+TEMPLATE = Path(__file__).resolve().parents[2] / ".agents/skills/preview-verdicts/assets/template.html"
 NODE = shutil.which("node")
 
 RUNNER = r"""

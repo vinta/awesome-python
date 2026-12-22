@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build a single-page HTML site from README.md for the awesome-python website."""
 
+import hashlib
 import json
 import re
 import shutil
@@ -10,7 +11,7 @@ from collections import Counter
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TypedDict
+from typing import TypedDict, cast
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from jinja2 import Environment, FileSystemLoader
@@ -27,7 +28,26 @@ ANCHOR_LINK_ATTRS_RE = re.compile(r'href="(#[^"]*)" target="_blank" rel="noopene
 SITE_URL = "https://awesome-python.com/"
 SITEMAP_URL = f"{SITE_URL}sitemap.xml"
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
-PLURAL_NOUNS = {"Clients", "Drivers", "Engines", "Files", "Frameworks", "Generators", "Implementations", "Panels", "Queues", "Repositories", "Schedulers", "Servers", "Stdlib", "Tools"}
+PLURAL_NOUNS = {
+    "APIs",
+    "Agents",
+    "Clients",
+    "Drivers",
+    "Engines",
+    "Files",
+    "Frameworks",
+    "Generators",
+    "Implementations",
+    "Panels",
+    "Patterns",
+    "Queues",
+    "Repositories",
+    "Schedulers",
+    "Servers",
+    "Stdlib",
+    "Systems",
+    "Tools",
+}
 
 BUILTIN_FILTER = "Stdlib"
 BUILTIN_SLUG = "built-in"
@@ -276,18 +296,27 @@ def build_homepage_json_ld(entries: Sequence[TemplateEntry], total_categories: i
 
 
 def category_meta_title(name: str, parent_name: str | None = None) -> str:
-    if parent_name:
-        # Lead with the section's title so the page matches searches like "python jwt library".
-        title = f"{category_meta_title(parent_name).removesuffix(' - Awesome Python')}: {name}"
-        # Google shows the site name above each result, so a long title drops it rather than get cut off.
-        return f"{title} - Awesome Python" if len(title) <= 43 else title
-    # Names ending in one of these nouns already say what the entries are.
-    noun = "" if name.rsplit(" ", 1)[-1] in PLURAL_NOUNS else " Libraries"
-    prefix = "" if name.startswith("Python ") else "Python "
-    title = f"{prefix}{name}{noun} - Awesome Python"
-    if len(title) <= 60:
-        return title
-    return f"{name} - Awesome Python"
+    topic = parent_name or name
+    if not parent_name and name == "AI and Agents":
+        title = "Libraries for AI and Agents"
+    elif parent_name and (name == "TUI Frameworks" or name in parent_name.split(" and ")):
+        title = name
+    elif parent_name and name == "Frameworks":
+        title = f"{topic} {name}"
+    else:
+        if topic == "Built-in Classes Enhancement":
+            title = "Built-in Class Extensions"
+        elif topic.rsplit(" ", 1)[-1] in PLURAL_NOUNS:
+            title = topic
+        else:
+            title = f"{topic} Libraries"
+        if parent_name:
+            title += f": {name}"
+    if not title.startswith("Python "):
+        title = f"Python {title}"
+    # Keep the subject intact when there's no room for the site name.
+    branded = f"{title} - Awesome Python"
+    return branded if len(branded) <= 60 else title
 
 
 def category_meta_description(name: str, entry_count: int, description: str) -> str:
@@ -365,7 +394,7 @@ def load_category_intro(path: Path, entry_names: Sequence[str] = ()) -> tuple[st
     """
     if not path.exists():
         return "", "", "", ""
-    md = MarkdownIt("commonmark")
+    md = MarkdownIt("commonmark", {"html": False})
     tokens = md.parse(link_intro_picks(path.read_text(encoding="utf-8"), entry_names))
     for token in tokens:
         for child in token.children or []:
@@ -512,12 +541,26 @@ def git_last_change_date(repo_root: Path, *log_args: str) -> str:
     return result.stdout.strip()
 
 
-def section_line_range(readme_text: str, name: str) -> str:
-    """Return a section's README lines as a `git log -L` range, from its heading to the line before the next heading."""
-    lines = readme_text.split("\n")
-    start = next(i for i, line in enumerate(lines) if re.fullmatch(rf"#+ {re.escape(name)}", line))
-    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("#")), len(lines))
-    return f"{start + 1},{end}:README.md"
+def category_intro_dates(repo_root: Path) -> dict[str, str]:
+    """Read the latest change to each intro, including deletions, in one pass."""
+    directory = "website/data/category_intros/"
+    result = subprocess.run(["git", "log", "--format=%cs", "--name-only", "--", directory], cwd=repo_root, capture_output=True, text=True, check=False)
+    dates: dict[str, str] = {}
+    day = ""
+    for line in result.stdout.splitlines():
+        if line.startswith(directory):
+            dates.setdefault(line.removeprefix(directory).removesuffix(".md"), day)
+        elif line:
+            day = line
+    return dates
+
+
+def readme_last_change(repo_root: Path, *ranges: tuple[int, int]) -> str:
+    """Convert Markdown source ranges to Git's one-based, inclusive line ranges."""
+    args = []
+    for start, end in ranges:
+        args.extend(("-L", f"{start + 1},{end}:README.md"))
+    return git_last_change_date(repo_root, *args)
 
 
 def write_sitemap_xml(path: Path, urls: Sequence[tuple[str, str]]) -> None:
@@ -573,15 +616,18 @@ def github_markdown_anchor(text: str) -> str:
     return f"#{anchor}"
 
 
-def link_llms_category_index_to_canonical_pages(markdown: str, categories: Sequence[ParsedSection]) -> str:
-    """Point the README-derived category index at canonical category pages."""
+def link_llms_categories(readme_text: str, categories: Sequence[ParsedSection]) -> str:
+    """Link the category index and use-case labels to their canonical pages."""
+    # Subcategory line numbers refer to the full README, before we trim it for llms.txt.
+    lines = readme_text.splitlines(keepends=True)
     category_urls = {}
     for category in categories:
         public_url = category_public_url(category)
         category_urls[f"#{category['slug']}"] = public_url
         category_urls[github_markdown_anchor(category["name"])] = public_url
-    lines = markdown.splitlines(keepends=True)
-    out: list[str] = []
+        for name, (start, _) in category["subcategory_lines"].items():
+            url = subcategory_public_url(category["slug"], slugify(name))
+            lines[start] = lines[start].replace(name, f"[{name}]({url})", 1)
 
     def replace_link(match: re.Match[str]) -> str:
         target = match.group(2)
@@ -590,10 +636,7 @@ def link_llms_category_index_to_canonical_pages(markdown: str, categories: Seque
             return match.group(0)
         return match.group(0).replace(f"({target})", f"({url})", 1)
 
-    for line in lines:
-        out.append(MARKDOWN_LINK_RE.sub(replace_link, line))
-
-    return "".join(out)
+    return "".join(MARKDOWN_LINK_RE.sub(replace_link, line) for line in lines)
 
 
 def link_description_anchors_to_category_pages(categories: Sequence[ParsedSection]) -> None:
@@ -623,11 +666,9 @@ def build_llms_txt(
     total_entries: int,
 ) -> str:
     """Render the llms.txt entry point with the curated category shortlist."""
+    linked_readme = link_llms_categories(readme_text, categories)
     categories_md = annotate_entries_with_stats(
-        link_llms_category_index_to_canonical_pages(
-            extract_categories_body(readme_text).rstrip(),
-            categories,
-        ),
+        extract_categories_body(linked_readme).rstrip(),
         stars_data,
         downloads_data,
     )
@@ -841,6 +882,18 @@ def build(repo_root: Path) -> None:
         shutil.rmtree(site_dir)
     site_dir.mkdir(parents=True)
 
+    static_dir = site_dir / "static"
+    shutil.copytree(website / "static", static_dir)
+
+    def asset_url(filename: str) -> str:
+        version = hashlib.sha256((static_dir / filename).read_bytes()).hexdigest()[:12]
+        return f"/static/{filename}?v={version}"
+
+    # Jinja's inferred globals type only includes its built-in functions.
+    template_globals = cast(dict[str, object], env.globals)
+    template_globals["stylesheet_url"] = asset_url("style.css")
+    template_globals["main_js_url"] = asset_url("main.js")
+
     homepage_json_ld = json.dumps(
         build_homepage_json_ld(entries, len(categories)),
         ensure_ascii=False,
@@ -1015,11 +1068,6 @@ def build(repo_root: Path) -> None:
         stub.parent.mkdir(parents=True, exist_ok=True)
         stub.write_text(tpl_redirect.render(target_url=SITE_URL + new_path.lstrip("/")), encoding="utf-8")
 
-    static_src = website / "static"
-    static_dst = site_dir / "static"
-    if static_src.exists():
-        shutil.copytree(static_src, static_dst, dirs_exist_ok=True)
-
     llms_template = (website / "templates" / "llms.txt").read_text(encoding="utf-8")
     llms_txt = build_llms_txt(
         llms_template,
@@ -1035,21 +1083,27 @@ def build(repo_root: Path) -> None:
     # Daily star and download refreshes are not significant changes, so lastmod follows commits to the page's own content.
     build_day = build_date.date().isoformat()
     readme_date = git_last_change_date(repo_root, "--", "README.md") or build_day
-    section_dates = {
-        c["slug"]: max(
-            git_last_change_date(repo_root, "-L", section_line_range(readme_text, c["name"])),
-            git_last_change_date(repo_root, "--", f"website/data/category_intros/{c['slug']}.md"),
-        )
-        or build_day
-        for c in categories
-    }
+    intro_dates = category_intro_dates(repo_root)
+
+    def category_lastmod(slug: str, content_date: str) -> str:
+        return max(content_date, intro_dates.get(slug, "")) or build_day
+
+    section_dates = {c["slug"]: category_lastmod(c["slug"], readme_last_change(repo_root, c["lines"])) for c in categories}
     sitemap_urls = [(SITE_URL, readme_date)]
     sitemap_urls.extend((category_public_url(c), section_dates[c["slug"]]) for c in categories)
-    sitemap_urls.extend((group_public_url(g["slug"]), max(section_dates[c["slug"]] for c in g["categories"])) for g in parsed_groups)
+    for group in parsed_groups:
+        latest_section = max(section_dates[c["slug"]] for c in group["categories"])
+        sitemap_urls.append((group_public_url(group["slug"]), category_lastmod(group["slug"], latest_section)))
     if builtin_entries:
-        sitemap_urls.append((BUILTIN_PUBLIC_URL, readme_date))
-    for cat_slug, sub_slug, _ in sorted(subcat_meta.values()):
-        sitemap_urls.append((subcategory_public_url(cat_slug, sub_slug), section_dates[cat_slug]))
+        # Stdlib entries span sections. Match their primary links, including removed entries.
+        builtin_date = git_last_change_date(repo_root, "-G", r"^ *- \[[^]]+\]\(https?://docs\.python\.org/", "--", "README.md")
+        sitemap_urls.append((BUILTIN_PUBLIC_URL, category_lastmod(BUILTIN_SLUG, builtin_date)))
+    for cat_slug, sub_slug, sub_name in sorted(subcat_meta.values()):
+        # The parent heading sets the breadcrumb and URL. Its guide and sibling lists aren't on this page.
+        parent = cat_by_slug[cat_slug]
+        heading = parent["lines"][0]
+        entries_date = readme_last_change(repo_root, (heading, heading + 1), parent["subcategory_lines"][sub_name])
+        sitemap_urls.append((subcategory_public_url(cat_slug, sub_slug), category_lastmod(f"{cat_slug}/{sub_slug}", entries_date)))
     sitemap_urls.append((SPONSORSHIP_PUBLIC_URL, git_last_change_date(repo_root, "--", "SPONSORSHIP.md") or build_day))
     write_sitemap_xml(site_dir / "sitemap.xml", sitemap_urls)
     (site_dir / "llms.txt").write_text(llms_txt, encoding="utf-8")
