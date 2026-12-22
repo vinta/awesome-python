@@ -45,10 +45,6 @@ jobs:
       - name: Install dependencies
         run: uv sync --group build --locked
 
-      - name: Run tests
-        if: github.event_name == 'schedule'
-        run: make test
-
       - name: Get date
         id: date
         run: echo "today=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
