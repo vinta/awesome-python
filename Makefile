@@ -17,6 +17,10 @@ fetch_pypi_downloads:
 test:
 	uv run pytest website/tests/ -v
 
+# Needs `uv run playwright install --only-shell chromium` once
+test-browser:
+	uv run pytest website/tests/ -m browser -v
+
 lint:
 	uv run ruff check .
 
