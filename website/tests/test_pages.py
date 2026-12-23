@@ -68,6 +68,7 @@ README = textwrap.dedent("""\
     - [stale](https://github.com/example/stale) - Has a 364-day-old commit.
     - [undated](https://github.com/example/undated) - Has no commit date.
     - [fresh](https://github.com/example/fresh) - Has a day-old commit.
+    - [ancient](https://github.com/example/ancient) - Has a two-year-old commit.
 
     ## Contributing
 
@@ -81,6 +82,7 @@ STARS = {
     "example/stale": {"stars": 2000, "owner": "example", "last_commit_at": "2025-01-11T00:00:00Z"},
     "example/undated": {"stars": 10000, "owner": "example", "last_commit_at": ""},
     "example/fresh": {"stars": 900, "owner": "example", "last_commit_at": "2026-01-09T00:00:00Z"},
+    "example/ancient": {"stars": 100, "owner": "example", "last_commit_at": "2024-01-10T00:00:00Z"},
 }
 
 
@@ -185,8 +187,8 @@ def test_sorted_rows_are_numbered_from_one(page: Page) -> None:
 def test_commit_dates_are_relative(page: Page) -> None:
     page.clock.set_fixed_time("2026-01-10T00:00:00Z")
     page.goto("/categories/repositories/")
-    # At 360–364 days, rounding down to whole years used to give "0 years ago".
-    expect(page.locator("td.col-commit:visible")).to_have_text(["12 months ago", "\u2014", "yesterday"])
+    # 364 days is 12 months but 0 whole years
+    expect(page.locator("td.col-commit:visible")).to_have_text(["12 months ago", "\u2014", "yesterday", "2 years ago"])
 
 
 def test_mobile_homepage_row_reveals_stars_and_commit_date(page: Page) -> None:
@@ -207,9 +209,9 @@ def test_mobile_homepage_row_reveals_stars_and_commit_date(page: Page) -> None:
 @pytest.mark.parametrize(
     ("column", "names"),
     [
-        ("Last Commit", ["fresh", "stale", "undated"]),
-        ("GitHub Stars", ["undated", "stale", "fresh"]),
-        ("PyPI Downloads", ["fresh", "undated", "stale"]),
+        ("Last Commit", ["fresh", "stale", "ancient", "undated"]),
+        ("GitHub Stars", ["undated", "stale", "fresh", "ancient"]),
+        ("PyPI Downloads", ["fresh", "undated", "stale", "ancient"]),
     ],
 )
 def test_sort_by_number_or_date(page: Page, column: str, names: list[str]) -> None:
