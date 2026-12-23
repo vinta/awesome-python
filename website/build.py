@@ -258,7 +258,7 @@ def _item_list_payload(entries: Sequence[TemplateEntry]) -> dict:
     }
 
 
-def build_json_ld(page_type: str, name: str, url: str, description: str, *, entries: Sequence[TemplateEntry] | None = None, breadcrumbs: Sequence[tuple[str, str]] = ()) -> dict:
+def build_json_ld(page_type: str, *, name: str, url: str, description: str, entries: Sequence[TemplateEntry] | None = None, breadcrumbs: Sequence[tuple[str, str]] = ()) -> dict:
     page = {
         "@type": page_type,
         "@id": url,
@@ -588,46 +588,47 @@ def extract_entries(groups: list[ParsedGroup]) -> list[TemplateEntry]:
     """
     seen: dict[tuple[str, str], TemplateEntry] = {}  # (url, name) -> entry
     entries: list[TemplateEntry] = []
-    for group_name, cat in [(group["name"], cat) for group in groups for cat in group["categories"]]:
-        for entry in cat["entries"]:
-            key = (entry["url"], entry["name"])
-            existing = seen.get(key)
-            if existing is None:
-                existing = TemplateEntry(
-                    name=entry["name"],
-                    url=entry["url"],
-                    description=entry["description"],
-                    categories=[],
-                    groups=[],
-                    subcategories=[],
-                    stars=None,
-                    downloads=None,
-                    owner=None,
-                    last_commit_at=None,
-                    source_type=detect_source_type(entry["url"]),
-                    bundled=bool(BUNDLED_PREFIX_RE.match(entry["description"])),
-                    badge=None,
-                    also_see=entry["also_see"],
-                )
-                seen[key] = existing
-                entries.append(existing)
-            if cat["name"] not in existing["categories"]:
-                existing["categories"].append(cat["name"])
-            if group_name not in existing["groups"]:
-                existing["groups"].append(group_name)
-            subcat = entry["subcategory"]
-            if subcat:
-                sub_slug = slugify(subcat)
-                sub_url = category_path(cat["slug"], sub_slug)
-                if not any(s["url"] == sub_url for s in existing["subcategories"]):
-                    existing["subcategories"].append(
-                        TemplateSubcategory(
-                            name=subcat,
-                            category=cat["name"],
-                            slug=sub_slug,
-                            url=sub_url,
-                        )
+    for group in groups:
+        for cat in group["categories"]:
+            for entry in cat["entries"]:
+                key = (entry["url"], entry["name"])
+                existing = seen.get(key)
+                if existing is None:
+                    existing = TemplateEntry(
+                        name=entry["name"],
+                        url=entry["url"],
+                        description=entry["description"],
+                        categories=[],
+                        groups=[],
+                        subcategories=[],
+                        stars=None,
+                        downloads=None,
+                        owner=None,
+                        last_commit_at=None,
+                        source_type=detect_source_type(entry["url"]),
+                        bundled=bool(BUNDLED_PREFIX_RE.match(entry["description"])),
+                        badge=None,
+                        also_see=entry["also_see"],
                     )
+                    seen[key] = existing
+                    entries.append(existing)
+                if cat["name"] not in existing["categories"]:
+                    existing["categories"].append(cat["name"])
+                if group["name"] not in existing["groups"]:
+                    existing["groups"].append(group["name"])
+                subcat = entry["subcategory"]
+                if subcat:
+                    sub_slug = slugify(subcat)
+                    sub_url = category_path(cat["slug"], sub_slug)
+                    if not any(s["url"] == sub_url for s in existing["subcategories"]):
+                        existing["subcategories"].append(
+                            TemplateSubcategory(
+                                name=subcat,
+                                category=cat["name"],
+                                slug=sub_slug,
+                                url=sub_url,
+                            )
+                        )
     return entries
 
 
@@ -729,7 +730,7 @@ def build(repo_root: Path) -> None:
             sponsors=sponsors,
             category_urls=category_urls,
             homepage_description=homepage_description,
-            json_ld=build_json_ld("CollectionPage", "Awesome Python", SITE_URL, homepage_description, entries=entries),
+            json_ld=build_json_ld("CollectionPage", name="Awesome Python", url=SITE_URL, description=homepage_description, entries=entries),
         ),
         encoding="utf-8",
     )
@@ -780,7 +781,9 @@ def build(repo_root: Path) -> None:
                 current_path=path,
                 parent_category=parent_category,
                 group_categories=group_categories,
-                json_ld=build_json_ld("CollectionPage", category_title.removesuffix(" - Awesome Python"), category_url, category_description, entries=page_entries, breadcrumbs=breadcrumbs),
+                json_ld=build_json_ld(
+                    "CollectionPage", name=category_title.removesuffix(" - Awesome Python"), url=category_url, description=category_description, entries=page_entries, breadcrumbs=breadcrumbs
+                ),
                 sponsors=sponsors,
             ),
             encoding="utf-8",
@@ -822,7 +825,11 @@ def build(repo_root: Path) -> None:
             repo_stars=repo_stars,
             sponsorship_description=SPONSORSHIP_DESCRIPTION,
             json_ld=build_json_ld(
-                "WebPage", "Sponsor Awesome Python", SPONSORSHIP_PUBLIC_URL, SPONSORSHIP_DESCRIPTION, breadcrumbs=[("Awesome Python", SITE_URL), ("Sponsorship", SPONSORSHIP_PUBLIC_URL)]
+                "WebPage",
+                name="Sponsor Awesome Python",
+                url=SPONSORSHIP_PUBLIC_URL,
+                description=SPONSORSHIP_DESCRIPTION,
+                breadcrumbs=[("Awesome Python", SITE_URL), ("Sponsorship", SPONSORSHIP_PUBLIC_URL)],
             ),
         ),
         encoding="utf-8",

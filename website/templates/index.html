@@ -15,30 +15,30 @@
     {%+ with home = true %}{% include "_topbar.html" %}{% endwith +%}
 
     <div>
-        <p class="hero-kicker">Answers "I want to do X in Python. Which tool should I use?"</p>
-        <h1>Awesome Python</h1>
-        <p class="hero-sub">{{ subtitle }}</p>
-        <p class="hero-proof">
-          {% if repo_stars %}<span class="proof-stat">{{ repo_stars }}+ stars on GitHub</span> <span class="proof-sep">/</span>{% endif %} <span class="proof-stat">Maintained by
-          <a href="https://github.com/vinta" target="_blank" rel="noopener">@vinta</a>
-          and
-          <a href="https://github.com/JinyangWang27" target="_blank" rel="noopener">@JinyangWang27</a></span>
-        </p>
-        <div class="hero-actions">
-          <a
-            href="#library-index"
-            class="hero-action hero-action-primary"
-            data-scroll-to="library-index"
-            >Browse the list</a
-          >
-          <a
-            href="https://github.com/vinta/awesome-python"
-            class="hero-action hero-action-secondary"
-            target="_blank"
-            rel="noopener"
-            >View on GitHub</a
-          >
-        </div>
+      <p class="hero-kicker">Answers "I want to do X in Python. Which tool should I use?"</p>
+      <h1>Awesome Python</h1>
+      <p class="hero-sub">{{ subtitle }}</p>
+      <p class="hero-proof">
+        {% if repo_stars %}<span class="proof-stat">{{ repo_stars }}+ stars on GitHub</span> <span class="proof-sep">/</span>{% endif %} <span class="proof-stat">Maintained by
+        <a href="https://github.com/vinta" target="_blank" rel="noopener">@vinta</a>
+        and
+        <a href="https://github.com/JinyangWang27" target="_blank" rel="noopener">@JinyangWang27</a></span>
+      </p>
+      <div class="hero-actions">
+        <a
+          href="#library-index"
+          class="hero-action hero-action-primary"
+          data-scroll-to="library-index"
+          >Browse the list</a
+        >
+        <a
+          href="https://github.com/vinta/awesome-python"
+          class="hero-action hero-action-secondary"
+          target="_blank"
+          rel="noopener"
+          >View on GitHub</a
+        >
+      </div>
     </div>
 
     {%+ with nav_categories = categories %}{% include "_category_nav.html" %}{% endwith +%}
