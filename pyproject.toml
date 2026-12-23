@@ -37,7 +37,7 @@ src = ["website"]
 
 [tool.ty.environment]
 python-version = "3.14"
-root = ["website"]
+root = ["website", ".agents/skills/audit-the-list/scripts", ".agents/skills/scan-github-stars/scripts"]
 
 [tool.ty.terminal]
 error-on-warning = true
@@ -50,7 +50,7 @@ possibly-unresolved-reference = "error"
 unused-ignore-comment = "error"
 
 [tool.pytest.ini_options]
-testpaths = ["website/tests"]
-pythonpath = ["website"]
+testpaths = ["website/tests", "tests"]
+pythonpath = ["website", ".agents/skills/audit-the-list/scripts", ".agents/skills/scan-github-stars/scripts"]
 markers = ["browser: needs a Playwright browser"]
 addopts = "-m 'not browser'"

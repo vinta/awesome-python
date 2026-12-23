@@ -18,10 +18,10 @@ fetch_pypi_downloads:
 test: test-python test-browser
 
 test-python:
-	uv run pytest website/tests/ -v
+	uv run pytest -v
 
 test-browser:
-	uv run pytest website/tests/ -m browser -v
+	uv run pytest -m browser -v
 
 lint:
 	uv run ruff check .
@@ -30,7 +30,7 @@ format:
 	uv run ruff format .
 
 typecheck:
-	uv run ty check website
+	uv run ty check website tests
 
 build:
 	uv run python website/build.py
