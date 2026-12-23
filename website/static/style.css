@@ -1091,10 +1091,6 @@ th[data-sort].sort-asc::after {
   color: var(--ink-muted);
 }
 
-.col-cat {
-  white-space: nowrap;
-}
-
 .col-arrow {
   width: 3rem;
   text-align: center;
@@ -1223,6 +1219,13 @@ th[data-sort].sort-asc::after {
   display: none;
 }
 
+/* Tags wrap, so a row with many of them can't push the arrow column off-screen */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.4rem;
+}
+
 .tag {
   position: relative;
   border: 1px solid transparent;
@@ -1233,6 +1236,7 @@ th[data-sort].sort-asc::after {
   font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.02em;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     color 150ms ease-out,
@@ -1240,20 +1244,16 @@ th[data-sort].sort-asc::after {
     border-color 150ms ease-out;
 }
 
-.tag + .tag {
-  margin-left: 0.2rem;
-}
-
 /* The focus ring reaches past the gap, so lift it above the next tag */
 .tag:focus-visible {
   z-index: 1;
 }
 
-/* A 44px-tall target centered on the pill, kept clear of the neighbouring tags */
+/* Grows the tap target into half the gap on each side, so it never covers a neighbouring tag */
 .tag::after {
   content: "";
   position: absolute;
-  inset-block: calc((100% - 44px) / 2);
+  inset-block: -0.125rem;
   inset-inline: -0.1rem;
 }
 
@@ -1721,6 +1721,12 @@ th[data-sort].sort-asc::after {
   border: 0;
 }
 
+@media (max-width: 1080px) {
+  .col-name {
+    white-space: normal;
+  }
+}
+
 @media (max-width: 960px) {
   .results-intro,
   .sponsor-shell,
@@ -1789,9 +1795,18 @@ th[data-sort].sort-asc::after {
     display: none;
   }
 
+  .tags {
+    row-gap: 0.6rem;
+  }
+
   .tag {
     padding: 0.38rem 0.65rem;
     font-size: var(--text-xs);
+  }
+
+  /* 44px tall on touch-sized screens */
+  .tag::after {
+    inset-block: calc((100% - 44px) / 2);
   }
 
   .table-wrap {
@@ -1902,10 +1917,6 @@ th[data-sort].sort-asc::after {
   .expand-row td:first-child,
   .expand-row td:last-child {
     display: none;
-  }
-
-  .col-name {
-    white-space: normal;
   }
 
   .mobile-cat {

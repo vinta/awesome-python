@@ -41,6 +41,13 @@ README = textwrap.dedent("""\
 
     - [django](https://example.com/django) - Batteries included.
 
+    **Machine Learning and Agents**
+
+    ### Agent Orchestration Frameworks
+
+    - Long-Running Stateful Workflows
+        - [langgraph](https://example.com/langgraph) - Runs graphs.
+
     **Tools**
 
     ### CLI Development
@@ -241,6 +248,22 @@ def test_back_to_top_shows_while_the_table_header_is_stuck(page: Page) -> None:
     # Past the end of the table
     page.locator(".footer").scroll_into_view_if_needed()
     expect(button).to_be_hidden()
+
+
+@pytest.mark.parametrize("width", [700, 1000, 1280])
+def test_long_tags_wrap_without_covering_each_other(page: Page, width: int) -> None:
+    page.set_viewport_size({"width": width, "height": 800})
+    page.goto("/")
+    row = page.locator("tr.row", has_text="langgraph")
+    row.scroll_into_view_if_needed()
+    expect(row.locator(".arrow")).to_be_in_viewport(ratio=1)
+    tags = row.locator(".tag:visible")
+    assert tags.evaluate_all("tags => new Set(tags.map(tag => tag.offsetTop)).size") > 1
+    for tag in tags.all():
+        height = tag.evaluate("tag => tag.offsetHeight")
+        for y in (2, height - 2):
+            # A trial click fails if another tag's tap target is on top
+            tag.click(trial=True, position={"x": 10, "y": y}, timeout=1000)
 
 
 def test_sponsor_email_click_reports_its_tier(page: Page) -> None:

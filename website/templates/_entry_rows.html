@@ -40,35 +40,37 @@
             >{% else %}&mdash;{% endif %}
           </td>
           <td class="col-cat">
-            {% for subcat in entry.subcategories %}
-            <a class="tag{% if subcat.url == current_path %} active{% endif %}{% if grouped_page and category_urls[subcat.category] == section_path %} repeats-heading{% endif %}" href="{{ category_urls[subcat.category] }}#{{ subcat.slug }}">
-              {{ subcat.name }}
-            </a>
-            {% endfor %}
-            {% for cat in entry.categories %}
-            <a
-              class="tag{% if category_urls[cat] == current_path %} active{% endif %}{% if grouped_page and category_urls[cat] == current_path %} repeats-heading{% endif %}"
-              href="{{ category_urls[cat] }}"
-              >{{ cat }}</a
-            >
-            {% endfor %}
-            {% if entry.groups %}
-            {% set group_url = category_urls[entry.groups[0]] %}
-            <a
-              class="tag tag-group{% if group_url == current_path %} active{% endif %}"
-              href="{{ group_url }}"
-            >
-              {{ entry.groups[0] }}
-            </a>
-            {% endif %}
-            {% if entry.source_type == 'Stdlib' %}
-            <a
-              class="tag tag-source{% if '/categories/built-in/' == current_path %} active{% endif %}"
-              href="/categories/built-in/"
-            >
-              Stdlib
-            </a>
-            {% endif %}
+            <div class="tags">
+              {% for subcat in entry.subcategories %}
+              <a class="tag{% if subcat.url == current_path %} active{% endif %}{% if grouped_page and category_urls[subcat.category] == section_path %} repeats-heading{% endif %}" href="{{ category_urls[subcat.category] }}#{{ subcat.slug }}">
+                {{ subcat.name }}
+              </a>
+              {% endfor %}
+              {% for cat in entry.categories %}
+              <a
+                class="tag{% if category_urls[cat] == current_path %} active{% endif %}{% if grouped_page and category_urls[cat] == current_path %} repeats-heading{% endif %}"
+                href="{{ category_urls[cat] }}"
+                >{{ cat }}</a
+              >
+              {% endfor %}
+              {% if entry.groups %}
+              {% set group_url = category_urls[entry.groups[0]] %}
+              <a
+                class="tag tag-group{% if group_url == current_path %} active{% endif %}"
+                href="{{ group_url }}"
+              >
+                {{ entry.groups[0] }}
+              </a>
+              {% endif %}
+              {% if entry.source_type == 'Stdlib' %}
+              <a
+                class="tag tag-source{% if '/categories/built-in/' == current_path %} active{% endif %}"
+                href="/categories/built-in/"
+              >
+                Stdlib
+              </a>
+              {% endif %}
+            </div>
           </td>
           <td class="col-arrow"><span class="arrow" aria-hidden="true">&rarr;</span></td>
         </tr>
