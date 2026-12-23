@@ -66,6 +66,7 @@ An opinionated guide to the best Python frameworks, libraries, and tools.
 - [Interactive Interpreter](#interactive-interpreter)
 - [Code Analysis](#code-analysis)
 - [Testing](#testing)
+- [Mocking and Test Data](#mocking-and-test-data)
 - [Debugging Tools](#debugging-tools)
 - [Build Tools](#build-tools)
 - [Documentation](#documentation)
@@ -682,7 +683,7 @@ _Tools for static analysis, linters and code quality checkers. Also see [awesome
 
 ### Testing
 
-_Libraries for testing codebases and generating test data. Also see [awesome-python-testing](https://github.com/cleder/awesome-python-testing)._
+_Libraries for testing codebases. Also see [Mocking and Test Data](#mocking-and-test-data) and [awesome-python-testing](https://github.com/cleder/awesome-python-testing)._
 
 - Frameworks
   - [pytest](https://github.com/pytest-dev/pytest) - A mature, full-featured Python testing tool.
@@ -708,6 +709,13 @@ _Libraries for testing codebases and generating test data. Also see [awesome-pyt
 - Snapshot Testing
   - [syrupy](https://github.com/syrupy-project/syrupy) - A pytest plugin that compares test output with saved snapshots.
   - [inline-snapshot](https://github.com/15r10nk/inline-snapshot) - Snapshot testing that writes expected values into your test code.
+- Code Coverage
+  - [coverage](https://github.com/coveragepy/coveragepy) - Code coverage measurement.
+
+### Mocking and Test Data
+
+_Libraries for mocking dependencies and generating test data. Also see [Testing](#testing)._
+
 - Mock
   - [unittest.mock](https://docs.python.org/3/library/unittest.mock.html) - (Python standard library) A mocking and patching library.
   - [moto](https://github.com/getmoto/moto) - Mock AWS services in tests that use boto3.
@@ -720,8 +728,6 @@ _Libraries for testing codebases and generating test data. Also see [awesome-pyt
 - Object Factories
   - [factory-boy](https://github.com/FactoryBoy/factory_boy) - A test fixtures replacement for Python.
   - [polyfactory](https://github.com/litestar-org/polyfactory) - A mock data generation library based on type hints (continuation of `pydantic-factories`).
-- Code Coverage
-  - [coverage](https://github.com/coveragepy/coveragepy) - Code coverage measurement.
 - Fake Data
   - [faker](https://github.com/joke2k/faker) - A Python package that generates fake data.
   - [mimesis](https://github.com/lk-geimfari/mimesis) - A Python library for generating fake but realistic data in multiple languages and locales.

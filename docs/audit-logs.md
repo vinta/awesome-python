@@ -128,6 +128,7 @@ An audit that changes nothing in a section leaves no commit, so its date is reco
 - Interactive Interpreter -- 2026-10-15, no changes.
 - Microsoft Windows -- 2026-10-15, no changes.
 - Miscellaneous -- 2026-10-15, no changes.
+- Mocking and Test Data -- 2026-12-23, split out of Testing after that section's audit.
 - Natural Language Processing -- 2026-10-15, no changes.
 - Package Management -- 2026-10-15, no changes.
 - Quantum Computing -- 2026-10-15, no changes.
