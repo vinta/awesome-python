@@ -12,6 +12,7 @@ How to choose:
 - Benchmarks inside your pytest suite: pytest-benchmark
 - Tests generated from an API schema: Schemathesis
 - Replacing objects or the clock: unittest.mock, or time-machine for the current time
+- Code that calls AWS through boto3: Moto
 - HTTP calls: responses for Requests, RESPX for HTTPX, VCR.py to record and replay
 - Test objects: factory_boy for ORM models, Polyfactory for type-hinted classes
 - Code coverage: Coverage.py
@@ -68,6 +69,10 @@ Pick Schemathesis when your API has an OpenAPI or GraphQL schema, or gRPC servic
 ### unittest.mock
 
 Use the standard library's unittest.mock to replace an object your code calls and check how it was used. [Patch where the object is looked up](https://docs.python.org/3/library/unittest.mock.html#where-to-patch), which isn't always where it's defined.
+
+### Moto
+
+Pick Moto when your code calls AWS through boto3. Decorate a test with [`@mock_aws`](https://docs.getmoto.org/en/latest/docs/getting_started.html), and every AWS call inside it is mocked. The mocked account starts empty, so create the buckets or tables your code expects first. Set [dummy AWS credentials](https://docs.getmoto.org/en/latest/docs/getting_started.html#recommended-usage) in your tests too, so they can't use your real ones.
 
 ### responses
 

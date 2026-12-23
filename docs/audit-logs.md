@@ -105,6 +105,23 @@ Projects the maintainer decided not to list, with the evidence at decision time,
 - m-bain/whisperX -- 2026-11-08, 342,919 downloads/month (pypistats, package whisperx): A wrapper over faster-whisper for word timestamps and diarization, not a successor to any Speech entry. Its monthly downloads dipped instead of rising, and its release line pins torch~=2.8.0 with requires_python <3.14.
 - openai/codex -- 2026-11-08, no PyPI download signal: A language-agnostic terminal coding agent written in Rust. Not Python work.
 - openai/openai-python -- 2026-11-08, 295,856,631 downloads/month (pypistats, package openai): A vendor API client, declined with Third-party APIs (2d98426); OpenAI is already listed through openai-agents. Much of its count is pulled in by other libraries.
+- apache/libcloud -- 2026-12-23, 828,504 downloads/month (ClickPy, package apache-libcloud): One API over many clouds, at a tiny fraction of boto3 (2,386,500,438).
+- ansible/molecule -- 2026-12-23, 1,905,479 downloads/month (ClickPy): Tests Ansible roles rather than managing configuration, and no use case covers infrastructure tests.
+- aws/aws-emulator -- 2026-12-23, no PyPI download signal: A Rust emulator of AWS APIs for any language, created 2026-09-11. moto does this job for Python tests.
+- bigskysoftware/htmx -- 2026-12-23, 1,907,893 downloads/month (ClickPy, package django-htmx): htmx is a JavaScript library, and its Django integration is a single-purpose add-on with no use case.
+- chriskiehl/Gooey -- 2026-12-23, 12,541 downloads/month (ClickPy): Removed 2026-10-02 (c0fdb40) for having no release since 2021. 1.0.8.2 (2026-10-28) ended that gap, but demand is below every Desktop entry (toga, the lowest, has 19,180) and Desktop is at cap.
+- django-commons/django-taggit -- 2026-12-23, 1,909,454 downloads/month (ClickPy): Declined like django-model-utils: no use case for single-purpose Django add-ons. Its Tagging section was dropped for holding one entry (bfc06bc).
+- django-crispy-forms/django-crispy-forms -- 2026-12-23, 2,733,599 downloads/month (ClickPy): Declined like django-model-utils: no use case for single-purpose Django add-ons.
+- elastic/curator -- 2026-12-23, 165,244 downloads/month (ClickPy, package elasticsearch-curator): An index housekeeping tool for Elasticsearch operators, not a search library.
+- encode/mkdocs -- 2026-12-23, no PyPI download signal: The MkDocs 2.0 pre-release. PyPI mkdocs is still 1.6.1 from mkdocs/mkdocs, which zensical displaced, and Material for MkDocs does not support 2.0.
+- google/re2 -- 2026-12-23, 28,767,587 downloads/month (ClickPy, package google-re2): No regular expression use case, and regex (455,491,901) would lead one.
+- googleapis/google-api-python-client -- 2026-12-23, 130,103,611 downloads/month (ClickPy): A vendor API client, declined with Third-party APIs (2d98426).
+- kubernetes/kubernetes -- 2026-12-23, 81,864,733 downloads/month (ClickPy, package kubernetes): The official client was declined on 2026-08-16 (a610fce), so there is no containers use case.
+- microsoft/VibeVoice -- 2026-12-23, 1,058 downloads/month (ClickPy): Removed 2026-10-01 (f4da58f), and its only PyPI release is still 0.0.1 from 2025-09-26.
+- moby/moby -- 2026-12-23, 160,923,187 downloads/month (ClickPy, package docker): The official client was declined on 2026-08-16 (a610fce), so there is no containers use case.
+- rueckstiess/mtools -- 2026-12-23, 44,999 downloads/month (ClickPy): MongoDB log and test-server scripts for operators. Last release 1.7.2 on 2022-11-08.
+- simdjson/simdjson -- 2026-12-23, 761,878 downloads/month (ClickPy, package pysimdjson): The Python binding does the job of orjson (227,926,298) with far less demand.
+- valkey-io/valkey -- 2026-12-23, 6,734,630 downloads/month (ClickPy, package valkey): valkey-py is a redis-py fork at about 2% of redis (281,153,324), and Valkey presents valkey-glide (1,433,072) as its official client.
 
 ## Last Audited
 
