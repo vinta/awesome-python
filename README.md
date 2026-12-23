@@ -66,6 +66,7 @@ An opinionated guide to the best Python frameworks, libraries, and tools.
 - [Interactive Interpreter](#interactive-interpreter)
 - [Code Analysis](#code-analysis)
 - [Testing](#testing)
+- [Mocking and Test Data](#mocking-and-test-data)
 - [Debugging Tools](#debugging-tools)
 - [Build Tools](#build-tools)
 - [Documentation](#documentation)
@@ -682,12 +683,12 @@ _Tools for static analysis, linters and code quality checkers. Also see [awesome
 
 ### Testing
 
-_Libraries for testing codebases and generating test data. Also see [awesome-python-testing](https://github.com/cleder/awesome-python-testing)._
+_Libraries for testing codebases. Also see [Mocking and Test Data](#mocking-and-test-data) and [awesome-python-testing](https://github.com/cleder/awesome-python-testing)._
 
 - Frameworks
-  - [pytest](https://github.com/pytest-dev/pytest) - A mature full-featured Python testing tool.
+  - [pytest](https://github.com/pytest-dev/pytest) - A mature, full-featured Python testing tool.
     - [awesome-pytest](https://github.com/augustogoulart/awesome-pytest)
-  - [hypothesis](https://github.com/HypothesisWorks/hypothesis) - Hypothesis is an advanced QuickCheck-style property-based testing library.
+  - [hypothesis](https://github.com/HypothesisWorks/hypothesis) - An advanced QuickCheck-style property-based testing library.
   - [robotframework](https://github.com/robotframework/robotframework) - A generic test automation framework.
 - Test Runners
   - [tox](https://github.com/tox-dev/tox) - A generic virtual environment management and test command-line tool.
@@ -695,27 +696,38 @@ _Libraries for testing codebases and generating test data. Also see [awesome-pyt
 - Browser Automation
   - [playwright-python](https://github.com/microsoft/playwright-python) - Python version of the Playwright testing and automation library.
   - [selenium](https://github.com/SeleniumHQ/selenium) - Python bindings for [Selenium](https://selenium.dev/) [WebDriver](https://selenium.dev/documentation/webdriver/).
-  - [stagehand](https://github.com/browserbase/stagehand) - A fast and token-efficient browser automation SDK to extract data and perform self-healing actions on web pages.
-  - [seleniumbase](https://github.com/seleniumbase/SeleniumBase) - Python framework for web automation & testing, with stealth options.
+  - [stagehand](https://github.com/browserbase/stagehand) - A browser automation SDK that mixes AI actions and data extraction with scripted steps.
+  - [seleniumbase](https://github.com/seleniumbase/SeleniumBase) - A Python framework for web automation and testing, with stealth options.
 - Load Testing
   - [locust](https://github.com/locustio/locust) - Scalable user load testing tool written in Python.
 - Benchmarking
   - [pytest-benchmark](https://github.com/ionelmc/pytest-benchmark) - A pytest fixture for benchmarking code.
 - API Testing
   - [schemathesis](https://github.com/schemathesis/schemathesis) - Automatic property-based testing of web APIs from OpenAPI, GraphQL, or gRPC specs.
+- Integration Testing
+  - [testcontainers](https://github.com/testcontainers/testcontainers-python) - Throwaway Docker containers for tests that need a real database or message broker.
+- Snapshot Testing
+  - [syrupy](https://github.com/syrupy-project/syrupy) - A pytest plugin that compares test output with saved snapshots.
+  - [inline-snapshot](https://github.com/15r10nk/inline-snapshot) - Snapshot testing that writes expected values into your test code.
+- Code Coverage
+  - [coverage](https://github.com/coveragepy/coveragepy) - Code coverage measurement.
+
+### Mocking and Test Data
+
+_Libraries for mocking dependencies and generating test data. Also see [Testing](#testing)._
+
 - Mock
   - [unittest.mock](https://docs.python.org/3/library/unittest.mock.html) - (Python standard library) A mocking and patching library.
   - [moto](https://github.com/getmoto/moto) - Mock AWS services in tests that use boto3.
+  - [fakeredis](https://github.com/cunla/fakeredis-py) - An in-memory fake Redis for testing redis-py and valkey-py code without a server.
   - [time-machine](https://github.com/adamchainz/time-machine) - Travel through time in your tests by mocking the current time at the C level.
 - HTTP Mocking
   - [responses](https://github.com/getsentry/responses) - A utility library for mocking out the requests Python library.
+  - [respx](https://github.com/lundberg/respx) - Mock HTTPX with request patterns and response side effects.
   - [vcrpy](https://github.com/kevin1024/vcrpy) - Record and replay HTTP interactions in your tests.
-  - [respx](https://github.com/lundberg/respx) - Mock HTTPX with awesome request patterns and response side effects.
 - Object Factories
   - [factory-boy](https://github.com/FactoryBoy/factory_boy) - A test fixtures replacement for Python.
   - [polyfactory](https://github.com/litestar-org/polyfactory) - A mock data generation library based on type hints (continuation of `pydantic-factories`).
-- Code Coverage
-  - [coverage](https://github.com/coveragepy/coveragepy) - Code coverage measurement.
 - Fake Data
   - [faker](https://github.com/joke2k/faker) - A Python package that generates fake data.
   - [mimesis](https://github.com/lk-geimfari/mimesis) - A Python library for generating fake but realistic data in multiple languages and locales.
