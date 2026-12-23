@@ -286,14 +286,6 @@ kbd {
   transform: scale(0.96);
 }
 
-.hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: 0;
-  flex: 1;
-}
-
 .hero-kicker,
 .section-label {
   margin-bottom: 1.5rem;
@@ -1730,7 +1722,6 @@ th[data-sort].sort-asc::after {
 }
 
 @media (max-width: 960px) {
-  .hero-grid,
   .results-intro,
   .sponsor-shell,
   .sponsorship-shell {
