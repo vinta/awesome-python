@@ -432,7 +432,7 @@ class TestBuild:
 
             ### Widgets
 
-            - [w1](https://example.com) - A widget.
+            - [w1](https://example.com) - A widget & its <parts>.
             - [w2](https://github.com/owner/w2) - A starred widget.
 
             ## Contributing
@@ -477,7 +477,7 @@ class TestBuild:
         assert "- [Widgets](https://awesome-python.com/categories/widgets/)" in llms_txt
         assert "- [Widgets](#widgets)" not in llms_txt
         assert "### Widgets" in llms_txt
-        assert "- [w1](https://example.com) - A widget. (PyPI downloads/month: 777)" in llms_txt
+        assert "- [w1](https://example.com) - A widget & its <parts>. (PyPI downloads/month: 777)" in llms_txt
         assert "- [w2](https://github.com/owner/w2) - A starred widget. (GitHub stars: 42)" in llms_txt
         assert "# Contributing" not in llms_txt
 

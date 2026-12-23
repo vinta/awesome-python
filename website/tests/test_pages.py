@@ -226,6 +226,32 @@ def test_enter_on_link_in_row_follows_link(page: Page, base_url: str) -> None:
     expect(page).to_have_url(f"{base_url}/categories/web-scraping/")
 
 
+def test_back_to_top_shows_while_the_table_header_is_stuck(page: Page) -> None:
+    page.set_viewport_size({"width": 1280, "height": 400})
+    page.goto("/categories/widgets/")
+    button = page.locator(".back-to-top")
+    search = page.locator(".search")
+    expect(button).to_be_hidden()
+    page.locator("tr.row").nth(20).scroll_into_view_if_needed()
+    expect(button).to_be_visible()
+    button.click()
+    expect(search).to_be_focused()
+    expect(search).to_be_in_viewport()
+    expect(button).to_be_hidden()
+    # Past the end of the table
+    page.locator(".footer").scroll_into_view_if_needed()
+    expect(button).to_be_hidden()
+
+
+def test_sponsor_email_click_reports_its_tier(page: Page) -> None:
+    page.goto("/sponsorship/")
+    # Keeps the click from opening a mail app
+    page.evaluate("addEventListener('click', event => event.preventDefault())")
+    page.locator("[data-tier=headline]").click()
+    events = page.evaluate("dataLayer.map(args => [...args]).filter(([command]) => command === 'event')")
+    assert events == [["event", "sponsor_contact", {"tier": "headline"}]]
+
+
 def test_redirect_stub_keeps_query_and_fragment(page: Page) -> None:
     # Stubs point at the production site
     page.route(f"{SITE_URL}**", lambda route: route.fulfill(body="", content_type="text/html"))
