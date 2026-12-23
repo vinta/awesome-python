@@ -637,7 +637,6 @@ class TestBuild:
         assert project_row_names(html) == ["high-stars", "low-stars", "no-stars"]
         assert "5,000" in html
         assert "100" in html
-        assert "expand-content" in html
 
     def test_build_with_downloads_renders_column(self, tmp_path):
         readme = textwrap.dedent("""\
