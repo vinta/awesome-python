@@ -6,28 +6,6 @@ awesome-python is audited section by section. Every entry gets re-verified again
 
 [CONTRIBUTING.md](../CONTRIBUTING.md) allows the maintainer to exceed any limit for a specific entry or use case. Each override is recorded here.
 
-### Naming Exceptions
-
-Display names follow the canonical PyPI package name. These entries keep a different name by maintainer decision:
-
-- autobahn-python -- `autobahn`.
-- azure-sdk-for-python -- published as per-service `azure-*` packages; the umbrella `azure` package is deprecated.
-- cloud-init -- not on PyPI.
-- devpi -- `devpi-server`.
-- django-rest-framework -- `djangorestframework`.
-- django-rules -- `rules`.
-- fasthtml -- `python-fasthtml`.
-- google-cloud-python -- published as per-service `google-cloud-*` packages; the umbrella `google-cloud` package is deprecated.
-- graphify -- `graphifyy`.
-- jinja -- `Jinja2`.
-- mem0 -- `mem0ai`.
-- pangu.py -- `pangu`.
-- playwright-python -- `playwright`.
-- pytorch -- `torch`.
-- strawberry -- `strawberry-graphql`.
-- strawberry-django -- `strawberry-graphql-django`.
-- thealgorithms -- not on PyPI; its GitHub repo name is `Python`.
-
 ### Stability Exceptions
 
 Entries admitted despite the Stable quality requirement, by maintainer decision:
