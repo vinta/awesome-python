@@ -470,6 +470,7 @@ _Libraries for connecting and operating databases._
 - NoSQL Databases
   - [redis](https://github.com/redis/redis-py) - The Python client for Redis.
   - [pymongo](https://github.com/mongodb/mongo-python-driver) - The official Python client for MongoDB.
+  - [neo4j](https://github.com/neo4j/neo4j-python-driver) - The official Python driver for the Neo4j graph database.
   - [cassandra-driver](https://github.com/apache/cassandra-python-driver) - The Python driver for Apache Cassandra.
 
 ### Database

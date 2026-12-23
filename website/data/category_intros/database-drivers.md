@@ -14,7 +14,7 @@ How to choose:
 - SQL Server or Azure SQL: mssql-python
 - Any other database with an ODBC driver: pyodbc
 - Oracle Database: python-oracledb
-- Redis, MongoDB, or Cassandra: redis-py, PyMongo, or cassandra-driver
+- Redis, MongoDB, Neo4j, or Cassandra: redis-py, PyMongo, neo4j, or cassandra-driver
 
 ### Psycopg
 
@@ -75,6 +75,10 @@ redis-py is [the Python client for Redis](https://redis.io/docs/latest/develop/c
 ### PyMongo
 
 PyMongo is MongoDB's official driver and [the recommended way to work with MongoDB from Python](https://www.mongodb.com/docs/languages/python/pymongo-driver/current/). Connect with `MongoClient`, and switch to `AsyncMongoClient` for [large, highly concurrent workloads](https://www.mongodb.com/docs/languages/python/pymongo-driver/current/reference/migration/#synchronous-versus-asynchronous) or an app built on async libraries.
+
+### Neo4j Python driver
+
+The Neo4j Python driver is [Neo4j's official library](https://neo4j.com/docs/python-manual/current/) for its graph database. Connect with `GraphDatabase.driver()`, then run Cypher queries with [`execute_query()`](https://neo4j.com/docs/python-manual/current/query-simple/). Pass values as query parameters, same as with SQL.
 
 ### cassandra-driver
 
