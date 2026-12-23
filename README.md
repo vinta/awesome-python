@@ -745,10 +745,14 @@ _Libraries for debugging code._
 
 _Task runners and software build tools. If you're looking for Python packaging/build tools, see [Package Management](#package-management)._
 
-- [invoke](https://github.com/pyinvoke/invoke) - A tool for managing shell-oriented subprocesses and organizing executable Python code into CLI-invokable tasks.
-- [poethepoet](https://github.com/nat-n/poethepoet) - A task runner that defines tasks in pyproject.toml and works with poetry or uv.
-- [scons](https://github.com/SCons/scons) - A cross-platform substitute for Make, with build files written in Python.
-- [doit](https://github.com/pydoit/doit) - A task runner and build tool.
+- Task Runners
+  - [invoke](https://github.com/pyinvoke/invoke) - Runs shell commands and organizes Python functions into command-line tasks.
+  - [poethepoet](https://github.com/nat-n/poethepoet) - A task runner that defines tasks in pyproject.toml and works with poetry or uv.
+  - [rust-just](https://github.com/casey/just) - A command runner that keeps a project's commands in a justfile.
+  - [doit](https://github.com/pydoit/doit) - A task runner that skips tasks whose inputs haven't changed.
+- Build Systems
+  - [meson](https://github.com/mesonbuild/meson) - A build system for compiled code, including Python extensions through meson-python.
+  - [scons](https://github.com/SCons/scons) - A cross-platform substitute for Make, with build files written in Python.
 
 ### Documentation
 
