@@ -65,7 +65,7 @@ README = textwrap.dedent("""\
 
     ### Repositories
 
-    - [stale](https://github.com/example/stale) - Has a two-month-old commit.
+    - [stale](https://github.com/example/stale) - Has a 364-day-old commit.
     - [undated](https://github.com/example/undated) - Has no commit date.
     - [fresh](https://github.com/example/fresh) - Has a day-old commit.
 
@@ -78,7 +78,7 @@ README = textwrap.dedent("""\
 )
 
 STARS = {
-    "example/stale": {"stars": 2000, "owner": "example", "last_commit_at": "2025-11-01T00:00:00Z"},
+    "example/stale": {"stars": 2000, "owner": "example", "last_commit_at": "2025-01-11T00:00:00Z"},
     "example/undated": {"stars": 10000, "owner": "example", "last_commit_at": ""},
     "example/fresh": {"stars": 900, "owner": "example", "last_commit_at": "2026-01-09T00:00:00Z"},
 }
@@ -153,6 +153,7 @@ def test_project_search(page: Page, query: str, names: list[str]) -> None:
     page.locator(".search").fill(query)
     page.clock.run_for(DEBOUNCE_MS)
     assert sorted(page.locator("tr.row:visible .col-name a").all_inner_texts()) == names
+    expect(page.get_by_text("No projects match your search.")).to_be_visible(visible=not names)
 
 
 @pytest.mark.only_browser("chromium")
@@ -184,8 +185,8 @@ def test_sorted_rows_are_numbered_from_one(page: Page) -> None:
 def test_commit_dates_are_relative(page: Page) -> None:
     page.clock.set_fixed_time("2026-01-10T00:00:00Z")
     page.goto("/categories/repositories/")
-    assert page.locator("td.col-commit").all_inner_texts() == ["2 months ago", "\u2014", "yesterday"]
-    assert page.locator(".expand-commit time").all_text_contents() == ["2 months ago", "yesterday"]
+    # At 360–364 days, rounding down to whole years used to give "0 years ago".
+    expect(page.locator("td.col-commit:visible")).to_have_text(["12 months ago", "\u2014", "yesterday"])
 
 
 def test_mobile_homepage_row_reveals_stars_and_commit_date(page: Page) -> None:
@@ -307,7 +308,6 @@ class TestHashChangeWithoutBrowserScroll:
         return page.locator("#entry-widget39")
 
     def change_hash(self, page: Page, entry: Locator) -> None:
-        page.evaluate("scrollTo(0, 0)")
         page.evaluate("dispatchEvent(new HashChangeEvent('hashchange'))")
         # A search left pending would hide the entry again
         page.clock.run_for(DEBOUNCE_MS)
@@ -316,14 +316,18 @@ class TestHashChangeWithoutBrowserScroll:
     def test_pending_search_would_hide_entry(self, page: Page, entry: Locator) -> None:
         page.locator(".search").fill("widget10")
         expect(entry).to_be_visible()
+        page.evaluate("scrollTo(0, 0)")
         self.change_hash(page, entry)
         expect(entry).to_be_in_viewport()
         expect(page.locator(".search")).to_have_value("")
 
     def test_visible_entry_keeps_restored_position(self, page: Page, entry: Locator) -> None:
-        self.change_hash(page, entry)
+        page.evaluate("scrollTo(0, innerHeight)")
+        position = page.evaluate("scrollY")
+        assert position > 0
         expect(entry).not_to_be_in_viewport()
-        assert page.evaluate("scrollY") == 0
+        self.change_hash(page, entry)
+        assert page.evaluate("scrollY") == position
 
 
 class TestGroupHeading:

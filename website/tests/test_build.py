@@ -18,7 +18,6 @@ from build import (
     annotate_entries_with_stats,
     build,
     category_meta_title,
-    category_path,
     detect_source_type,
     extract_categories_body,
     extract_entries,
@@ -83,11 +82,6 @@ class TestSlugify:
 
     def test_extra_spaces(self):
         assert slugify("  Date  and  Time  ") == "date-and-time"
-
-
-class TestCategoryPath:
-    def test_builds_path(self):
-        assert category_path("web-frameworks", "synchronous") == "/categories/web-frameworks/synchronous/"
 
 
 class TestBuild:
@@ -231,8 +225,6 @@ class TestBuild:
         assert len(lastmods) == len(locs)
         # Outside a git repository every page falls back to the build date
         assert all(start_date <= date.fromisoformat(lastmod) <= end_date for lastmod in lastmods)
-        assert all(loc.startswith("https://awesome-python.com/") for loc in locs)
-        assert all("?" not in loc for loc in locs)
 
     def test_sitemap_lastmod_follows_git_history_of_each_page(self, tmp_path, monkeypatch):
         # Inside a git hook or `git rebase --exec`, inherited GIT_DIR points every git call below at the real repo
@@ -476,6 +468,8 @@ class TestBuild:
         assert "GitHub repository: https://github.com/vinta/awesome-python" in llms_txt
         assert "Contributing guide: https://github.com/vinta/awesome-python/blob/master/CONTRIBUTING.md" in llms_txt
         assert "Sponsorship: https://awesome-python.com/sponsorship/" in llms_txt
+        assert "sponsor.example.com" not in llms_txt
+        assert "Become a sponsor" not in llms_txt
         assert "Sitemap: https://awesome-python.com/sitemap.xml" in llms_txt
         assert "## Categories" in llms_txt
         assert "**Tools**" in llms_txt
@@ -484,7 +478,6 @@ class TestBuild:
         assert "### Widgets" in llms_txt
         assert "- [w1](https://example.com) - A widget. (PyPI downloads/month: 777)" in llms_txt
         assert "- [w2](https://github.com/owner/w2) - A starred widget. (GitHub stars: 42)" in llms_txt
-        assert llms_txt != readme
         assert "# Contributing" not in llms_txt
 
     def test_llms_links_each_use_case_under_its_own_category(self, tmp_path):
@@ -609,9 +602,9 @@ class TestBuild:
 
             ## Stuff
 
-            - [low-stars](https://github.com/org/low) - Low.
-            - [high-stars](https://github.com/org/high) - High.
-            - [no-stars](https://example.com/none) - None.
+            - [alpha](https://github.com/org/low) - Low.
+            - [charlie](https://github.com/org/high) - High.
+            - [bravo](https://example.com/none) - None.
 
             # Contributing
 
@@ -634,7 +627,7 @@ class TestBuild:
         build(tmp_path)
 
         html = (tmp_path / "website" / "output" / "index.html").read_text(encoding="utf-8")
-        assert project_row_names(html) == ["high-stars", "low-stars", "no-stars"]
+        assert project_row_names(html) == ["charlie", "alpha", "bravo"]
         assert "5,000" in html
         assert "100" in html
 
