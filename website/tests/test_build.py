@@ -304,7 +304,6 @@ class TestBuild:
                 "stars": 42,
                 "owner": "owner",
                 "last_commit_at": "2026-01-01T00:00:00+00:00",
-                "fetched_at": "2026-01-01T00:00:00+00:00",
             },
         }
         (data_dir / "github_stars.json").write_text(json.dumps(stars), encoding="utf-8")
@@ -445,7 +444,7 @@ class TestBuild:
         data_dir = tmp_path / "website" / "data"
         data_dir.mkdir(parents=True)
         stars = {
-            "owner/w2": {"stars": 42, "owner": "owner", "fetched_at": "2026-01-01T00:00:00+00:00"},
+            "owner/w2": {"stars": 42, "owner": "owner"},
         }
         (data_dir / "github_stars.json").write_text(json.dumps(stars), encoding="utf-8")
         (data_dir / "pypi_downloads.tsv").write_text(
@@ -610,8 +609,8 @@ class TestBuild:
         data_dir = tmp_path / "website" / "data"
         data_dir.mkdir(parents=True)
         stars = {
-            "org/high": {"stars": 5000, "owner": "org", "fetched_at": "2026-01-01T00:00:00+00:00"},
-            "org/low": {"stars": 100, "owner": "org", "fetched_at": "2026-01-01T00:00:00+00:00"},
+            "org/high": {"stars": 5000, "owner": "org"},
+            "org/low": {"stars": 100, "owner": "org"},
         }
         (data_dir / "github_stars.json").write_text(json.dumps(stars), encoding="utf-8")
 
@@ -1458,7 +1457,7 @@ class TestLoadStars:
         assert result == {}
 
     def test_loads_valid_json(self, tmp_path):
-        data = {"psf/requests": {"stars": 52467, "owner": "psf", "fetched_at": "2026-01-01T00:00:00+00:00"}}
+        data = {"psf/requests": {"stars": 52467, "owner": "psf"}}
         f = tmp_path / "stars.json"
         f.write_text(json.dumps(data), encoding="utf-8")
         result = load_stars(f)
