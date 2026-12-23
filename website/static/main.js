@@ -452,42 +452,20 @@ if (searchInput) {
 }
 
 const backToTop = document.querySelector(".back-to-top");
-const resultsSection = document.querySelector("#library-index");
-const tableWrap = document.querySelector(".table-wrap");
-const stickyHeaderCell = backToTop ? backToTop.closest("th") : null;
-
-function updateBackToTopVisibility() {
-  if (!backToTop || !tableWrap || !stickyHeaderCell) return;
-
-  const tableRect = tableWrap.getBoundingClientRect();
-  const headRect = stickyHeaderCell.getBoundingClientRect();
-  const hasPassedHeader = tableRect.top <= 0 && headRect.bottom > 0;
-
-  backToTop.classList.toggle("visible", hasPassedHeader);
-}
 
 if (backToTop) {
-  let scrollTicking = false;
-  window.addEventListener("scroll", function () {
-    if (!scrollTicking) {
-      requestAnimationFrame(function () {
-        updateBackToTopVisibility();
-        scrollTicking = false;
-      });
-      scrollTicking = true;
-    }
-  });
-
-  window.addEventListener("resize", updateBackToTopVisibility);
+  // A root shrunk to the viewport's top edge meets the table only while its header is stuck there
+  new IntersectionObserver(
+    function (entries) {
+      backToTop.classList.toggle("visible", entries.at(-1).isIntersecting);
+    },
+    { rootMargin: "0px 0px -100% 0px" },
+  ).observe(document.querySelector(".table-wrap"));
 
   backToTop.addEventListener("click", function () {
-    const target = searchInput || resultsSection;
-    if (!target) return;
-    target.scrollIntoView({ behavior: getScrollBehavior(), block: "center" });
-    if (searchInput) searchInput.focus();
+    searchInput.scrollIntoView({ behavior: getScrollBehavior(), block: "center" });
+    searchInput.focus();
   });
-
-  updateBackToTopVisibility();
 }
 
 (function () {
