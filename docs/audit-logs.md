@@ -40,6 +40,7 @@ These entries sit past the 12-month activity requirement without an override. Ea
 - blinker -- recorded 2026-10-02 ahead of its activity-line crossing on 2026-11-19 (last push 2025-11-19, last release 1.9.0 on 2024-11-08). Flask requires it.
 - diskcache -- kept 2026-10-02, when its last release was 5.6.3 (2023-08-31), despite an unpatched pickle deserialization advisory, CVE-2025-69872 (GHSA-w8v5-vhqr-4h9v), on 25,526,045 downloads/month on ClickPy. Active again since 5.6.4 (2026-12-15), which doesn't fix the CVE, so the line stays to record that decision.
 - django-rules -- recorded 2026-10-02 ahead of its activity-line crossing on 2026-10-11 (last push 2025-10-11, last release 3.5 on 2024-09-02).
+- factory-boy -- kept 2026-12-23, 25,833,590 downloads/month on ClickPy. Last commit on master 2025-12-14, last release 3.3.3 on 2025-02-03. No single successor: polyfactory supports SQLAlchemy but not Django, and model-bakery supports only Django.
 - gensim -- recorded 2026-10-15 ahead of its activity-line crossing on 2026-11-01 (last push 2025-11-01, last release 4.4.0 on 2025-10-18), on 2,904,015 downloads/month on ClickPy (2026-10-12).
 - httpie -- kept 2026-08-16, recorded 2026-10-02. Last commit 2024-12-17, last release 3.2.4 on 2024-11-01.
 - itsdangerous -- kept 2026-08-16, recorded 2026-11-08. Last commit 2025-06-14, last release 2.2.0 on 2024-04-16. Flask requires it, so most of its 240,311,557 downloads/month on ClickPy are Flask's 207,244,698.
