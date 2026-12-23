@@ -757,8 +757,8 @@ _Libraries for generating project documentation._
 - Site Generators
   - [sphinx](https://github.com/sphinx-doc/sphinx) - A Python documentation generator.
     - [awesome-sphinxdoc](https://github.com/ygzgxyz/awesome-sphinxdoc)
-  - [mkdocs-material](https://github.com/squidfunk/mkdocs-material) - A documentation framework and Material Design theme built on MkDocs.
   - [zensical](https://github.com/zensical/zensical) - A static site generator for documentation, from the Material for MkDocs team.
+  - [mkdocs-material](https://github.com/squidfunk/mkdocs-material) - A documentation framework and Material Design theme built on MkDocs.
 - API Reference
   - [pdoc](https://github.com/mitmproxy/pdoc) - Auto-generates API documentation for Python projects.
 - Diagrams

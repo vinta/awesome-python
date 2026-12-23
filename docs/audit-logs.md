@@ -32,7 +32,6 @@ Display names follow the canonical PyPI package name. These entries keep a diffe
 
 Entries admitted despite the Stable quality requirement, by maintainer decision:
 
-- zensical -- admitted 2026-08-23 at version 0.0.57, PyPI classifier `Development Status :: 3 - Alpha`, with no 1.0 target announced. Admitted as a challenger displacing mkdocs because the Documentation section was carrying a dying upstream: the Material for MkDocs team's announcement of 2025-11-05 put Material into maintenance mode for twelve months and called MkDocs itself unmaintained since 2024-08 and a supply chain risk. Re-checked 2026-11-08 in the Documentation audit at 0.1.0, PyPI classifier `Development Status :: 4 - Beta`, 2,234,473 downloads/month on ClickPy: kept. Material for MkDocs moved its end of life to 2027-05-05 and names zensical its maintained successor, so re-check both slots then, or when 1.0 lands.
 - openviking -- admitted 2026-08-25 (PR #3302) at version 0.4.16, PyPI classifier `Development Status :: 3 - Alpha`, with a README that said "OpenViking is still in its early stages". Admitted as a Data Layer challenger because the adoption is real: 459,446 downloads/month on pypistats (mirror-excluded) on 2026-08-24, and releases every few days. Re-check when 1.0 lands.
 - claude-agent-sdk -- kept 2026-10-01 in the AI and Agents audit at version 0.2.163, PyPI classifier `Development Status :: 3 - Alpha`. Kept as a Vendor Agent SDKs obvious choice because the adoption is real: 30,033,689 downloads/month on ClickPy on 2026-10-01, up from 1.2M in March 2026 on pypistats. Re-check when 1.0 lands.
 - uv-audit -- kept 2026-08-16 as a Supply Chain Security entry, recorded 2026-10-02. uv itself prints "`uv audit` is experimental and may change without warning". Kept because it is part of uv, the obvious package manager. Re-check when uv drops the experimental notice.
@@ -123,6 +122,7 @@ Projects the maintainer decided not to list, with the evidence at decision time,
 - rueckstiess/mtools -- 2026-12-23, 44,999 downloads/month (ClickPy): MongoDB log and test-server scripts for operators. Last release 1.7.2 on 2022-11-08.
 - simdjson/simdjson -- 2026-12-23, 761,878 downloads/month (ClickPy, package pysimdjson): The Python binding does the job of orjson (227,926,298) with far less demand.
 - valkey-io/valkey -- 2026-12-23, 6,734,630 downloads/month (ClickPy, package valkey): valkey-py is a redis-py fork at about 2% of redis (281,153,324), and Valkey presents valkey-glide (1,433,072) as its official client.
+- mkdocstrings/mkdocstrings -- 2026-12-23, 7,138,245 downloads/month (ClickPy): In maintenance mode. It requires the unmaintained mkdocs, and its author joined Zensical's core team to build API documentation there. Rejudge if mkdocstrings leaves maintenance mode, or when Zensical ships native API documentation.
 
 ## Last Audited
 
@@ -137,7 +137,6 @@ An audit that changes nothing in a section leaves no commit, so its date is reco
 - Data Analysis -- 2026-10-15, no changes.
 - Data Validation -- 2026-10-15, no changes.
 - Date and Time -- 2026-10-15, no changes.
-- Documentation -- 2026-11-08, restructured into use cases in f415b20.
 - Email -- 2026-10-15, no changes.
 - Environment Management -- 2026-10-15, no changes.
 - File Manipulation -- 2026-10-15, no changes.
