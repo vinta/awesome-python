@@ -10,7 +10,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import Locator, Page, expect
+from playwright.sync_api import Browser, Locator, Page, expect
 
 from build import SITE_URL, build
 
@@ -40,6 +40,13 @@ README = textwrap.dedent("""\
     ### Web Frameworks
 
     - [django](https://example.com/django) - Batteries included.
+
+    **Machine Learning and Agents**
+
+    ### Agent Orchestration Frameworks
+
+    - Long-Running Stateful Workflows
+        - [langgraph](https://example.com/langgraph) - Runs graphs.
 
     **Tools**
 
@@ -224,6 +231,68 @@ def test_enter_on_link_in_row_follows_link(page: Page, base_url: str) -> None:
     page.goto("/")
     page.locator("tr.row", has_text="scrapy").get_by_role("link", name="Web Scraping").press("Enter")
     expect(page).to_have_url(f"{base_url}/categories/web-scraping/")
+
+
+def test_back_to_top_shows_while_the_table_header_is_stuck(page: Page) -> None:
+    page.set_viewport_size({"width": 1280, "height": 400})
+    page.goto("/categories/widgets/")
+    button = page.locator(".back-to-top")
+    search = page.locator(".search")
+    expect(button).to_be_hidden()
+    page.locator("tr.row").nth(20).scroll_into_view_if_needed()
+    expect(button).to_be_visible()
+    button.click()
+    expect(search).to_be_focused()
+    expect(search).to_be_in_viewport()
+    expect(button).to_be_hidden()
+    # Past the end of the table
+    page.locator(".footer").scroll_into_view_if_needed()
+    expect(button).to_be_hidden()
+
+
+@pytest.mark.parametrize("width", [700, 1000, 1280])
+def test_long_tags_wrap_without_covering_each_other(page: Page, width: int) -> None:
+    page.set_viewport_size({"width": width, "height": 800})
+    page.goto("/")
+    row = page.locator("tr.row", has_text="langgraph")
+    row.scroll_into_view_if_needed()
+    expect(row.locator(".arrow")).to_be_in_viewport(ratio=1)
+    tags = row.locator(".tag:visible")
+    assert tags.evaluate_all("tags => new Set(tags.map(tag => tag.offsetTop)).size") > 1
+    for tag in tags.all():
+        height = tag.evaluate("tag => tag.offsetHeight")
+        for y in (2, height - 2):
+            # A trial click fails if another tag's tap target is on top
+            tag.click(trial=True, position={"x": 10, "y": y}, timeout=1000)
+
+
+@pytest.mark.parametrize("width", [700, 768, 1000])
+def test_project_names_do_not_break_mid_word(page: Page, width: int) -> None:
+    page.set_viewport_size({"width": width, "height": 800})
+    page.goto("/")
+    name = page.locator(".col-name a", has_text="jumpstarter")
+    # An inline link has one box per line
+    assert name.evaluate("name => name.getClientRects().length") == 1
+
+
+@pytest.mark.only_browser("chromium")
+def test_tags_on_a_large_touchscreen_have_44px_tap_targets(browser: Browser, base_url: str) -> None:
+    # Only Chromium can emulate a coarse pointer
+    context = browser.new_context(base_url=base_url, viewport={"width": 1180, "height": 820}, is_mobile=True, has_touch=True)
+    context.route(lambda url: not url.startswith(base_url), lambda route: route.abort())
+    page = context.new_page()
+    page.goto("/")
+    assert page.locator(".tag").first.evaluate("tag => getComputedStyle(tag, '::after').height") == "44px"
+    context.close()
+
+
+def test_sponsor_email_click_reports_its_tier(page: Page) -> None:
+    page.goto("/sponsorship/")
+    # Keeps the click from opening a mail app
+    page.evaluate("addEventListener('click', event => event.preventDefault())")
+    page.locator("[data-tier=headline]").click()
+    events = page.evaluate("dataLayer.map(args => [...args]).filter(([command]) => command === 'event')")
+    assert events == [["event", "sponsor_contact", {"tier": "headline"}]]
 
 
 def test_redirect_stub_keeps_query_and_fragment(page: Page) -> None:

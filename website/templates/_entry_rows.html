@@ -16,16 +16,11 @@
             >
             <span class="mobile-cat{% if grouped_page and (not entry.subcategories or category_urls[entry.subcategories[0].category] == section_path) %} repeats-heading{% endif %}"
               >{% if entry.subcategories %}{{ entry.subcategories[0].category }}{%
-              else %}{{ entry.categories[0] if home else category.name }}{% endif %}</span
+              else %}{{ entry.categories[0] if home else category_name }}{% endif %}</span
             >
           </td>
           <td class="col-downloads">
-            {% if entry.downloads is not none %}{{
-            "{:,}".format(entry.downloads) }}{% elif entry.source_type ==
-            'Stdlib' %}<span class="source-badge">Stdlib</span>{% elif
-            entry.bundled %}<span class="source-badge">Bundled</span>{% elif
-            entry.badge %}<span class="source-badge">{{ entry.badge }}</span>{%
-            else %}<span class="source-badge">Not on PyPI</span>{% endif %}
+            {% if entry.downloads is not none %}{{ "{:,}".format(entry.downloads) }}{% else %}<span class="source-badge">{{ entry.badge }}</span>{% endif %}
           </td>
           <td class="col-stars">
             {% if entry.stars is not none %}{{ "{:,}".format(entry.stars) }}{%
@@ -40,35 +35,37 @@
             >{% else %}&mdash;{% endif %}
           </td>
           <td class="col-cat">
-            {% for subcat in entry.subcategories %}
-            <a class="tag{% if subcat.url == current_path %} active{% endif %}{% if grouped_page and category_urls[subcat.category] == section_path %} repeats-heading{% endif %}" href="{{ category_urls[subcat.category] }}#{{ subcat.slug }}">
-              {{ subcat.name }}
-            </a>
-            {% endfor %}
-            {% for cat in entry.categories %}
-            <a
-              class="tag{% if category_urls[cat] == current_path %} active{% endif %}{% if grouped_page and category_urls[cat] == current_path %} repeats-heading{% endif %}"
-              href="{{ category_urls[cat] }}"
-              >{{ cat }}</a
-            >
-            {% endfor %}
-            {% if entry.groups %}
-            {% set group_url = category_urls[entry.groups[0]] %}
-            <a
-              class="tag tag-group{% if group_url == current_path %} active{% endif %}"
-              href="{{ group_url }}"
-            >
-              {{ entry.groups[0] }}
-            </a>
-            {% endif %}
-            {% if entry.source_type == 'Stdlib' %}
-            <a
-              class="tag tag-source{% if '/categories/built-in/' == current_path %} active{% endif %}"
-              href="/categories/built-in/"
-            >
-              Stdlib
-            </a>
-            {% endif %}
+            <div class="tags">
+              {% for subcat in entry.subcategories %}
+              <a class="tag{% if subcat.url == current_path %} active{% endif %}{% if grouped_page and category_urls[subcat.category] == section_path %} repeats-heading{% endif %}" href="{{ category_urls[subcat.category] }}#{{ subcat.slug }}">
+                {{ subcat.name }}
+              </a>
+              {% endfor %}
+              {% for cat in entry.categories %}
+              <a
+                class="tag{% if category_urls[cat] == current_path %} active{% endif %}{% if grouped_page and category_urls[cat] == current_path %} repeats-heading{% endif %}"
+                href="{{ category_urls[cat] }}"
+                >{{ cat }}</a
+              >
+              {% endfor %}
+              {% if entry.groups %}
+              {% set group_url = category_urls[entry.groups[0]] %}
+              <a
+                class="tag tag-group{% if group_url == current_path %} active{% endif %}"
+                href="{{ group_url }}"
+              >
+                {{ entry.groups[0] }}
+              </a>
+              {% endif %}
+              {% if entry.source_type == 'Stdlib' %}
+              <a
+                class="tag tag-source{% if '/categories/built-in/' == current_path %} active{% endif %}"
+                href="/categories/built-in/"
+              >
+                Stdlib
+              </a>
+              {% endif %}
+            </div>
           </td>
           <td class="col-arrow"><span class="arrow" aria-hidden="true">&rarr;</span></td>
         </tr>

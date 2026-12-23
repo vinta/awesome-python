@@ -3,7 +3,6 @@
 
 The output file (data/github_stars.json) is gitignored; CI fetches it at
 deploy time, so local runs are for previews only — never commit the data.
-Entries removed from README.md leave harmless orphan keys behind.
 """
 
 import json
@@ -11,7 +10,6 @@ import os
 import re
 import sys
 from collections.abc import Sequence
-from datetime import UTC, datetime, timedelta
 from itertools import batched
 from pathlib import Path
 
@@ -19,9 +17,7 @@ import httpx2
 
 from build import extract_github_repo, load_stars
 
-CACHE_MAX_AGE_HOURS = 12
-DATA_DIR = Path(__file__).parent / "data"
-CACHE_FILE = DATA_DIR / "github_stars.json"
+CACHE_FILE = Path(__file__).parent / "data" / "github_stars.json"
 README_PATH = Path(__file__).parent.parent / "README.md"
 GRAPHQL_URL = "https://api.github.com/graphql"
 BATCH_SIZE = 50
@@ -44,18 +40,6 @@ def extract_github_repos(text: str) -> set[str]:
         if repo:
             repos.add(repo)
     return repos
-
-
-def save_cache(cache: dict) -> None:
-    """Write the star cache to disk, creating data/ dir if needed."""
-    # An empty file would pass the deploy's "star data exists" check and ship a site without stars
-    if not cache:
-        return
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    CACHE_FILE.write_text(
-        json.dumps(cache, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
 
 
 def build_graphql_query(repos: Sequence[str]) -> str:
@@ -97,6 +81,8 @@ def fetch_batch(repos: Sequence[str], client: httpx2.Client) -> dict[str, dict]:
     if not query:
         return {}
     resp = client.post(GRAPHQL_URL, json={"query": query})
+    if resp.status_code == 401:
+        sys.exit("Error: Invalid GITHUB_TOKEN.")
     resp.raise_for_status()
     result = resp.json()
     if "errors" in result:
@@ -111,7 +97,7 @@ def fetch_batch(repos: Sequence[str], client: httpx2.Client) -> dict[str, dict]:
 
 
 def main() -> None:
-    """Fetch GitHub stars for all repos in README.md, updating the JSON cache."""
+    """Fetch GitHub stars for all repos in README.md, rewriting the JSON file."""
     token = os.environ.get("GITHUB_TOKEN", "")
     if not token:
         print("Error: GITHUB_TOKEN environment variable is required.", file=sys.stderr)
@@ -122,74 +108,29 @@ def main() -> None:
     current_repos.add("vinta/awesome-python")
     print(f"Found {len(current_repos)} GitHub repos in README.md")
 
-    cache = load_stars(CACHE_FILE)
-    now = datetime.now(UTC)
-
-    pruned = {k: v for k, v in cache.items() if k in current_repos}
-    if len(pruned) < len(cache):
-        print(f"Pruned {len(cache) - len(pruned)} stale cache entries")
-    cache = pruned
-
-    max_age = timedelta(hours=CACHE_MAX_AGE_HOURS)
-    to_fetch = []
-    for repo in sorted(current_repos):
-        entry = cache.get(repo)
-        if entry and "fetched_at" in entry:
-            fetched = datetime.fromisoformat(entry["fetched_at"])
-            if now - fetched < max_age:
-                continue
-        to_fetch.append(repo)
-
-    print(f"{len(to_fetch)} repos to fetch ({len(current_repos) - len(to_fetch)} cached)")
-
-    if not to_fetch:
-        save_cache(cache)
-        print("Cache is up to date.")
-        return
-
+    # A repo the API can't return right now keeps its last known stars
+    stars = {repo: entry for repo, entry in load_stars(CACHE_FILE).items() if repo in current_repos}
     fetched_count = 0
-    skipped_repos: list[str] = []
-
-    now_iso = now.isoformat()
-    total_batches = (len(to_fetch) + BATCH_SIZE - 1) // BATCH_SIZE
-
     with httpx2.Client(
         headers={"Authorization": f"bearer {token}", "Content-Type": "application/json"},
         transport=httpx2.HTTPTransport(retries=2, proxy=os.environ.get("HTTPS_PROXY") or None),
         timeout=30,
     ) as client:
-        for batch_num, batch in enumerate(batched(to_fetch, BATCH_SIZE), 1):
-            print(f"Fetching batch {batch_num}/{total_batches} ({len(batch)} repos)...")
-
+        for batch in batched(sorted(current_repos), BATCH_SIZE):
             try:
                 results = fetch_batch(batch, client)
-            except httpx2.HTTPStatusError as e:
-                print(f"HTTP error {e.response.status_code}", file=sys.stderr)
-                if e.response.status_code == 401:
-                    print("Error: Invalid GITHUB_TOKEN.", file=sys.stderr)
-                    sys.exit(1)
-                print("Saving partial cache and exiting.", file=sys.stderr)
-                save_cache(cache)
-                sys.exit(1)
-            except GraphQLQueryError as e:
-                print(f"GraphQL query failed: {e}", file=sys.stderr)
-                print("Saving partial cache and exiting.", file=sys.stderr)
-                save_cache(cache)
-                sys.exit(1)
+            except (httpx2.HTTPError, GraphQLQueryError) as e:
+                sys.exit(f"Error: GitHub star fetch failed: {e}")
+            if not results:
+                continue
+            stars.update(results)
+            fetched_count += len(results)
+            # The deploy can use completed batches even if a later request fails.
+            CACHE_FILE.write_text(json.dumps(stars, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-            for repo in batch:
-                if repo in results:
-                    cache[repo] = {**results[repo], "fetched_at": now_iso}
-                    fetched_count += 1
-                else:
-                    skipped_repos.append(repo)
-
-            # Save after each batch in case of interruption
-            save_cache(cache)
-
-    if skipped_repos:
-        print(f"Skipped {len(skipped_repos)} repos (deleted/private/renamed)")
-    print(f"Done. Fetched {fetched_count} repos, {len(cache)} total cached.")
+    if not fetched_count:
+        sys.exit(f"Error: GitHub returned no usable data for any of {len(current_repos)} repos. Check the warnings above and token access.")
+    print(f"Done. Fetched {fetched_count} repos, skipped {len(current_repos) - fetched_count} (deleted/private/renamed).")
 
 
 if __name__ == "__main__":

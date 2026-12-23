@@ -203,21 +203,9 @@ GROUPED_README = textwrap.dedent("""\
 class TestParseReadmeSections:
     def test_ungrouped_categories_go_to_other(self):
         groups = parse_readme(MINIMAL_README)
-        assert len(groups) == 1
-        assert groups[0]["name"] == "Other"
-        assert len(groups[0]["categories"]) == 2
-
-    def test_ungrouped_category_names(self):
-        groups = parse_readme(MINIMAL_README)
-        cats = groups[0]["categories"]
-        assert cats[0]["name"] == "Alpha"
-        assert cats[1]["name"] == "Beta"
-
-    def test_category_slugs(self):
-        groups = parse_readme(MINIMAL_README)
-        cats = groups[0]["categories"]
-        assert cats[0]["slug"] == "alpha"
-        assert cats[1]["slug"] == "beta"
+        assert [g["name"] for g in groups] == ["Other"]
+        # Contributing and Resources are not categories
+        assert [(c["name"], c["slug"]) for c in groups[0]["categories"]] == [("Alpha", "alpha"), ("Beta", "beta")]
 
     def test_category_description(self):
         groups = parse_readme(MINIMAL_README)
@@ -226,13 +214,6 @@ class TestParseReadmeSections:
         assert cats[0]["description_html"] == "Libraries for alpha stuff."
         assert cats[1]["description"] == "Tools for beta."
         assert cats[1]["description_html"] == "Tools for beta."
-
-    def test_contributing_skipped(self):
-        groups = parse_readme(MINIMAL_README)
-        all_names = []
-        for g in groups:
-            all_names.extend(c["name"] for c in g["categories"])
-        assert "Contributing" not in all_names
 
     def test_no_projects_heading(self):
         groups = parse_readme("# Just a heading\n\nSome text.\n")
@@ -287,30 +268,12 @@ class TestParseReadmeSections:
 
 
 class TestParseGroupedReadme:
-    def test_group_count(self):
+    def test_groups_and_their_categories(self):
         groups = parse_readme(GROUPED_README)
-        assert len(groups) == 2
-
-    def test_group_names(self):
-        groups = parse_readme(GROUPED_README)
-        assert groups[0]["name"] == "Group One"
-        assert groups[1]["name"] == "Group Two"
-
-    def test_group_slugs(self):
-        groups = parse_readme(GROUPED_README)
-        assert groups[0]["slug"] == "group-one"
-        assert groups[1]["slug"] == "group-two"
-
-    def test_group_one_has_one_category(self):
-        groups = parse_readme(GROUPED_README)
-        assert len(groups[0]["categories"]) == 1
-        assert groups[0]["categories"][0]["name"] == "Alpha"
-
-    def test_group_two_has_two_categories(self):
-        groups = parse_readme(GROUPED_README)
-        assert len(groups[1]["categories"]) == 2
-        assert groups[1]["categories"][0]["name"] == "Beta"
-        assert groups[1]["categories"][1]["name"] == "Gamma"
+        assert [(g["name"], g["slug"], [c["name"] for c in g["categories"]]) for g in groups] == [
+            ("Group One", "group-one", ["Alpha"]),
+            ("Group Two", "group-two", ["Beta", "Gamma"]),
+        ]
 
     def test_empty_group_skipped(self):
         readme = textwrap.dedent("""\
@@ -534,49 +497,11 @@ class TestParseRealReadme:
         assert bad == [], "Bundled entries the download sweep would query:\n" + "\n".join(bad)
 
     def test_no_malformed_entry_lines(self):
-        """Detect list items that look like entries but have broken link syntax.
-
-        Walks the markdown-it AST for list items whose inline text starts
-        with '[' but contain no link node. This catches broken markdown
-        like '- [name(url)' where the closing '](' is missing.
-        """
-        md = MarkdownIt("commonmark")
-        root = SyntaxTreeNode(md.parse(self.readme_text))
-
-        # Find category section boundaries (between Projects and Resources/Contributing)
-        projects_idx = None
-        end_idx = None
-        for i, node in enumerate(root.children):
-            if node.type == "heading" and node.tag in ("h1", "h2"):
-                text = render_inline_text(node.children[0].children) if node.children else ""
-                if projects_idx is None and text == "Projects":
-                    projects_idx = i
-                elif end_idx is None and text in ("Resources", "Contributing"):
-                    end_idx = i
-        if projects_idx is None:
-            return
-
+        """Catch broken links like `- [name(url)`: list items that start with "[" but hold no link."""
+        root = SyntaxTreeNode(MarkdownIt("commonmark").parse(self.readme_text))
         bad = []
-        cat_nodes = root.children[projects_idx + 1 : end_idx or len(root.children)]
-        for node in cat_nodes:
-            if node.type != "bullet_list":
-                continue
-            self._check_list_for_broken_links(node, bad)
-
+        for item in root.walk():
+            inline = _find_inline(item) if item.type == "list_item" else None
+            if inline and render_inline_text(inline.children).startswith("[") and not any(c.type == "link" for c in inline.children):
+                bad.append(f"  line {item.map[0] + 1 if item.map else '?'}: {inline.content}")
         assert bad == [], "List items with broken link syntax:\n" + "\n".join(bad)
-
-    def _check_list_for_broken_links(self, bullet_list, bad):
-        for list_item in bullet_list.children:
-            if list_item.type != "list_item":
-                continue
-            inline = _find_inline(list_item)
-            if inline is None:
-                continue
-            has_link = any(c.type == "link" for c in inline.children)
-            text = render_inline_text(inline.children)
-            if not has_link and text.startswith("["):
-                line = list_item.map[0] + 1 if list_item.map else "?"
-                bad.append(f"  line {line}: {text}")
-            for child in list_item.children:
-                if child.type == "bullet_list":
-                    self._check_list_for_broken_links(child, bad)

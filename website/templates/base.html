@@ -10,9 +10,6 @@
     <title>{{ meta_title | trim }}</title>
     <meta name="description" content="{{ meta_description | trim }}" />
     <link rel="canonical" href="{{ canonical_url | trim }}" />
-    {% block alternate_links %}
-    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs text entry point" />
-    {% endblock %}
     <meta property="og:type" content="website" />
     <meta property="og:title" content="{{ meta_title | trim }}" />
     <meta property="og:description" content="{{ meta_description | trim }}" />
@@ -96,7 +93,5 @@
         >
       </div>
     </footer>
-
-    <script src="{{ main_js_url }}"></script>
   </body>
 </html>

@@ -2,7 +2,6 @@
 {% block title %}Sponsor Awesome Python{% endblock %}
 {% block description %}{{ sponsorship_description }}{% endblock %}
 {% block canonical_url %}https://awesome-python.com/sponsorship/{% endblock %}
-{% block alternate_links %}{% endblock %}
 {% block extra_head %}
 <script type="application/ld+json">{{ json_ld | tojson }}</script>
 {% endblock %}
@@ -302,4 +301,12 @@
     </div>
   </div>
 </section>
+<script>
+  // Mailto clicks leave no page view, so the sponsor funnel needs its own event
+  document.querySelectorAll('a[href^="mailto:sponsorship@"]').forEach(function (link) {
+    link.addEventListener("click", function () {
+      gtag("event", "sponsor_contact", { tier: link.dataset.tier });
+    });
+  });
+</script>
 {% endblock %}

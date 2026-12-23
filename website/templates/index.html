@@ -5,6 +5,7 @@
 {% block description %}{{ homepage_description }}{% endblock %}
 {% block canonical_url %}https://awesome-python.com/{% endblock %}
 {% block extra_head %}
+<link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs text entry point" />
 <script type="application/ld+json">{{ json_ld | tojson }}</script>
 {% endblock %}
 {% block header %}
@@ -14,32 +15,30 @@
   <div class="hero-shell">
     {%+ with home = true %}{% include "_topbar.html" %}{% endwith +%}
 
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <p class="hero-kicker">Answers "I want to do X in Python. Which tool should I use?"</p>
-        <h1>Awesome Python</h1>
-        <p class="hero-sub">{{ subtitle }}</p>
-        <p class="hero-proof">
-          {% if repo_stars %}<span class="proof-stat">{{ repo_stars }}+ stars on GitHub</span> <span class="proof-sep">/</span>{% endif %} <span class="proof-stat">Maintained by
-          <a href="https://github.com/vinta" target="_blank" rel="noopener">@vinta</a>
-          and
-          <a href="https://github.com/JinyangWang27" target="_blank" rel="noopener">@JinyangWang27</a></span>
-        </p>
-        <div class="hero-actions">
-          <a
-            href="#library-index"
-            class="hero-action hero-action-primary"
-            data-scroll-to="library-index"
-            >Browse the list</a
-          >
-          <a
-            href="https://github.com/vinta/awesome-python"
-            class="hero-action hero-action-secondary"
-            target="_blank"
-            rel="noopener"
-            >View on GitHub</a
-          >
-        </div>
+    <div>
+      <p class="hero-kicker">Answers "I want to do X in Python. Which tool should I use?"</p>
+      <h1>Awesome Python</h1>
+      <p class="hero-sub">{{ subtitle }}</p>
+      <p class="hero-proof">
+        {% if repo_stars %}<span class="proof-stat">{{ repo_stars }}+ stars on GitHub</span> <span class="proof-sep">/</span>{% endif %} <span class="proof-stat">Maintained by
+        <a href="https://github.com/vinta" target="_blank" rel="noopener">@vinta</a>
+        and
+        <a href="https://github.com/JinyangWang27" target="_blank" rel="noopener">@JinyangWang27</a></span>
+      </p>
+      <div class="hero-actions">
+        <a
+          href="#library-index"
+          class="hero-action hero-action-primary"
+          data-scroll-to="library-index"
+          >Browse the list</a
+        >
+        <a
+          href="https://github.com/vinta/awesome-python"
+          class="hero-action hero-action-secondary"
+          target="_blank"
+          rel="noopener"
+          >View on GitHub</a
+        >
       </div>
     </div>
 

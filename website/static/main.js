@@ -1,19 +1,13 @@
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-function getScrollBehavior() {
-  return reducedMotion.matches ? "auto" : "smooth";
-}
-
 const table = document.querySelector(".table");
 // Category pages list rows in editorial (README) order until a column is sorted
 const defaultSort =
-  table && table.dataset.defaultSort === "editorial"
+  table.dataset.defaultSort === "editorial"
     ? { col: "editorial", order: "asc" }
     : { col: "downloads", order: "desc" };
 let activeSort = defaultSort;
 const searchInput = document.querySelector(".search");
 // The full placeholder is cut off on phones
-if (searchInput && window.matchMedia("(max-width: 680px)").matches) {
+if (window.matchMedia("(max-width: 680px)").matches) {
   searchInput.placeholder = searchInput.dataset.shortPlaceholder;
 }
 const noResults = document.querySelector(".no-results");
@@ -27,7 +21,7 @@ document.querySelectorAll("[data-scroll-to]").forEach(function (link) {
     const el = document.getElementById(link.dataset.scrollTo);
     if (!el) return;
     e.preventDefault();
-    el.scrollIntoView({ behavior: getScrollBehavior() });
+    el.scrollIntoView();
   });
 });
 
@@ -67,7 +61,7 @@ document.querySelectorAll("time[datetime]").forEach(function (time) {
 });
 
 let currentGroupRow = null;
-Array.prototype.forEach.call(tbody ? tbody.rows : [], function (tr) {
+Array.prototype.forEach.call(tbody.rows, function (tr) {
   if (tr.classList.contains("group-row")) currentGroupRow = tr;
   else if (tr.classList.contains("row")) tr._groupRow = currentGroupRow;
 });
@@ -83,15 +77,13 @@ rows.forEach(function (row, i) {
 });
 
 function setRowOpen(row, open) {
-  row.classList.toggle("open", open);
   row.setAttribute("aria-expanded", String(open));
   // The homepage shows a row's description only while the row is open
   if (isIndexDocument && row._descRow) row._descRow.hidden = !open;
 }
 
 function collapseAll() {
-  if (!tbody) return;
-  const openRows = tbody.querySelectorAll("tr.row.open");
+  const openRows = tbody.querySelectorAll('tr.row[aria-expanded="true"]');
   openRows.forEach(function (row) {
     setRowOpen(row, false);
   });
@@ -140,8 +132,7 @@ function filterRows(queryWords) {
   let visibleCount = 0;
 
   // Number rows in their sorted DOM order, not the load order `rows` keeps
-  const orderedRows = tbody ? tbody.querySelectorAll("tr.row") : rows;
-  orderedRows.forEach(function (row) {
+  tbody.querySelectorAll("tr.row").forEach(function (row) {
     let show = true;
 
     if (queryWords.length) {
@@ -193,7 +184,7 @@ function applyFilters() {
   clearTimeout(searchTimer);
   searchTimer = undefined;
   collapseAll();
-  const visibleCount = filterProjects(searchInput ? searchInput.value.trim() : "");
+  const visibleCount = filterProjects(searchInput.value.trim());
 
   groupRows.forEach(function (groupRow) {
     groupRow.hidden = true;
@@ -204,7 +195,7 @@ function applyFilters() {
     });
   }
 
-  if (noResults) noResults.hidden = visibleCount > 0;
+  noResults.hidden = visibleCount > 0;
 
   updateURL();
 }
@@ -214,7 +205,7 @@ const isIndexDocument =
 
 function buildQueryString() {
   const params = new URLSearchParams();
-  const query = searchInput ? searchInput.value.trim() : "";
+  const query = searchInput.value.trim();
   if (query) params.set("q", query);
   if (activeSort.col !== defaultSort.col || activeSort.order !== defaultSort.order) {
     params.set("sort", activeSort.col);
@@ -248,8 +239,6 @@ function getSortValue(row, col) {
 }
 
 function sortRows() {
-  if (!tbody) return;
-
   const arr = Array.prototype.slice.call(rows);
   const col = activeSort.col;
   const order = activeSort.order;
@@ -293,11 +282,9 @@ function sortRows() {
 const sortHeaders = document.querySelectorAll("th[data-sort]");
 
 function updateSortIndicators() {
-  if (table) table.classList.toggle("sorted", activeSort.col !== "editorial");
+  table.classList.toggle("sorted", activeSort.col !== "editorial");
   sortHeaders.forEach(function (th) {
-    th.classList.remove("sort-asc", "sort-desc");
     if (th.dataset.sort === activeSort.col) {
-      th.classList.add("sort-" + activeSort.order);
       th.setAttribute(
         "aria-sort",
         activeSort.order === "asc" ? "ascending" : "descending",
@@ -308,41 +295,37 @@ function updateSortIndicators() {
   });
 }
 
-if (tbody) {
-  tbody.addEventListener("click", function (e) {
-    if (e.target.closest("a")) return;
+tbody.addEventListener("click", function (e) {
+  if (e.target.closest("a")) return;
 
-    let row = e.target.closest("tr.row");
-    if (!row) {
-      const descRow = e.target.closest("tr.desc-row");
-      if (descRow) row = descRow.previousElementSibling;
-    }
-    if (!row) return;
+  let row = e.target.closest("tr.row");
+  if (!row) {
+    const descRow = e.target.closest("tr.desc-row");
+    if (descRow) row = descRow.previousElementSibling;
+  }
+  if (!row) return;
 
-    setRowOpen(row, !row.classList.contains("open"));
-  });
+  setRowOpen(row, row.getAttribute("aria-expanded") !== "true");
+});
 
-  tbody.addEventListener("keydown", function (e) {
-    if (e.key !== "Enter" && e.key !== " ") return;
-    if (e.target.closest("a")) return;
-    const row = e.target.closest("tr.row");
-    if (!row) return;
-    e.preventDefault();
-    row.click();
-  });
-}
+tbody.addEventListener("keydown", function (e) {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  if (e.target.closest("a")) return;
+  const row = e.target.closest("tr.row");
+  if (!row) return;
+  e.preventDefault();
+  row.click();
+});
 
 const noResultsClear = document.querySelector(".no-results-clear");
-if (noResultsClear) {
-  noResultsClear.addEventListener("click", function () {
-    if (!isIndexDocument) {
-      window.location.href = "/";
-      return;
-    }
-    if (searchInput) searchInput.value = "";
-    applyFilters();
-  });
-}
+noResultsClear.addEventListener("click", function () {
+  if (!isIndexDocument) {
+    window.location.href = "/";
+    return;
+  }
+  searchInput.value = "";
+  applyFilters();
+});
 
 sortHeaders.forEach(function (th) {
   th.addEventListener("click", function () {
@@ -362,7 +345,7 @@ sortHeaders.forEach(function (th) {
 });
 
 function openEntryRow(row) {
-  if (row.hidden && searchInput) {
+  if (row.hidden) {
     searchInput.value = "";
     applyFilters();
   }
@@ -394,7 +377,7 @@ function revealTableTarget(hash) {
   } else if (!groupRow.hidden) {
     return;
   }
-  if (groupRow.hidden && searchInput) {
+  if (groupRow.hidden) {
     searchInput.value = "";
     applyFilters();
   }
@@ -413,89 +396,56 @@ document.addEventListener("click", function (e) {
   revealTableTarget(link.hash);
 });
 
-// Mailto clicks leave no page view, so the sponsor funnel needs its own event
-document.addEventListener("click", function (e) {
-  const link = e.target.closest('a[href^="mailto:sponsorship@"]');
-  if (!link || typeof gtag !== "function") return;
-  gtag("event", "sponsor_contact", { tier: link.dataset.tier });
+function scheduleFilters(e) {
+  // An input method sends input events for text the user is still composing
+  if (e.isComposing) return;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(applyFilters, 150);
+}
+searchInput.addEventListener("input", scheduleFilters);
+// Chrome sends its last input event before the composition ends
+searchInput.addEventListener("compositionend", scheduleFilters);
+
+document.addEventListener("keydown", function (e) {
+  if (
+    e.key === "/" &&
+    !["INPUT", "TEXTAREA", "SELECT"].includes(
+      document.activeElement.tagName,
+    ) &&
+    !e.ctrlKey &&
+    !e.metaKey
+  ) {
+    e.preventDefault();
+    searchInput.focus();
+  }
+  if (e.key === "Escape" && document.activeElement === searchInput) {
+    searchInput.value = "";
+    applyFilters();
+    searchInput.blur();
+  }
 });
 
-if (searchInput) {
-  function scheduleFilters(e) {
-    // An input method sends input events for text the user is still composing
-    if (e.isComposing) return;
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(applyFilters, 150);
-  }
-  searchInput.addEventListener("input", scheduleFilters);
-  // Chrome sends its last input event before the composition ends
-  searchInput.addEventListener("compositionend", scheduleFilters);
-
-  document.addEventListener("keydown", function (e) {
-    if (
-      e.key === "/" &&
-      !["INPUT", "TEXTAREA", "SELECT"].includes(
-        document.activeElement.tagName,
-      ) &&
-      !e.ctrlKey &&
-      !e.metaKey
-    ) {
-      e.preventDefault();
-      searchInput.focus();
-    }
-    if (e.key === "Escape" && document.activeElement === searchInput) {
-      searchInput.value = "";
-      applyFilters();
-      searchInput.blur();
-    }
-  });
-}
-
 const backToTop = document.querySelector(".back-to-top");
-const resultsSection = document.querySelector("#library-index");
-const tableWrap = document.querySelector(".table-wrap");
-const stickyHeaderCell = backToTop ? backToTop.closest("th") : null;
 
-function updateBackToTopVisibility() {
-  if (!backToTop || !tableWrap || !stickyHeaderCell) return;
+// A root shrunk to the viewport's top edge meets the table only while its header is stuck there
+new IntersectionObserver(
+  function (entries) {
+    backToTop.classList.toggle("visible", entries.at(-1).isIntersecting);
+  },
+  { rootMargin: "0px 0px -100% 0px" },
+).observe(document.querySelector(".table-wrap"));
 
-  const tableRect = tableWrap.getBoundingClientRect();
-  const headRect = stickyHeaderCell.getBoundingClientRect();
-  const hasPassedHeader = tableRect.top <= 0 && headRect.bottom > 0;
-
-  backToTop.classList.toggle("visible", hasPassedHeader);
-}
-
-if (backToTop) {
-  let scrollTicking = false;
-  window.addEventListener("scroll", function () {
-    if (!scrollTicking) {
-      requestAnimationFrame(function () {
-        updateBackToTopVisibility();
-        scrollTicking = false;
-      });
-      scrollTicking = true;
-    }
-  });
-
-  window.addEventListener("resize", updateBackToTopVisibility);
-
-  backToTop.addEventListener("click", function () {
-    const target = searchInput || resultsSection;
-    if (!target) return;
-    target.scrollIntoView({ behavior: getScrollBehavior(), block: "center" });
-    if (searchInput) searchInput.focus();
-  });
-
-  updateBackToTopVisibility();
-}
+backToTop.addEventListener("click", function () {
+  searchInput.scrollIntoView({ block: "center" });
+  searchInput.focus();
+});
 
 (function () {
   const params = new URLSearchParams(location.search);
   const q = params.get("q");
   const sort = params.get("sort");
   const order = params.get("order");
-  if (q && searchInput) searchInput.value = q;
+  if (q) searchInput.value = q;
   if (
     (sort === "name" ||
       sort === "stars" ||

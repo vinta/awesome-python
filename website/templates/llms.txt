@@ -1,3 +1,4 @@
+{% autoescape false %}
 # Awesome Python
 
 {{ subtitle }}
@@ -19,3 +20,4 @@ Where available, entries include `PyPI downloads/month: N` (last 30 days, mirror
 ## Categories
 
 {{ categories_md }}
+{% endautoescape %}
