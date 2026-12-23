@@ -580,21 +580,15 @@ def annotate_entries_with_stats(
     return "".join(out)
 
 
-def extract_entries(
-    categories: list[ParsedSection],
-    groups: list[ParsedGroup],
-) -> list[TemplateEntry]:
+def extract_entries(groups: list[ParsedGroup]) -> list[TemplateEntry]:
     """Flatten categories into individual library entries for table display.
 
     Entries appearing in multiple categories are merged into a single entry
     with lists of categories and groups.
     """
-    cat_to_group = {cat["name"]: group["name"] for group in groups for cat in group["categories"]}
-
     seen: dict[tuple[str, str], TemplateEntry] = {}  # (url, name) -> entry
     entries: list[TemplateEntry] = []
-    for cat in categories:
-        group_name = cat_to_group.get(cat["name"], "Other")
+    for group_name, cat in [(group["name"], cat) for group in groups for cat in group["categories"]]:
         for entry in cat["entries"]:
             key = (entry["url"], entry["name"])
             existing = seen.get(key)
@@ -663,7 +657,7 @@ def build(repo_root: Path) -> None:
         raise ValueError(f"slug collision in /categories/ namespace: {sorted(duplicates)}. Rename a category or group so their slugs differ.")
     link_description_anchors_to_category_pages(categories)
     total_entries = sum(c["entry_count"] for c in categories)
-    entries = extract_entries(categories, parsed_groups)
+    entries = extract_entries(parsed_groups)
     build_date = datetime.now(UTC)
 
     stars_data = load_stars(website / "data" / "github_stars.json")

@@ -711,7 +711,7 @@ class TestBuild:
 
         parsed_groups = parse_readme(readme)
         categories = [cat for group in parsed_groups for cat in group["categories"]]
-        entries = extract_entries(categories, parsed_groups)
+        entries = extract_entries(parsed_groups)
         html = (tmp_path / "website" / "output" / "index.html").read_text(encoding="utf-8")
         parser = HeadMetadataParser()
         parser.feed(html)
@@ -744,7 +744,7 @@ class TestBuild:
 
         parsed_groups = parse_readme(readme)
         categories = [cat for group in parsed_groups for cat in group["categories"]]
-        entries = extract_entries(categories, parsed_groups)
+        entries = extract_entries(parsed_groups)
         html = (tmp_path / "website" / "output" / "index.html").read_text(encoding="utf-8")
 
         graph = json_ld_graph(html)
@@ -1582,8 +1582,7 @@ class TestExtractEntries:
             Done.
         """)
         groups = parse_readme(readme)
-        categories = [c for g in groups for c in g["categories"]]
-        entries = extract_entries(categories, groups)
+        entries = extract_entries(groups)
         assert len(entries) == 1
         assert entries[0]["name"] == "widget"
         assert entries[0]["categories"] == ["Widgets"]
@@ -1610,8 +1609,7 @@ class TestExtractEntries:
             Done.
         """)
         groups = parse_readme(readme)
-        categories = [c for g in groups for c in g["categories"]]
-        entries = extract_entries(categories, groups)
+        entries = extract_entries(groups)
         shared = [e for e in entries if e["name"] == "shared"]
         assert len(shared) == 1
         assert sorted(shared[0]["categories"]) == ["Alpha", "Beta"]
@@ -1631,8 +1629,7 @@ class TestExtractEntries:
             Done.
         """)
         groups = parse_readme(readme)
-        categories = [c for g in groups for c in g["categories"]]
-        entries = extract_entries(categories, groups)
+        entries = extract_entries(groups)
         assert entries[0]["source_type"] == "Stdlib"
 
     def test_subcategory_includes_slug_and_url(self):
@@ -1654,8 +1651,7 @@ class TestExtractEntries:
             Done.
         """)
         groups = parse_readme(readme)
-        categories = [c for g in groups for c in g["categories"]]
-        entries = extract_entries(categories, groups)
+        entries = extract_entries(groups)
         assert entries[0]["subcategories"] == [
             {
                 "name": "Synchronous",
