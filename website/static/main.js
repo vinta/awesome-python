@@ -1,9 +1,3 @@
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-function getScrollBehavior() {
-  return reducedMotion.matches ? "auto" : "smooth";
-}
-
 const table = document.querySelector(".table");
 // Category pages list rows in editorial (README) order until a column is sorted
 const defaultSort =
@@ -27,7 +21,7 @@ document.querySelectorAll("[data-scroll-to]").forEach(function (link) {
     const el = document.getElementById(link.dataset.scrollTo);
     if (!el) return;
     e.preventDefault();
-    el.scrollIntoView({ behavior: getScrollBehavior() });
+    el.scrollIntoView();
   });
 });
 
@@ -463,7 +457,7 @@ if (backToTop) {
   ).observe(document.querySelector(".table-wrap"));
 
   backToTop.addEventListener("click", function () {
-    searchInput.scrollIntoView({ behavior: getScrollBehavior(), block: "center" });
+    searchInput.scrollIntoView({ block: "center" });
     searchInput.focus();
   });
 }
