@@ -213,6 +213,19 @@ def test_mobile_homepage_row_reveals_stars_and_commit_date(page: Page) -> None:
     expect(details).to_be_hidden()
 
 
+@pytest.mark.parametrize("path", ["/", "/categories/repositories/"])
+def test_opening_a_row_keeps_column_widths(page: Page, path: str) -> None:
+    # Two columns are hidden at this width
+    page.set_viewport_size({"width": 768, "height": 800})
+    page.goto(path)
+    widths = "cells => cells.map(cell => cell.offsetWidth)"
+    before = page.locator("thead th").evaluate_all(widths)
+    row = page.locator("tr.row", has_text="fresh")
+    row.locator(".col-num").click()
+    expect(page.locator(f"#{row.get_attribute('aria-controls')}")).to_be_visible()
+    assert page.locator("thead th").evaluate_all(widths) == before
+
+
 @pytest.mark.parametrize(
     ("column", "names"),
     [

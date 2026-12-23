@@ -1920,8 +1920,7 @@ th[data-sort][aria-sort="ascending"]::after {
     display: none;
   }
 
-  .expand-row td:first-child,
-  .expand-row td:last-child {
+  .expand-row td:first-child {
     display: none;
   }
 
