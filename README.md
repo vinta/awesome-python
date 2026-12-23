@@ -705,6 +705,8 @@ _Libraries for testing codebases and generating test data. Also see [awesome-pyt
   - [schemathesis](https://github.com/schemathesis/schemathesis) - Automatic property-based testing of web APIs from OpenAPI, GraphQL, or gRPC specs.
 - Integration Testing
   - [testcontainers](https://github.com/testcontainers/testcontainers-python) - Throwaway Docker containers for tests that need a real database or message broker.
+- Snapshot Testing
+  - [syrupy](https://github.com/syrupy-project/syrupy) - A pytest plugin that compares test output with saved snapshots.
 - Mock
   - [unittest.mock](https://docs.python.org/3/library/unittest.mock.html) - (Python standard library) A mocking and patching library.
   - [moto](https://github.com/getmoto/moto) - Mock AWS services in tests that use boto3.
