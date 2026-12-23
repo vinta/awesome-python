@@ -10,7 +10,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import Locator, Page, expect
+from playwright.sync_api import Browser, Locator, Page, expect
 
 from build import SITE_URL, build
 
@@ -264,6 +264,17 @@ def test_long_tags_wrap_without_covering_each_other(page: Page, width: int) -> N
         for y in (2, height - 2):
             # A trial click fails if another tag's tap target is on top
             tag.click(trial=True, position={"x": 10, "y": y}, timeout=1000)
+
+
+@pytest.mark.only_browser("chromium")
+def test_tags_on_a_large_touchscreen_have_44px_tap_targets(browser: Browser, base_url: str) -> None:
+    # Only Chromium can emulate a coarse pointer
+    context = browser.new_context(base_url=base_url, viewport={"width": 1180, "height": 820}, is_mobile=True, has_touch=True)
+    context.route(lambda url: not url.startswith(base_url), lambda route: route.abort())
+    page = context.new_page()
+    page.goto("/")
+    assert page.locator(".tag").first.evaluate("tag => getComputedStyle(tag, '::after').height") == "44px"
+    context.close()
 
 
 def test_sponsor_email_click_reports_its_tier(page: Page) -> None:

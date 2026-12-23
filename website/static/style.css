@@ -1795,6 +1795,13 @@ th[data-sort].sort-asc::after {
     display: none;
   }
 
+  .table-wrap {
+    overflow-x: clip;
+  }
+}
+
+/* Bigger tags with 44px-tall tap targets, on small screens and on touchscreens of any size */
+@media (max-width: 960px), (pointer: coarse) {
   .tags {
     row-gap: 0.6rem;
   }
@@ -1804,13 +1811,8 @@ th[data-sort].sort-asc::after {
     font-size: var(--text-xs);
   }
 
-  /* 44px tall on touch-sized screens */
   .tag::after {
     inset-block: calc((100% - 44px) / 2);
-  }
-
-  .table-wrap {
-    overflow-x: clip;
   }
 }
 
