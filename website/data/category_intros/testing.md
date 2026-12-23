@@ -11,6 +11,8 @@ How to choose:
 - Load tests written in Python: Locust
 - Benchmarks inside your pytest suite: pytest-benchmark
 - Tests generated from an API schema: Schemathesis
+- Tests against a real database or message broker: Testcontainers
+- Comparing output with a snapshot: Syrupy, or inline-snapshot to keep it in the test
 - Replacing objects or the clock: unittest.mock, or time-machine for the current time
 - Code that calls AWS through boto3: Moto
 - Code that calls Redis: fakeredis
@@ -66,6 +68,18 @@ Use pytest-benchmark to time code inside your pytest suite. Request its [`benchm
 ### Schemathesis
 
 Pick Schemathesis when your API has an OpenAPI or GraphQL schema, or gRPC service descriptors: it [generates property-based tests](https://schemathesis.readthedocs.io/en/latest/) from it and chains the calls into realistic workflows. Run `schemathesis run` with your schema's URL, or call it from pytest. Each failure comes with [a curl command that reproduces it](https://schemathesis.readthedocs.io/en/latest/quick-start/).
+
+### Testcontainers
+
+Pick Testcontainers when a test needs a real database or message broker, not a mock. It [starts the service in a Docker container](https://testcontainers-python.readthedocs.io/en/latest/#getting-started) from your test code. Open a `PostgresContainer` in a `with` block, then connect to the URL its `get_connection_url()` returns.
+
+### Syrupy
+
+Pick Syrupy to compare a result with a saved snapshot, so you don't write the expected value by hand. In a pytest test, write [`assert actual == snapshot`](https://syrupy-project.github.io/syrupy/#basic-usage), then run `pytest --snapshot-update` to save the snapshot to a file. Commit that file along with your test code.
+
+### inline-snapshot
+
+Pick inline-snapshot over Syrupy when you want the expected value in the test itself. It [stores values directly in your source code](https://15r10nk.github.io/inline-snapshot/latest/), which makes them easy to read and review. Compare your result with an empty `snapshot()`, then run pytest to record the value.
 
 ### unittest.mock
 
