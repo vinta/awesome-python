@@ -362,9 +362,9 @@ class TestBuild:
 
             Help!
         """)
-        self._build(tmp_path, readme)
+        site = self._build(tmp_path, readme)
 
-        category_html = (tmp_path / "website" / "output" / "categories" / "widgets" / "index.html").read_text(encoding="utf-8")
+        category_html = (site / "categories" / "widgets" / "index.html").read_text(encoding="utf-8")
         assert 'Also see <a href="/categories/audio-video/">Audio &amp; Video</a>' in category_html
         assert '<a href="#gadgets" target="_blank" rel="noopener">Gadgets</a>' in category_html
 
@@ -502,9 +502,9 @@ class TestBuild:
             - NoSQL Databases
               - [mapper](https://example.com/mapper) - A mapper.
         """)
-        self._build(tmp_path, readme)
+        site = self._build(tmp_path, readme)
 
-        text = (tmp_path / "website" / "output" / "llms.txt").read_text(encoding="utf-8")
+        text = (site / "llms.txt").read_text(encoding="utf-8")
         assert "- [NoSQL Databases](https://awesome-python.com/categories/database-drivers/nosql-databases/) - [More](https://example.com/more)\n  - [driver]" in text
         assert "- [NoSQL Databases](https://awesome-python.com/categories/orm/nosql-databases/)\n  - [mapper]" in text
 
@@ -530,9 +530,9 @@ class TestBuild:
 
             Help!
         """)
-        self._build(tmp_path, readme)
+        site = self._build(tmp_path, readme)
 
-        index_html = (tmp_path / "website" / "output" / "index.html").read_text(encoding="utf-8")
+        index_html = (site / "index.html").read_text(encoding="utf-8")
         assert 'href="https://sponsor.example.com/?ref=x&amp;utm_source=awesome-python&amp;utm_content=website"' in index_html
         assert "utm_content=readme" not in index_html
 
@@ -558,9 +558,9 @@ class TestBuild:
 
             Help!
         """)
-        self._build(tmp_path, readme)
+        site = self._build(tmp_path, readme)
 
-        category_html = (tmp_path / "website" / "output" / "categories" / "widgets" / "index.html").read_text(encoding="utf-8")
+        category_html = (site / "categories" / "widgets" / "index.html").read_text(encoding="utf-8")
         assert 'href="https://sponsor.example.com"' in category_html
         assert '<span class="sponsor-name">Sponsor</span>' in category_html
 
@@ -706,12 +706,12 @@ class TestBuild:
 
     def test_index_contains_aligned_homepage_metadata(self, tmp_path):
         readme = (Path(__file__).parents[2] / "README.md").read_text(encoding="utf-8")
-        self._build(tmp_path, readme)
+        site = self._build(tmp_path, readme)
 
         parsed_groups = parse_readme(readme)
         categories = [cat for group in parsed_groups for cat in group["categories"]]
         entries = extract_entries(parsed_groups)
-        html = (tmp_path / "website" / "output" / "index.html").read_text(encoding="utf-8")
+        html = (site / "index.html").read_text(encoding="utf-8")
         parser = HeadMetadataParser()
         parser.feed(html)
 
@@ -739,12 +739,12 @@ class TestBuild:
 
     def test_index_contains_homepage_json_ld(self, tmp_path):
         readme = (Path(__file__).parents[2] / "README.md").read_text(encoding="utf-8")
-        self._build(tmp_path, readme)
+        site = self._build(tmp_path, readme)
 
         parsed_groups = parse_readme(readme)
         categories = [cat for group in parsed_groups for cat in group["categories"]]
         entries = extract_entries(parsed_groups)
-        html = (tmp_path / "website" / "output" / "index.html").read_text(encoding="utf-8")
+        html = (site / "index.html").read_text(encoding="utf-8")
 
         graph = json_ld_graph(html)
         assert set(graph) == {"WebSite", "CollectionPage"}
@@ -795,9 +795,9 @@ class TestBuild:
 
             Help!
         """)
-        self._build(tmp_path, readme)
+        site = self._build(tmp_path, readme)
 
-        category_html = (tmp_path / "website" / "output" / "categories" / "widgets" / "index.html").read_text(encoding="utf-8")
+        category_html = (site / "categories" / "widgets" / "index.html").read_text(encoding="utf-8")
         graph = json_ld_graph(category_html)
         assert set(graph) == {"WebSite", "CollectionPage", "BreadcrumbList"}
         assert graph["WebSite"]["@id"] == "https://awesome-python.com/#website"
@@ -845,9 +845,9 @@ class TestBuild:
 
             Help!
         """)
-        self._build(tmp_path, readme)
+        site = self._build(tmp_path, readme)
 
-        category_html = (tmp_path / "website" / "output" / "categories" / "widgets" / "index.html").read_text(encoding="utf-8")
+        category_html = (site / "categories" / "widgets" / "index.html").read_text(encoding="utf-8")
         collection = json_ld_graph(category_html)["CollectionPage"]
         items = collection["mainEntity"]["itemListElement"]
         assert [(item["position"], item["name"]) for item in items] == [(1, "zeta"), (2, "alpha")]
@@ -868,9 +868,9 @@ class TestBuild:
 
             Done.
         """)
-        self._build(tmp_path, readme)
+        site = self._build(tmp_path, readme)
 
-        group_html = (tmp_path / "website" / "output" / "categories" / "ai-ml" / "index.html").read_text(encoding="utf-8")
+        group_html = (site / "categories" / "ai-ml" / "index.html").read_text(encoding="utf-8")
         graph = json_ld_graph(group_html)
         collection = graph["CollectionPage"]
         assert collection["name"] == "Python AI & ML Libraries"
@@ -898,9 +898,9 @@ class TestBuild:
 
             Done.
         """)
-        self._build(tmp_path, readme)
+        site = self._build(tmp_path, readme)
 
-        categories_dir = tmp_path / "website" / "output" / "categories"
+        categories_dir = site / "categories"
         frameworks_html = (categories_dir / "web-frameworks" / "index.html").read_text(encoding="utf-8")
         apis_html = (categories_dir / "web-apis" / "index.html").read_text(encoding="utf-8")
         parser = HeadMetadataParser()
@@ -1005,9 +1005,9 @@ class TestBuild:
 
             ## Contributing
         """)
-        self._build(tmp_path, readme)
+        site = self._build(tmp_path, readme)
 
-        page = (tmp_path / "website" / "output" / "categories" / "widgets" / "index.html").read_text(encoding="utf-8")
+        page = (site / "categories" / "widgets" / "index.html").read_text(encoding="utf-8")
         graph = json_ld_graph(page)
         assert graph["CollectionPage"]["description"].startswith("Tools for </script> tags.")
 
@@ -1270,8 +1270,8 @@ class TestBuild:
         assert "&lt;div&gt;Setup&lt;/div&gt;" in category_html
 
     def test_build_shows_readme_subtitle_only_without_intro(self, tmp_path):
-        self._build(tmp_path, self._REDIRECT_README.replace("### Widgets\n", "### Widgets\n\n_Widget libraries._\n"))
-        category_path = tmp_path / "website" / "output" / "categories" / "widgets" / "index.html"
+        site = self._build(tmp_path, self._REDIRECT_README.replace("### Widgets\n", "### Widgets\n\n_Widget libraries._\n"))
+        category_path = site / "categories" / "widgets" / "index.html"
         assert '<p class="category-subtitle">Widget libraries.</p>' in category_path.read_text(encoding="utf-8")
 
         intros_dir = tmp_path / "website" / "data" / "category_intros"
@@ -1318,9 +1318,7 @@ class TestBuild:
 
             Done.
         """)
-        self._build(tmp_path, readme)
-
-        site = tmp_path / "website" / "output" / "categories"
+        site = self._build(tmp_path, readme) / "categories"
         html = (site / "widgets" / "index.html").read_text(encoding="utf-8")
         assert 'data-default-sort="editorial"' in html
         positions = [html.index(marker) for marker in ('<h2 id="small">', ">w2</a", ">w1</a", '<h2 id="large">', ">w3</a")]
@@ -1360,9 +1358,9 @@ class TestBuild:
 
             Done.
         """)
-        self._build(tmp_path, readme)
+        site = self._build(tmp_path, readme)
 
-        html = (tmp_path / "website" / "output" / "categories" / "ai-ml" / "index.html").read_text(encoding="utf-8")
+        html = (site / "categories" / "ai-ml" / "index.html").read_text(encoding="utf-8")
         assert 'data-default-sort="editorial"' in html
         ml_heading = html.index('<a href="/categories/machine-learning/">Machine Learning</a>')
         dl_heading = html.index('<a href="/categories/deep-learning/">Deep Learning</a>')
