@@ -81,6 +81,8 @@ def fetch_batch(repos: Sequence[str], client: httpx2.Client) -> dict[str, dict]:
     if not query:
         return {}
     resp = client.post(GRAPHQL_URL, json={"query": query})
+    if resp.status_code == 401:
+        sys.exit("Error: Invalid GITHUB_TOKEN.")
     resp.raise_for_status()
     result = resp.json()
     if "errors" in result:

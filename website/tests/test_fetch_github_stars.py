@@ -4,6 +4,7 @@ import json
 from datetime import UTC, datetime
 
 import httpx2
+import pytest
 
 from fetch_github_stars import (
     GraphQLQueryError,
@@ -223,6 +224,11 @@ class TestMain:
         assert code == 1
         assert json.loads(cache_file.read_text(encoding="utf-8")) == restored
         assert "deleted/private/renamed" not in capsys.readouterr().out
+
+    def test_bad_token_exits_with_a_clear_message(self, tmp_path, monkeypatch):
+        response = httpx2.Response(401, request=httpx2.Request("POST", "https://api.github.com/graphql"))
+        with pytest.raises(SystemExit, match="Invalid GITHUB_TOKEN"):
+            self._run(tmp_path, monkeypatch, response)
 
     def test_null_data_fails_cleanly(self, tmp_path, monkeypatch):
         # A GraphQL execution error returns "data": null rather than leaving the key out
