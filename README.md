@@ -246,7 +246,7 @@ _Libraries for working with human languages._
 
 ### Computer Vision
 
-_Libraries for image and video analysis, object detection, and OCR._
+_Libraries for image and video analysis, object detection, and OCR. Also see [Image Processing](#image-processing)._
 
 - General
   - [opencv-python](https://github.com/opencv/opencv-python) - Open Source Computer Vision Library.
@@ -288,7 +288,7 @@ _Traditional full stack web frameworks. Also see [Web APIs](#web-apis)._
 
 ### Web APIs
 
-_Libraries for building RESTful, GraphQL, and RPC APIs._
+_Libraries for building RESTful, GraphQL, and RPC APIs. Also see [Web Frameworks](#web-frameworks)._
 
 - Django
   - [django-rest-framework](https://github.com/encode/django-rest-framework) - A powerful and flexible toolkit to build web APIs.
@@ -385,7 +385,7 @@ _Enterprise resource planning frameworks._
 
 ### Static Site Generators
 
-_A static site generator is software that takes text and templates as input and produces HTML files as output._
+_A static site generator is software that takes text and templates as input and produces HTML files as output. Also see [Documentation](#documentation)._
 
 - [pelican](https://github.com/getpelican/pelican) - Static site generator that supports Markdown and reST syntax.
 - [nikola](https://github.com/getnikola/nikola) - A static website and blog generator.
@@ -407,7 +407,7 @@ _Libraries for working with HTTP._
 
 ### Web Scraping
 
-_Libraries to automate web scraping and extract web content._
+_Libraries to automate web scraping and extract web content. Also see [HTML Manipulation](#html-manipulation)._
 
 - Frameworks
   - [browser-use](https://github.com/browser-use/browser-use) - Make websites accessible for AI agents with easy browser automation.
@@ -432,7 +432,7 @@ _Libraries for sending email._
 
 ### ORM
 
-_Libraries that implement Object-Relational Mapping or data mapping techniques._
+_Libraries that implement Object-Relational Mapping or data mapping techniques. Also see [Database Drivers](#database-drivers) and [Database](#database)._
 
 - Relational Databases
   - [sqlalchemy](https://github.com/sqlalchemy/sqlalchemy) - The Python SQL Toolkit and Object Relational Mapper.
@@ -448,7 +448,7 @@ _Libraries that implement Object-Relational Mapping or data mapping techniques._
 
 ### Database Drivers
 
-_Libraries for connecting and operating databases._
+_Libraries for connecting and operating databases. Also see [ORM](#orm) and [Database](#database)._
 
 - MySQL - [awesome-mysql](https://github.com/shlomi-noach/awesome-mysql)
   - [pymysql](https://github.com/PyMySQL/PyMySQL) - A pure-Python MySQL and MariaDB client library, based on PEP 249.
@@ -476,7 +476,7 @@ _Libraries for connecting and operating databases._
 
 ### Database
 
-_In-process databases usable directly from Python._
+_In-process databases usable directly from Python. Also see [ORM](#orm) and [Database Drivers](#database-drivers)._
 
 - Analytical
   - [duckdb](https://github.com/duckdb/duckdb) - An in-process SQL OLAP database management system, optimized for analytics and fast queries, similar to SQLite but for analytical workloads.
@@ -770,7 +770,7 @@ _Task runners and software build tools. If you're looking for Python packaging/b
 
 ### Documentation
 
-_Libraries for generating project documentation._
+_Libraries for generating project documentation. Also see [Static Site Generators](#static-site-generators)._
 
 - Site Generators
   - [sphinx](https://github.com/sphinx-doc/sphinx) - A Python documentation generator.
@@ -822,7 +822,7 @@ _Frameworks and libraries for distributed computing._
 
 ### Task Queues
 
-_Libraries for working with task queues._
+_Libraries for working with task queues. Also see [Job Schedulers](#job-schedulers)._
 
 - [celery](https://github.com/celery/celery) - An asynchronous task queue/job queue based on distributed message passing.
 - [rq](https://github.com/rq/rq) - Simple job queues for Python.
@@ -841,7 +841,7 @@ _Libraries for working with message brokers and event streaming._
 
 ### Job Schedulers
 
-_Libraries for scheduling jobs._
+_Libraries for scheduling jobs. Also see [Task Queues](#task-queues)._
 
 - Task Scheduling
   - [apscheduler](https://github.com/agronholm/apscheduler) - A light but powerful in-process task scheduler that lets you schedule functions.
@@ -873,7 +873,7 @@ _Tools and libraries for packet manipulation and network device automation._
 
 ### CLI Development
 
-_Libraries for building command-line applications._
+_Libraries for building command-line applications. Also see [CLI Tools](#cli-tools)._
 
 - Argument Parsing
   - [argparse](https://docs.python.org/3/library/argparse.html) - (Python standard library) Command-line option and argument parsing.
@@ -894,7 +894,7 @@ _Libraries for building command-line applications._
 
 ### CLI Tools
 
-_Useful CLI-based tools._
+_Useful CLI-based tools. Also see [CLI Development](#cli-development)._
 
 - Database CLIs
   - [pgcli](https://github.com/dbcli/pgcli) - PostgreSQL CLI with autocompletion and syntax highlighting.
@@ -964,7 +964,7 @@ _Libraries for parsing and manipulating plain text._
 
 ### HTML Manipulation
 
-_Libraries for working with HTML and XML._
+_Libraries for working with HTML and XML. Also see [Web Scraping](#web-scraping)._
 
 - [lxml](https://github.com/lxml/lxml) - A very fast, easy-to-use and versatile library for handling HTML and XML.
 - [beautifulsoup4](https://www.crummy.com/software/BeautifulSoup/bs4/doc/) - Providing Pythonic idioms for iterating, searching, and modifying HTML or XML.
@@ -1037,7 +1037,7 @@ _Libraries for file manipulation._
 
 ### Image Processing
 
-_Libraries for manipulating images._
+_Libraries for manipulating images. Also see [Computer Vision](#computer-vision)._
 
 - General
   - [pillow](https://github.com/python-pillow/Pillow) - Pillow is the friendly [PIL](https://pillow.readthedocs.io/en/stable/about.html) fork.
@@ -1147,7 +1147,7 @@ _Libraries for working with dates and times._
 
 ### Environment Management
 
-_Libraries for Python version and virtual environment management._
+_Libraries for Python version and virtual environment management. Also see [Package Management](#package-management)._
 
 - [virtualenv](https://github.com/pypa/virtualenv) - A tool to create isolated Python environments.
 - [uv](https://github.com/astral-sh/uv) - An extremely fast Python version, package and project manager, written in Rust.
@@ -1156,7 +1156,7 @@ _Libraries for Python version and virtual environment management._
 
 ### Package Management
 
-_Libraries for package and dependency management._
+_Libraries for package and dependency management. Also see [Environment Management](#environment-management)._
 
 - Package Managers
   - [pip](https://github.com/pypa/pip) - The package installer for Python.
