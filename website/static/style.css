@@ -978,7 +978,7 @@ kbd {
   padding-bottom: 0.4rem;
 }
 
-.row.open td {
+.row[aria-expanded="true"] td {
   padding-bottom: 0.35rem;
   background: var(--row-open);
   border-bottom-color: transparent;
@@ -1043,16 +1043,16 @@ th[data-sort="name"]::after {
 }
 
 th[data-sort]:hover::after,
-th[data-sort].sort-asc::after,
-th[data-sort].sort-desc::after {
+th[data-sort][aria-sort="ascending"]::after,
+th[data-sort][aria-sort="descending"]::after {
   opacity: 1;
 }
 
-th[data-sort].sort-desc::after {
+th[data-sort][aria-sort="descending"]::after {
   content: " \2193" / "";
 }
 
-th[data-sort].sort-asc::after {
+th[data-sort][aria-sort="ascending"]::after {
   content: " \2191" / "";
 }
 
@@ -1106,11 +1106,11 @@ th[data-sort].sort-asc::after {
 }
 
 .row:hover .arrow,
-.row.open .arrow {
+.row[aria-expanded="true"] .arrow {
   color: var(--accent);
 }
 
-.row.open .arrow {
+.row[aria-expanded="true"] .arrow {
   transform: rotate(90deg);
 }
 
@@ -1130,12 +1130,12 @@ th[data-sort].sort-asc::after {
   cursor: pointer;
 }
 
-.row:not(.open):hover td,
-.row:not(.open):hover + .desc-row td {
+.row[aria-expanded="false"]:hover td,
+.row[aria-expanded="false"]:hover + .desc-row td {
   background: var(--row-hover);
 }
 
-.row.open + .desc-row td {
+.row[aria-expanded="true"] + .desc-row td {
   padding-bottom: 0;
   background: var(--row-open);
   border-bottom-color: transparent;
@@ -1158,8 +1158,8 @@ th[data-sort].sort-asc::after {
   display: none;
 }
 
-.row.open + .desc-row + .expand-row,
-.row.open + .expand-row {
+.row[aria-expanded="true"] + .desc-row + .expand-row,
+.row[aria-expanded="true"] + .expand-row {
   display: table-row;
 }
 

@@ -77,14 +77,13 @@ rows.forEach(function (row, i) {
 });
 
 function setRowOpen(row, open) {
-  row.classList.toggle("open", open);
   row.setAttribute("aria-expanded", String(open));
   // The homepage shows a row's description only while the row is open
   if (isIndexDocument && row._descRow) row._descRow.hidden = !open;
 }
 
 function collapseAll() {
-  const openRows = tbody.querySelectorAll("tr.row.open");
+  const openRows = tbody.querySelectorAll('tr.row[aria-expanded="true"]');
   openRows.forEach(function (row) {
     setRowOpen(row, false);
   });
@@ -285,9 +284,7 @@ const sortHeaders = document.querySelectorAll("th[data-sort]");
 function updateSortIndicators() {
   table.classList.toggle("sorted", activeSort.col !== "editorial");
   sortHeaders.forEach(function (th) {
-    th.classList.remove("sort-asc", "sort-desc");
     if (th.dataset.sort === activeSort.col) {
-      th.classList.add("sort-" + activeSort.order);
       th.setAttribute(
         "aria-sort",
         activeSort.order === "asc" ? "ascending" : "descending",
@@ -308,7 +305,7 @@ tbody.addEventListener("click", function (e) {
   }
   if (!row) return;
 
-  setRowOpen(row, !row.classList.contains("open"));
+  setRowOpen(row, row.getAttribute("aria-expanded") !== "true");
 });
 
 tbody.addEventListener("keydown", function (e) {
