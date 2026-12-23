@@ -705,6 +705,7 @@ _Libraries for testing codebases and generating test data. Also see [awesome-pyt
   - [schemathesis](https://github.com/schemathesis/schemathesis) - Automatic property-based testing of web APIs from OpenAPI, GraphQL, or gRPC specs.
 - Mock
   - [unittest.mock](https://docs.python.org/3/library/unittest.mock.html) - (Python standard library) A mocking and patching library.
+  - [moto](https://github.com/getmoto/moto) - Mock AWS services in tests that use boto3.
   - [time-machine](https://github.com/adamchainz/time-machine) - Travel through time in your tests by mocking the current time at the C level.
 - HTTP Mocking
   - [responses](https://github.com/getsentry/responses) - A utility library for mocking out the requests Python library.
