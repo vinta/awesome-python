@@ -1478,7 +1478,6 @@ def _template_entry(name: str, stars: int | None, source_type: str | None = None
         owner=None,
         last_commit_at=None,
         source_type=source_type,
-        bundled=False,
         badge=None,
         also_see=[],
     )

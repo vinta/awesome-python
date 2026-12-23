@@ -55,8 +55,6 @@ BUILTIN_SLUG = "built-in"
 SPONSORSHIP_PUBLIC_URL = f"{SITE_URL}sponsorship/"
 SPONSORSHIP_DESCRIPTION = "Sponsorship for Awesome Python: tiers, audience, and how to get your product in front of professional Python developers evaluating tools for production use."
 
-BUNDLED_PREFIX_RE = re.compile(r"^\(part of ")
-
 # Category intros name projects as their docs do, README entries by their PyPI name
 PICK_ALIASES = {
     "Airflow": "apache-airflow",
@@ -122,8 +120,7 @@ class TemplateEntry(TypedDict):
     owner: str | None
     last_commit_at: str | None
     source_type: str | None
-    bundled: bool
-    badge: str | None
+    badge: str | None  # shown in place of a missing download count
     also_see: list[AlsoSee]
 
 
@@ -595,8 +592,7 @@ def extract_entries(groups: list[ParsedGroup]) -> list[TemplateEntry]:
                         owner=None,
                         last_commit_at=None,
                         source_type=detect_source_type(entry["url"]),
-                        bundled=bool(BUNDLED_PREFIX_RE.match(entry["description"])),
-                        badge=None,
+                        badge="Bundled" if entry["description"].startswith("(part of ") else None,
                         also_see=entry["also_see"],
                     )
                     seen[key] = existing
@@ -671,9 +667,11 @@ def build(repo_root: Path) -> None:
             entry["owner"] = sd["owner"]
             entry["last_commit_at"] = sd.get("last_commit_at", "")
         # Stdlib entries would hit same-named PyPI backports (e.g. asyncio), not the stdlib.
-        if entry.get("source_type") != BUILTIN_FILTER:
+        if entry["source_type"] == BUILTIN_FILTER:
+            entry["badge"] = BUILTIN_FILTER
+        else:
             entry["downloads"] = downloads_data.get(normalize(entry["name"]))
-        entry["badge"] = pypi_badges.get(normalize(entry["name"]))
+            entry["badge"] = entry["badge"] or pypi_badges.get(normalize(entry["name"]), "Not on PyPI")
 
     entries = sort_entries(entries)
     category_urls = {section["name"]: category_path(section["slug"]) for section in [*categories, *parsed_groups]}
