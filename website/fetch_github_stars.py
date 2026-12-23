@@ -29,7 +29,7 @@ GITHUB_NAME_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]*$")
 
 
 class GraphQLQueryError(Exception):
-    """GitHub returned no data for a query or no usable repos across the whole fetch."""
+    """A GraphQL response with no data, so no repo in the batch was looked up."""
 
 
 def extract_github_repos(text: str) -> set[str]:
@@ -117,7 +117,10 @@ def main() -> None:
         timeout=30,
     ) as client:
         for batch in batched(sorted(current_repos), BATCH_SIZE):
-            results = fetch_batch(batch, client)
+            try:
+                results = fetch_batch(batch, client)
+            except (httpx2.HTTPError, GraphQLQueryError) as e:
+                sys.exit(f"Error: GitHub star fetch failed: {e}")
             if not results:
                 continue
             stars.update(results)
@@ -126,7 +129,7 @@ def main() -> None:
             CACHE_FILE.write_text(json.dumps(stars, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     if not fetched_count:
-        raise GraphQLQueryError(f"GitHub returned no usable data for any of {len(current_repos)} repos. Check the warnings above and token access.")
+        sys.exit(f"Error: GitHub returned no usable data for any of {len(current_repos)} repos. Check the warnings above and token access.")
     print(f"Done. Fetched {fetched_count} repos, skipped {len(current_repos) - fetched_count} (deleted/private/renamed).")
 
 
