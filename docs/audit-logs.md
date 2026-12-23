@@ -107,7 +107,6 @@ Projects the maintainer decided not to list, with the evidence at decision time,
 An audit that changes nothing in a section leaves no commit, so its date is recorded here, one line per section, replaced on each re-audit.
 
 - Asynchronous Programming -- 2026-10-15, no changes.
-- Build Tools -- 2026-10-15, no changes.
 - CLI Tools -- 2026-10-15, no changes.
 - Computer Vision -- 2026-10-15, no changes.
 - Configuration Files -- 2026-10-15, no changes.
