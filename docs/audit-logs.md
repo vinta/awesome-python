@@ -25,11 +25,12 @@ Entries admitted as challengers without adoption-trajectory evidence, by maintai
 
 ### Cap Exceptions
 
-Use cases holding more than 5 entries, by maintainer decision:
+Use cases holding more than 5 entries, or more than 3 obvious choices, by maintainer decision:
 
 - Asynchronous Programming > Async I/O -- 6 entries since the 2026-08-16 split (19875cf), recorded 2026-10-02.
 - Code Analysis > Linters and Formatters -- 6 entries since Security Linters merged in on 2026-08-16 (3290ce5), recorded 2026-10-02.
 - Package Management > Package Managers -- 6 entries since the subcategory was minted on 2026-08-16 (1b51907), recorded 2026-10-02.
+- Debugging Tools > Profiler -- 4 obvious choices since profiling.sampling was added on 2026-12-23. It runs on Python 3.15 and later only, so py-spy stays the pick for older versions.
 
 ### Mature-stable Keeps
 
@@ -101,6 +102,7 @@ Projects the maintainer decided not to list, with the evidence at decision time,
 - simdjson/simdjson -- 2026-12-23, 761,878 downloads/month (ClickPy, package pysimdjson): The Python binding does the job of orjson (227,926,298) with far less demand.
 - valkey-io/valkey -- 2026-12-23, 6,734,630 downloads/month (ClickPy, package valkey): valkey-py is a redis-py fork at about 2% of redis (281,153,324), and Valkey presents valkey-glide (1,433,072) as its official client.
 - mkdocstrings/mkdocstrings -- 2026-12-23, 7,138,245 downloads/month (ClickPy): In maintenance mode. It requires the unmaintained mkdocs, and its author joined Zensical's core team to build API documentation there. Rejudge if mkdocstrings leaves maintenance mode, or when Zensical ships native API documentation.
+- pyutils/line_profiler -- 2026-12-23, 1,917,111 downloads/month (ClickPy, package line-profiler): Profiler is at cap, and it shows no rising trend (2.1M in September 2026, 1.9M in November).
 
 ## Last Audited
 
