@@ -13,6 +13,7 @@ How to choose:
 - Tests generated from an API schema: Schemathesis
 - Replacing objects or the clock: unittest.mock, or time-machine for the current time
 - Code that calls AWS through boto3: Moto
+- Code that calls Redis: fakeredis
 - HTTP calls: responses for Requests, RESPX for HTTPX, VCR.py to record and replay
 - Test objects: factory_boy for ORM models, Polyfactory for type-hinted classes
 - Code coverage: Coverage.py
@@ -74,17 +75,21 @@ Use the standard library's unittest.mock to replace an object your code calls an
 
 Pick Moto when your code calls AWS through boto3. Decorate a test with [`@mock_aws`](https://docs.getmoto.org/en/latest/docs/getting_started.html), and every AWS call inside it is mocked. The mocked account starts empty, so create the buckets or tables your code expects first. Set [dummy AWS credentials](https://docs.getmoto.org/en/latest/docs/getting_started.html#recommended-usage) in your tests too, so they can't use your real ones.
 
+### fakeredis
+
+Pick fakeredis when your code talks to Redis through redis-py or valkey-py. It [runs entirely in memory](https://fakeredis.readthedocs.io/en/latest/), so your tests need no Redis server. Return a [`FakeRedis()`](https://fakeredis.readthedocs.io/en/latest/#use-as-a-pytest-fixture) client from a pytest fixture, then pass it to your code in place of the real one.
+
 ### responses
 
 Pick responses when your code calls Requests. Register mock responses and decorate the test with [`@responses.activate`](https://github.com/getsentry/responses).
 
 ### RESPX
 
-Pick RESPX when your code calls HTTPX. Patch HTTPX with [`respx.mock`](https://lundberg.github.io/respx/), then add routes that return mock responses. In pytest, the `respx_mock` fixture does the patching for you.
+Pick RESPX when your code calls HTTPX. Patch HTTPX with [`respx.mock`](https://lundberg.github.io/respx/), then add routes that return mock responses. In pytest, the `respx_mock` fixture does the patching for you. For HTTPX2, use the same author's [pytest-httpx2](https://github.com/lundberg/pytest-httpx2) plugin, which is built on RESPX.
 
 ### VCR.py
 
-Pick VCR.py to test against real HTTP responses without calling the server on every run. The first run [records each request and response to a cassette file](https://vcrpy.readthedocs.io/en/latest/), and later runs replay it. When the API changes, delete the cassettes and run the tests again to record new ones. It hooks into [many HTTP libraries](https://vcrpy.readthedocs.io/en/latest/installation.html), Requests and HTTPX among them.
+Pick VCR.py to test against real HTTP responses without calling the server on every run. The first run [records each request and response to a cassette file](https://vcrpy.readthedocs.io/en/latest/), and later runs replay it. When the API changes, delete the cassettes and run the tests again to record new ones. It hooks into [many HTTP libraries](https://vcrpy.readthedocs.io/en/latest/installation.html), Requests, HTTPX, and HTTPX2 among them.
 
 ### time-machine
 
