@@ -65,9 +65,10 @@ README = textwrap.dedent("""\
 
     ### Repositories
 
-    - [stale](https://github.com/example/stale) - Has a two-month-old commit.
+    - [stale](https://github.com/example/stale) - Has a 364-day-old commit.
     - [undated](https://github.com/example/undated) - Has no commit date.
     - [fresh](https://github.com/example/fresh) - Has a day-old commit.
+    - [ancient](https://github.com/example/ancient) - Has a two-year-old commit.
 
     ## Contributing
 
@@ -78,9 +79,10 @@ README = textwrap.dedent("""\
 )
 
 STARS = {
-    "example/stale": {"stars": 2000, "owner": "example", "last_commit_at": "2025-11-01T00:00:00Z"},
+    "example/stale": {"stars": 2000, "owner": "example", "last_commit_at": "2025-01-11T00:00:00Z"},
     "example/undated": {"stars": 10000, "owner": "example", "last_commit_at": ""},
     "example/fresh": {"stars": 900, "owner": "example", "last_commit_at": "2026-01-09T00:00:00Z"},
+    "example/ancient": {"stars": 100, "owner": "example", "last_commit_at": "2024-01-10T00:00:00Z"},
 }
 
 
@@ -99,6 +101,10 @@ def base_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
     data.mkdir()
     (data / "redirects.json").write_text(json.dumps({"/categories/old-widgets/": "/categories/widgets/"}), encoding="utf-8")
     (data / "github_stars.json").write_text(json.dumps(STARS), encoding="utf-8")
+    (data / "pypi_downloads.tsv").write_text(
+        "name\tpackage\tdownloads\tfetched_at\nfresh\tfresh\t10000\t2026-01-10\nundated\tundated\t900\t2026-01-10\n",
+        encoding="utf-8",
+    )
     build(root)
 
     handler = functools.partial(QuietHandler, directory=root / "website" / "output")
@@ -149,6 +155,7 @@ def test_project_search(page: Page, query: str, names: list[str]) -> None:
     page.locator(".search").fill(query)
     page.clock.run_for(DEBOUNCE_MS)
     assert sorted(page.locator("tr.row:visible .col-name a").all_inner_texts()) == names
+    expect(page.get_by_text("No projects match your search.")).to_be_visible(visible=not names)
 
 
 @pytest.mark.only_browser("chromium")
@@ -180,15 +187,31 @@ def test_sorted_rows_are_numbered_from_one(page: Page) -> None:
 def test_commit_dates_are_relative(page: Page) -> None:
     page.clock.set_fixed_time("2026-01-10T00:00:00Z")
     page.goto("/categories/repositories/")
-    assert page.locator("td.col-commit").all_inner_texts() == ["2 months ago", "\u2014", "yesterday"]
-    assert page.locator(".expand-commit time").all_text_contents() == ["2 months ago", "yesterday"]
+    # 364 days is 12 months but 0 whole years
+    expect(page.locator("td.col-commit:visible")).to_have_text(["12 months ago", "\u2014", "yesterday", "2 years ago"])
+
+
+def test_mobile_homepage_row_reveals_stars_and_commit_date(page: Page) -> None:
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.clock.set_fixed_time("2026-01-10T00:00:00Z")
+    page.goto("/")
+    row = page.locator("tr.row", has=page.get_by_role("link", name="fresh", exact=True))
+    details = page.locator(f"#{row.get_attribute('aria-controls')}")
+    expect(details).to_be_hidden()
+
+    row.click()
+    expect(details.get_by_text("900 stars")).to_be_visible()
+    expect(details.get_by_text("yesterday")).to_be_visible()
+    row.click()
+    expect(details).to_be_hidden()
 
 
 @pytest.mark.parametrize(
     ("column", "names"),
     [
-        ("Last Commit", ["fresh", "stale", "undated"]),
-        ("GitHub Stars", ["undated", "stale", "fresh"]),
+        ("Last Commit", ["fresh", "stale", "ancient", "undated"]),
+        ("GitHub Stars", ["undated", "stale", "fresh", "ancient"]),
+        ("PyPI Downloads", ["fresh", "undated", "stale", "ancient"]),
     ],
 )
 def test_sort_by_number_or_date(page: Page, column: str, names: list[str]) -> None:
@@ -210,11 +233,16 @@ def test_redirect_stub_keeps_query_and_fragment(page: Page) -> None:
     expect(page).to_have_url(f"{SITE_URL}categories/widgets/?sort=name&order=asc#entry-widget10")
 
 
-@pytest.mark.parametrize(
-    ("query", "search"),
-    [("", ""), ("?sort=name&order=asc", ""), ("?q=widget39", "widget39"), ("?q=widget10", "")],
-)
-def test_entry_link_opens_after_url_state_is_restored(page: Page, query: str, search: str) -> None:
+def test_entry_link_opens_after_url_sort_is_restored(page: Page) -> None:
+    page.goto("/categories/widgets/?sort=name&order=desc#entry-widget10")
+    expect(page.locator("tr.row .col-name a").first).to_have_text("widget39")
+    entry = page.locator("#entry-widget10")
+    expect(entry).to_have_attribute("aria-expanded", "true")
+    expect(entry).to_be_in_viewport()
+
+
+@pytest.mark.parametrize(("query", "search"), [("", ""), ("?q=widget39", "widget39"), ("?q=widget10", "")])
+def test_entry_link_opens_after_url_search_is_restored(page: Page, query: str, search: str) -> None:
     page.goto(f"/categories/widgets/{query}#entry-widget39")
     entry = page.locator("#entry-widget39")
     expect(entry).to_have_attribute("aria-expanded", "true")
@@ -282,7 +310,6 @@ class TestHashChangeWithoutBrowserScroll:
         return page.locator("#entry-widget39")
 
     def change_hash(self, page: Page, entry: Locator) -> None:
-        page.evaluate("scrollTo(0, 0)")
         page.evaluate("dispatchEvent(new HashChangeEvent('hashchange'))")
         # A search left pending would hide the entry again
         page.clock.run_for(DEBOUNCE_MS)
@@ -291,14 +318,18 @@ class TestHashChangeWithoutBrowserScroll:
     def test_pending_search_would_hide_entry(self, page: Page, entry: Locator) -> None:
         page.locator(".search").fill("widget10")
         expect(entry).to_be_visible()
+        page.evaluate("scrollTo(0, 0)")
         self.change_hash(page, entry)
         expect(entry).to_be_in_viewport()
         expect(page.locator(".search")).to_have_value("")
 
     def test_visible_entry_keeps_restored_position(self, page: Page, entry: Locator) -> None:
-        self.change_hash(page, entry)
+        page.evaluate("scrollTo(0, innerHeight)")
+        position = page.evaluate("scrollY")
+        assert position > 0
         expect(entry).not_to_be_in_viewport()
-        assert page.evaluate("scrollY") == 0
+        self.change_hash(page, entry)
+        assert page.evaluate("scrollY") == position
 
 
 class TestGroupHeading:
