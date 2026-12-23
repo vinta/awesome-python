@@ -935,10 +935,9 @@ _Libraries for parsing and manipulating plain text._
 - Parser
   - [pygments](https://github.com/pygments/pygments) - A generic syntax highlighter.
   - [pyparsing](https://github.com/pyparsing/pyparsing) - A Python library for creating PEG parsers.
-  - [sqlparse](https://github.com/andialbrecht/sqlparse) - A non-validating SQL parser.
   - [sqlglot](https://github.com/tobymao/sqlglot) - A no-dependency SQL parser, transpiler, optimizer, and engine.
+  - [lark](https://github.com/lark-parser/lark) - A parsing toolkit for context-free grammars.
   - [phonenumbers](https://github.com/daviddrysdale/python-phonenumbers) - Parsing, formatting, storing and validating international phone numbers.
-  - [parsy](https://github.com/python-parsy/parsy) - Easy, generic parser combinator library for creating parsers.
 - Transliteration and Slugs
   - [python-slugify](https://github.com/un33k/python-slugify) - A Python slugify library that translates unicode to ASCII.
   - [unidecode](https://github.com/avian2/unidecode) - ASCII transliterations of Unicode text.
