@@ -136,16 +136,6 @@ class EntryGroup(TypedDict):
     entries: list[TemplateEntry]
 
 
-class SyntheticCategory(TypedDict):
-    name: str
-    slug: str
-    description: str
-    description_html: str
-
-
-TemplateCategory = ParsedSection | SyntheticCategory
-
-
 def detect_source_type(url: str) -> str | None:
     """Detect source type from URL domain. Returns None for GitHub URLs."""
     if GITHUB_REPO_URL_RE.match(url):
@@ -456,10 +446,6 @@ def public_url(path: str) -> str:
     return SITE_URL + path.lstrip("/")
 
 
-def synthetic_category(name: str, slug: str) -> SyntheticCategory:
-    return {"name": name, "slug": slug, "description": "", "description_html": ""}
-
-
 def git_last_change_date(repo_root: Path, *log_args: str) -> str:
     """Return the date of the last commit matching `git log` args, or "" without git history."""
     result = subprocess.run(["git", "log", "-1", "--format=%cs", "--no-patch", *log_args], cwd=repo_root, capture_output=True, text=True, check=False)
@@ -757,9 +743,11 @@ def build(repo_root: Path) -> None:
     tpl_category = env.get_template("category.html")
 
     def render_category(
-        category: TemplateCategory,
+        name: str,
         *,
         path: str,
+        description: str = "",
+        description_html: str = "",
         entries: Sequence[TemplateEntry],
         parent_category: ParsedSection | None = None,
         group_categories: Sequence[ParsedSection] | None = None,
@@ -769,28 +757,29 @@ def build(repo_root: Path) -> None:
         page_dir = site_dir / path.strip("/")
         page_dir.mkdir(parents=True, exist_ok=True)
         parent_name = parent_category["name"] if parent_category else None
-        category_title = category_meta_title(category["name"], parent_name)
+        category_title = category_meta_title(name, parent_name)
         page_entries = [entry for group in entry_groups for entry in group["entries"]] if entry_groups else entries
         intro_html, guide_html, intro_lead, _ = load_category_intro(website / "data" / "category_intros" / f"{path.removeprefix('/categories/').strip('/')}.md", [e["name"] for e in page_entries])
         if intro_lead:
             category_description = intro_lead
         elif parent_name:
-            category_description = subcategory_meta_description(category["name"], parent_name, [e["name"] for e in entries])
+            category_description = subcategory_meta_description(name, parent_name, [e["name"] for e in entries])
         else:
-            category_description = category_meta_description(category["name"], len(entries), category["description"])
+            category_description = category_meta_description(name, len(entries), description)
         breadcrumbs = [("Awesome Python", SITE_URL)]
         if parent_category:
             breadcrumbs.append((parent_category["name"], public_url(category_path(parent_category["slug"]))))
-        breadcrumbs.append((category["name"], category_url))
+        breadcrumbs.append((name, category_url))
         (page_dir / "index.html").write_text(
             tpl_category.render(
-                category=category,
+                category_name=name,
+                description_html=description_html,
                 category_title=category_title,
                 category_url=category_url,
                 category_description=category_description,
                 intro_html=intro_html,
                 guide_html=guide_html,
-                related_html=", ".join(CATEGORY_LINK_RE.findall(category["description_html"])),
+                related_html=", ".join(CATEGORY_LINK_RE.findall(description_html)),
                 entries=entries,
                 entry_groups=entry_groups,
                 category_urls=category_urls,
@@ -807,15 +796,17 @@ def build(repo_root: Path) -> None:
     section_groups = {category["name"]: group_section_entries(category, entries_by_key) for category in categories}
     for category in categories:
         render_category(
-            category,
+            category["name"],
             path=category_path(category["slug"]),
+            description=category["description"],
+            description_html=category["description_html"],
             entries=[e for e in entries if category["name"] in e["categories"]],
             entry_groups=section_groups[category["name"]],
         )
 
     for group in parsed_groups:
         render_category(
-            synthetic_category(group["name"], group["slug"]),
+            group["name"],
             path=category_path(group["slug"]),
             entries=[e for e in entries if group["name"] in e["groups"]],
             group_categories=group["categories"],
@@ -824,7 +815,7 @@ def build(repo_root: Path) -> None:
 
     if builtin_entries:
         render_category(
-            synthetic_category(BUILTIN_FILTER, BUILTIN_SLUG),
+            BUILTIN_FILTER,
             path=category_path(BUILTIN_SLUG),
             entries=builtin_entries,
         )
@@ -855,7 +846,7 @@ def build(repo_root: Path) -> None:
     use_cases = [(category, group) for category in categories for group in section_groups[category["name"]] if group["name"]]
     for category, use_case in use_cases:
         render_category(
-            synthetic_category(use_case["name"], use_case["slug"]),
+            use_case["name"],
             path=use_case["url"],
             entries=sort_entries(use_case["entries"]),
             parent_category=category,

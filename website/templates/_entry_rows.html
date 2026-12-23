@@ -16,7 +16,7 @@
             >
             <span class="mobile-cat{% if grouped_page and (not entry.subcategories or category_urls[entry.subcategories[0].category] == section_path) %} repeats-heading{% endif %}"
               >{% if entry.subcategories %}{{ entry.subcategories[0].category }}{%
-              else %}{{ entry.categories[0] if home else category.name }}{% endif %}</span
+              else %}{{ entry.categories[0] if home else category_name }}{% endif %}</span
             >
           </td>
           <td class="col-downloads">
