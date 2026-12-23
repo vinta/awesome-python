@@ -27,7 +27,6 @@ from build import (
     load_pypi_badges,
     load_stars,
     sort_entries,
-    sponsor_website_url,
 )
 from readme_parser import parse_readme, slugify
 
@@ -1435,18 +1434,6 @@ class TestExtractGithubRepo:
 
     def test_org_only(self):
         assert extract_github_repo("https://github.com/org") is None
-
-
-class TestSponsorWebsiteUrl:
-    def test_replaces_readme_utm_content(self):
-        url = "https://example.com?utm_source=awesome-python&utm_medium=sponsorship&utm_campaign=sponsor&utm_content=readme"
-        assert sponsor_website_url(url) == "https://example.com?utm_source=awesome-python&utm_medium=sponsorship&utm_campaign=sponsor&utm_content=website"
-
-    def test_keeps_path_and_other_params(self):
-        assert sponsor_website_url("https://example.com/landing?ref=x&utm_content=readme") == "https://example.com/landing?ref=x&utm_content=website"
-
-    def test_leaves_untagged_url_unchanged(self):
-        assert sponsor_website_url("https://example.com") == "https://example.com"
 
 
 class TestLoadStars:
