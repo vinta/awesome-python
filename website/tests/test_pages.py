@@ -266,6 +266,15 @@ def test_long_tags_wrap_without_covering_each_other(page: Page, width: int) -> N
             tag.click(trial=True, position={"x": 10, "y": y}, timeout=1000)
 
 
+@pytest.mark.parametrize("width", [768, 1000])
+def test_project_names_do_not_break_mid_word(page: Page, width: int) -> None:
+    page.set_viewport_size({"width": width, "height": 800})
+    page.goto("/")
+    name = page.locator(".col-name a", has_text="jumpstarter")
+    # An inline link has one box per line
+    assert name.evaluate("name => name.getClientRects().length") == 1
+
+
 @pytest.mark.only_browser("chromium")
 def test_tags_on_a_large_touchscreen_have_44px_tap_targets(browser: Browser, base_url: str) -> None:
     # Only Chromium can emulate a coarse pointer

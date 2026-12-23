@@ -1003,7 +1003,6 @@ kbd {
   font-size: var(--text-lg);
   font-weight: 700;
   overflow-wrap: break-word;
-  word-break: break-word;
 }
 
 .col-name > a:hover {
@@ -1813,6 +1812,13 @@ th[data-sort][aria-sort="ascending"]::after {
 
   .tag::after {
     inset-block: calc((100% - 44px) / 2);
+  }
+}
+
+/* Below this width a long name must break mid-word, or it pushes the arrow column off-screen */
+@media (max-width: 720px) {
+  .col-name > a {
+    overflow-wrap: anywhere;
   }
 }
 
