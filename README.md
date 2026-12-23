@@ -707,6 +707,7 @@ _Libraries for testing codebases and generating test data. Also see [awesome-pyt
   - [testcontainers](https://github.com/testcontainers/testcontainers-python) - Throwaway Docker containers for tests that need a real database or message broker.
 - Snapshot Testing
   - [syrupy](https://github.com/syrupy-project/syrupy) - A pytest plugin that compares test output with saved snapshots.
+  - [inline-snapshot](https://github.com/15r10nk/inline-snapshot) - Snapshot testing that writes expected values into your test code.
 - Mock
   - [unittest.mock](https://docs.python.org/3/library/unittest.mock.html) - (Python standard library) A mocking and patching library.
   - [moto](https://github.com/getmoto/moto) - Mock AWS services in tests that use boto3.
