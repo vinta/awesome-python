@@ -407,13 +407,6 @@ document.addEventListener("click", function (e) {
   revealTableTarget(link.hash);
 });
 
-// Mailto clicks leave no page view, so the sponsor funnel needs its own event
-document.addEventListener("click", function (e) {
-  const link = e.target.closest('a[href^="mailto:sponsorship@"]');
-  if (!link || typeof gtag !== "function") return;
-  gtag("event", "sponsor_contact", { tier: link.dataset.tier });
-});
-
 if (searchInput) {
   function scheduleFilters(e) {
     // An input method sends input events for text the user is still composing

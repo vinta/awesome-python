@@ -302,4 +302,12 @@
     </div>
   </div>
 </section>
+<script>
+  // Mailto clicks leave no page view, so the sponsor funnel needs its own event
+  document.querySelectorAll('a[href^="mailto:sponsorship@"]').forEach(function (link) {
+    link.addEventListener("click", function () {
+      gtag("event", "sponsor_contact", { tier: link.dataset.tier });
+    });
+  });
+</script>
 {% endblock %}
