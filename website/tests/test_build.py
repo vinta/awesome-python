@@ -70,6 +70,13 @@ def project_row_names(html: str) -> list[str]:
     return re.findall(r'<td class="col-name">\s*<a\b[^>]*>\s*([^<]+?)\s*</a\s*>', tbody)
 
 
+def json_ld_graph(html: str) -> dict[str, dict]:
+    payload = html.partition('<script type="application/ld+json">')[2].partition("</script>")[0]
+    data = json.loads(payload)
+    assert data["@context"] == "https://schema.org"
+    return {node["@type"]: node for node in data["@graph"]}
+
+
 class TestSlugify:
     def test_simple(self):
         assert slugify("Admin Panels") == "admin-panels"
@@ -88,54 +95,17 @@ class TestBuild:
     @pytest.fixture(autouse=True)
     def _make_build_inputs(self, tmp_path):
         (tmp_path / "SPONSORSHIP.md").write_text("# Sponsorship\n", encoding="utf-8")
-        static = tmp_path / "website" / "static"
-        static.mkdir(parents=True)
-        (static / "main.js").touch()
-        (static / "style.css").touch()
+        website = tmp_path / "website"
+        shutil.copytree(Path(__file__).parents[1] / "templates", website / "templates")
+        (website / "static").mkdir()
+        (website / "static" / "main.js").touch()
+        (website / "static" / "style.css").touch()
 
-    def _make_repo(self, tmp_path, readme):
+    def _build(self, tmp_path, readme):
+        """Build the site from a README and return its output directory."""
         (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        tpl_dir = tmp_path / "website" / "templates"
-        tpl_dir.mkdir(parents=True)
-        (tpl_dir / "base.html").write_text(
-            "<!DOCTYPE html><html lang='en'><head><title>{% block title %}{% endblock %}</title>"
-            "<meta name='description' content='{% block description %}{% endblock %}'>"
-            "</head><body>{% block content %}{% endblock %}</body></html>",
-            encoding="utf-8",
-        )
-        (tpl_dir / "index.html").write_text(
-            '{% extends "base.html" %}{% block content %}'
-            "{% for entry in entries %}"
-            '<div class="row">'
-            "<span>{{ entry.name }}</span>"
-            "<span>{{ entry.categories | join(', ') }}</span>"
-            "<span>{{ entry.groups | join(', ') }}</span>"
-            "</div>"
-            "{% endfor %}"
-            "{% endblock %}",
-            encoding="utf-8",
-        )
-        (tpl_dir / "category.html").write_text(
-            '{% extends "base.html" %}{% block content %}<h1>{{ category.name }}</h1>{% for entry in entries %}<a href="{{ entry.url }}">{{ entry.name }}</a>{% endfor %}{% endblock %}',
-            encoding="utf-8",
-        )
-        (tpl_dir / "sponsorship.html").write_text(
-            '{% extends "base.html" %}{% block content %}<h1>Sponsor</h1>{% endblock %}',
-            encoding="utf-8",
-        )
-        (tpl_dir / "404.html").write_text(
-            '{% extends "base.html" %}{% block content %}<h1>Page not found</h1>{% endblock %}',
-            encoding="utf-8",
-        )
-        (tpl_dir / "llms.txt").write_text(
-            "# Awesome Python\n\nHomepage: {{ site_url }}\n\n## Categories\n\n{{ categories_md }}\n",
-            encoding="utf-8",
-        )
-
-    def _copy_real_templates(self, tmp_path):
-        real_tpl = Path(__file__).parent / ".." / "templates"
-        tpl_dir = tmp_path / "website" / "templates"
-        shutil.copytree(real_tpl, tpl_dir)
+        build(tmp_path)
+        return tmp_path / "website" / "output"
 
     def test_build_creates_homepage_and_category_pages(self, tmp_path):
         readme = textwrap.dedent("""\
@@ -171,10 +141,7 @@ class TestBuild:
 
             Help!
         """)
-        self._make_repo(tmp_path, readme)
-        build(tmp_path)
-
-        site = tmp_path / "website" / "output"
+        site = self._build(tmp_path, readme)
         assert (site / "index.html").exists()
         assert (site / "categories" / "widgets" / "index.html").exists()
         assert (site / "categories" / "gadgets" / "index.html").exists()
@@ -199,7 +166,7 @@ class TestBuild:
 
             Help!
         """)
-        self._make_repo(tmp_path, readme)
+        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
         start_date = datetime.now(UTC).date()
         build(tmp_path)
         end_date = datetime.now(UTC).date()
@@ -261,7 +228,7 @@ class TestBuild:
 
             Help!
         """)
-        self._make_repo(tmp_path, readme)
+        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
 
         def commit(day, message):
             env = {**os.environ, "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_AUTHOR_DATE": f"{day}T12:00:00Z", "GIT_COMMITTER_DATE": f"{day}T12:00:00Z"}
@@ -329,7 +296,6 @@ class TestBuild:
             Help!
         """)
         (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        self._copy_real_templates(tmp_path)
 
         data_dir = tmp_path / "website" / "data"
         data_dir.mkdir(parents=True)
@@ -397,10 +363,7 @@ class TestBuild:
 
             Help!
         """)
-        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        self._copy_real_templates(tmp_path)
-
-        build(tmp_path)
+        self._build(tmp_path, readme)
 
         category_html = (tmp_path / "website" / "output" / "categories" / "widgets" / "index.html").read_text(encoding="utf-8")
         assert 'Also see <a href="/categories/audio-video/">Audio &amp; Video</a>' in category_html
@@ -433,7 +396,6 @@ class TestBuild:
             Help!
         """)
         (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        self._copy_real_templates(tmp_path)
         intros = tmp_path / "website" / "data" / "category_intros"
         intros.mkdir(parents=True)
         (intros / "widgets.md").write_text("Pick w1 for widgets.\n", encoding="utf-8")
@@ -479,7 +441,6 @@ class TestBuild:
             Help!
         """)
         (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        self._copy_real_templates(tmp_path)
 
         data_dir = tmp_path / "website" / "data"
         data_dir.mkdir(parents=True)
@@ -542,8 +503,7 @@ class TestBuild:
             - NoSQL Databases
               - [mapper](https://example.com/mapper) - A mapper.
         """)
-        self._make_repo(tmp_path, readme)
-        build(tmp_path)
+        self._build(tmp_path, readme)
 
         text = (tmp_path / "website" / "output" / "llms.txt").read_text(encoding="utf-8")
         assert "- [NoSQL Databases](https://awesome-python.com/categories/database-drivers/nosql-databases/) - [More](https://example.com/more)\n  - [driver]" in text
@@ -571,10 +531,7 @@ class TestBuild:
 
             Help!
         """)
-        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        self._copy_real_templates(tmp_path)
-
-        build(tmp_path)
+        self._build(tmp_path, readme)
 
         index_html = (tmp_path / "website" / "output" / "index.html").read_text(encoding="utf-8")
         assert 'href="https://sponsor.example.com/?ref=x&amp;utm_source=awesome-python&amp;utm_content=website"' in index_html
@@ -602,10 +559,7 @@ class TestBuild:
 
             Help!
         """)
-        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        self._copy_real_templates(tmp_path)
-
-        build(tmp_path)
+        self._build(tmp_path, readme)
 
         category_html = (tmp_path / "website" / "output" / "categories" / "widgets" / "index.html").read_text(encoding="utf-8")
         assert 'href="https://sponsor.example.com"' in category_html
@@ -625,7 +579,7 @@ class TestBuild:
 
             Done.
         """)
-        self._make_repo(tmp_path, readme)
+        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
 
         stale = tmp_path / "website" / "output" / "categories" / "stale"
         stale.mkdir(parents=True)
@@ -652,10 +606,6 @@ class TestBuild:
             Done.
         """)
         (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-
-        real_tpl = Path(__file__).parent / ".." / "templates"
-        tpl_dir = tmp_path / "website" / "templates"
-        shutil.copytree(real_tpl, tpl_dir)
 
         data_dir = tmp_path / "website" / "data"
         data_dir.mkdir(parents=True)
@@ -690,7 +640,6 @@ class TestBuild:
             Done.
         """)
         (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        self._copy_real_templates(tmp_path)
 
         data_dir = tmp_path / "website" / "data"
         data_dir.mkdir(parents=True)
@@ -729,12 +678,11 @@ class TestBuild:
 
             Done.
         """)
-        self._make_repo(tmp_path, readme)
+        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
         with pytest.raises(ValueError, match="slug collision"):
             build(tmp_path)
 
     def test_stylesheet_and_script_urls_change_independently(self, tmp_path):
-        self._copy_real_templates(tmp_path)
         (tmp_path / "README.md").write_text(self._REDIRECT_README, encoding="utf-8")
         website = tmp_path / "website"
 
@@ -759,10 +707,7 @@ class TestBuild:
 
     def test_index_contains_aligned_homepage_metadata(self, tmp_path):
         readme = (Path(__file__).parents[2] / "README.md").read_text(encoding="utf-8")
-        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        self._copy_real_templates(tmp_path)
-
-        build(tmp_path)
+        self._build(tmp_path, readme)
 
         parsed_groups = parse_readme(readme)
         categories = [cat for group in parsed_groups for cat in group["categories"]]
@@ -795,24 +740,14 @@ class TestBuild:
 
     def test_index_contains_homepage_json_ld(self, tmp_path):
         readme = (Path(__file__).parents[2] / "README.md").read_text(encoding="utf-8")
-        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        self._copy_real_templates(tmp_path)
-
-        build(tmp_path)
+        self._build(tmp_path, readme)
 
         parsed_groups = parse_readme(readme)
         categories = [cat for group in parsed_groups for cat in group["categories"]]
         entries = extract_entries(categories, parsed_groups)
         html = (tmp_path / "website" / "output" / "index.html").read_text(encoding="utf-8")
 
-        marker = '<script type="application/ld+json">'
-        assert marker in html
-        start = html.index(marker) + len(marker)
-        end = html.index("</script>", start)
-        data = json.loads(html[start:end])
-
-        assert data["@context"] == "https://schema.org"
-        graph = {node["@type"]: node for node in data["@graph"]}
+        graph = json_ld_graph(html)
         assert set(graph) == {"WebSite", "CollectionPage"}
         assert graph["WebSite"]["url"] == "https://awesome-python.com/"
         assert graph["WebSite"]["name"] == "Awesome Python"
@@ -861,19 +796,10 @@ class TestBuild:
 
             Help!
         """)
-        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        self._copy_real_templates(tmp_path)
-        build(tmp_path)
+        self._build(tmp_path, readme)
 
         category_html = (tmp_path / "website" / "output" / "categories" / "widgets" / "index.html").read_text(encoding="utf-8")
-        marker = '<script type="application/ld+json">'
-        assert marker in category_html
-        start = category_html.index(marker) + len(marker)
-        end = category_html.index("</script>", start)
-        data = json.loads(category_html[start:end])
-
-        assert data["@context"] == "https://schema.org"
-        graph = {node["@type"]: node for node in data["@graph"]}
+        graph = json_ld_graph(category_html)
         assert set(graph) == {"WebSite", "CollectionPage", "BreadcrumbList"}
         assert graph["WebSite"]["@id"] == "https://awesome-python.com/#website"
         collection = graph["CollectionPage"]
@@ -920,15 +846,10 @@ class TestBuild:
 
             Help!
         """)
-        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        self._copy_real_templates(tmp_path)
-        build(tmp_path)
+        self._build(tmp_path, readme)
 
         category_html = (tmp_path / "website" / "output" / "categories" / "widgets" / "index.html").read_text(encoding="utf-8")
-        marker = '<script type="application/ld+json">'
-        start = category_html.index(marker) + len(marker)
-        data = json.loads(category_html[start : category_html.index("</script>", start)])
-        collection = next(node for node in data["@graph"] if node["@type"] == "CollectionPage")
+        collection = json_ld_graph(category_html)["CollectionPage"]
         items = collection["mainEntity"]["itemListElement"]
         assert [(item["position"], item["name"]) for item in items] == [(1, "zeta"), (2, "alpha")]
 
@@ -948,17 +869,10 @@ class TestBuild:
 
             Done.
         """)
-        self._copy_real_templates(tmp_path)
-        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        build(tmp_path)
+        self._build(tmp_path, readme)
 
         group_html = (tmp_path / "website" / "output" / "categories" / "ai-ml" / "index.html").read_text(encoding="utf-8")
-        marker = '<script type="application/ld+json">'
-        start = group_html.index(marker) + len(marker)
-        end = group_html.index("</script>", start)
-        data = json.loads(group_html[start:end])
-
-        graph = {node["@type"]: node for node in data["@graph"]}
+        graph = json_ld_graph(group_html)
         collection = graph["CollectionPage"]
         assert collection["name"] == "Python AI & ML Libraries"
         assert collection["@id"] == "https://awesome-python.com/categories/ai-ml/"
@@ -985,19 +899,14 @@ class TestBuild:
 
             Done.
         """)
-        self._copy_real_templates(tmp_path)
-        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        build(tmp_path)
+        self._build(tmp_path, readme)
 
         categories_dir = tmp_path / "website" / "output" / "categories"
         frameworks_html = (categories_dir / "web-frameworks" / "index.html").read_text(encoding="utf-8")
         apis_html = (categories_dir / "web-apis" / "index.html").read_text(encoding="utf-8")
         parser = HeadMetadataParser()
         parser.feed(frameworks_html)
-        marker = '<script type="application/ld+json">'
-        start = frameworks_html.index(marker) + len(marker)
-        end = frameworks_html.index("</script>", start)
-        graph = {node["@type"]: node for node in json.loads(frameworks_html[start:end])["@graph"]}
+        graph = json_ld_graph(frameworks_html)
 
         assert parser.title.strip() == "Python Web Frameworks - Awesome Python"
         assert parser.meta_by_property["og:title"] == "Python Web Frameworks - Awesome Python"
@@ -1043,11 +952,7 @@ class TestBuild:
 
             Done.
         """)
-        self._copy_real_templates(tmp_path)
-        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        build(tmp_path)
-
-        site = tmp_path / "website" / "output"
+        site = self._build(tmp_path, readme)
         sync = (site / "categories" / "web-frameworks" / "synchronous" / "index.html").read_text(encoding="utf-8")
         async_ = (site / "categories" / "web-frameworks" / "asynchronous" / "index.html").read_text(encoding="utf-8")
 
@@ -1073,7 +978,6 @@ class TestBuild:
 
             ## Contributing
         """)
-        self._copy_real_templates(tmp_path)
         (tmp_path / "README.md").write_text(readme, encoding="utf-8")
         data = tmp_path / "website" / "data"
         data.mkdir()
@@ -1102,13 +1006,10 @@ class TestBuild:
 
             ## Contributing
         """)
-        self._copy_real_templates(tmp_path)
-        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        build(tmp_path)
+        self._build(tmp_path, readme)
 
         page = (tmp_path / "website" / "output" / "categories" / "widgets" / "index.html").read_text(encoding="utf-8")
-        payload = page.partition('<script type="application/ld+json">')[2].partition("</script>")[0]
-        graph = {node["@type"]: node for node in json.loads(payload)["@graph"]}
+        graph = json_ld_graph(page)
         assert graph["CollectionPage"]["description"].startswith("Tools for </script> tags.")
 
     def test_subcategory_page_shows_breadcrumb(self, tmp_path):
@@ -1129,11 +1030,7 @@ class TestBuild:
 
             Done.
         """)
-        self._copy_real_templates(tmp_path)
-        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        build(tmp_path)
-
-        site = tmp_path / "website" / "output"
+        site = self._build(tmp_path, readme)
         sync = (site / "categories" / "web-frameworks" / "synchronous" / "index.html").read_text(encoding="utf-8")
         assert 'href="/categories/web-frameworks/"' in sync
         assert "Web Frameworks" in sync
@@ -1145,10 +1042,7 @@ class TestBuild:
         assert parser.title.strip() == "Python Web Frameworks: Synchronous - Awesome Python"
         assert parser.meta_by_name["description"] == "The Synchronous picks in Awesome Python's Web Frameworks list: django."
 
-        marker = '<script type="application/ld+json">'
-        start = sync.index(marker) + len(marker)
-        end = sync.index("</script>", start)
-        graph = {node["@type"]: node for node in json.loads(sync[start:end])["@graph"]}
+        graph = json_ld_graph(sync)
         assert graph["CollectionPage"]["name"] == "Python Web Frameworks: Synchronous"
         assert graph["BreadcrumbList"]["itemListElement"] == [
             {"@type": "ListItem", "position": 1, "name": "Awesome Python", "item": "https://awesome-python.com/"},
@@ -1171,7 +1065,6 @@ class TestBuild:
 
     @pytest.mark.parametrize(("stars", "proof"), [(12345, ["12k+ stars on GitHub"]), (None, [])])
     def test_sponsorship_page_shows_star_count_when_known(self, tmp_path, stars, proof):
-        self._copy_real_templates(tmp_path)
         (tmp_path / "README.md").write_text("# T\n\n## Projects\n\n## Contributing\n", encoding="utf-8")
         if stars:
             data = tmp_path / "website" / "data"
@@ -1198,11 +1091,7 @@ class TestBuild:
 
             Done.
         """)
-        self._copy_real_templates(tmp_path)
-        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        build(tmp_path)
-
-        site = tmp_path / "website" / "output"
+        site = self._build(tmp_path, readme)
         html = (site / "sponsorship" / "index.html").read_text(encoding="utf-8")
         parser = HeadMetadataParser()
         parser.feed(html)
@@ -1214,10 +1103,7 @@ class TestBuild:
         assert parser.links_by_rel["canonical"] == "https://awesome-python.com/sponsorship/"
         assert '<a href="/sponsorship/" class="hero-topbar-link hero-topbar-link-strong">Sponsorship</a>' in html
 
-        marker = '<script type="application/ld+json">'
-        start = html.index(marker) + len(marker)
-        end = html.index("</script>", start)
-        graph = {node["@type"]: node for node in json.loads(html[start:end])["@graph"]}
+        graph = json_ld_graph(html)
 
         assert set(graph) == {"WebSite", "WebPage", "BreadcrumbList"}
         assert graph["WebPage"]["@id"] == "https://awesome-python.com/sponsorship/"
@@ -1243,11 +1129,7 @@ class TestBuild:
 
             Done.
         """)
-        self._copy_real_templates(tmp_path)
-        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        build(tmp_path)
-
-        site = tmp_path / "website" / "output"
+        site = self._build(tmp_path, readme)
         html = (site / "404.html").read_text(encoding="utf-8")
         parser = HeadMetadataParser()
         parser.feed(html)
@@ -1283,11 +1165,7 @@ class TestBuild:
 
             Done.
         """)
-        self._copy_real_templates(tmp_path)
-        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        build(tmp_path)
-
-        site = tmp_path / "website" / "output"
+        site = self._build(tmp_path, readme)
         ai_ml = (site / "categories" / "ai-ml" / "index.html").read_text(encoding="utf-8")
         web_dev = (site / "categories" / "web-development" / "index.html").read_text(encoding="utf-8")
 
@@ -1315,11 +1193,7 @@ class TestBuild:
 
             Done.
         """)
-        self._copy_real_templates(tmp_path)
-        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        build(tmp_path)
-
-        site = tmp_path / "website" / "output"
+        site = self._build(tmp_path, readme)
         index_html = (site / "index.html").read_text(encoding="utf-8")
 
         category_html = (site / "categories" / "deep-learning" / "index.html").read_text(encoding="utf-8")
@@ -1355,7 +1229,6 @@ class TestBuild:
         (data_dir / "redirects.json").write_text(json.dumps(redirects), encoding="utf-8")
 
     def test_build_writes_redirect_stub_outside_sitemap(self, tmp_path):
-        self._copy_real_templates(tmp_path)
         (tmp_path / "README.md").write_text(self._REDIRECT_README, encoding="utf-8")
         self._write_redirects(tmp_path, {"/categories/old-widgets/": "/categories/widgets/"})
         build(tmp_path)
@@ -1368,7 +1241,6 @@ class TestBuild:
         assert "old-widgets" not in (site / "sitemap.xml").read_text(encoding="utf-8")
 
     def test_build_renders_category_intro_and_uses_lead_as_meta_description(self, tmp_path):
-        self._copy_real_templates(tmp_path)
         (tmp_path / "README.md").write_text(self._REDIRECT_README, encoding="utf-8")
         intros_dir = tmp_path / "website" / "data" / "category_intros"
         intros_dir.mkdir(parents=True)
@@ -1384,7 +1256,6 @@ class TestBuild:
         assert '<a href="https://example.com/docs" target="_blank" rel="noopener">the docs</a>' in category_html
 
     def test_build_escapes_raw_html_in_category_intros_guides_and_group_leads(self, tmp_path):
-        self._copy_real_templates(tmp_path)
         (tmp_path / "README.md").write_text(self._REDIRECT_README, encoding="utf-8")
         intros_dir = tmp_path / "website" / "data" / "category_intros"
         intros_dir.mkdir(parents=True)
@@ -1400,9 +1271,7 @@ class TestBuild:
         assert "&lt;div&gt;Setup&lt;/div&gt;" in category_html
 
     def test_build_shows_readme_subtitle_only_without_intro(self, tmp_path):
-        self._copy_real_templates(tmp_path)
-        (tmp_path / "README.md").write_text(self._REDIRECT_README.replace("### Widgets\n", "### Widgets\n\n_Widget libraries._\n"), encoding="utf-8")
-        build(tmp_path)
+        self._build(tmp_path, self._REDIRECT_README.replace("### Widgets\n", "### Widgets\n\n_Widget libraries._\n"))
         category_path = tmp_path / "website" / "output" / "categories" / "widgets" / "index.html"
         assert '<p class="category-subtitle">Widget libraries.</p>' in category_path.read_text(encoding="utf-8")
 
@@ -1413,7 +1282,6 @@ class TestBuild:
         assert "category-subtitle" not in category_path.read_text(encoding="utf-8")
 
     def test_build_renders_category_guide_below_table(self, tmp_path):
-        self._copy_real_templates(tmp_path)
         (tmp_path / "README.md").write_text(self._REDIRECT_README, encoding="utf-8")
         intros_dir = tmp_path / "website" / "data" / "category_intros"
         intros_dir.mkdir(parents=True)
@@ -1451,9 +1319,7 @@ class TestBuild:
 
             Done.
         """)
-        self._copy_real_templates(tmp_path)
-        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        build(tmp_path)
+        self._build(tmp_path, readme)
 
         site = tmp_path / "website" / "output" / "categories"
         html = (site / "widgets" / "index.html").read_text(encoding="utf-8")
@@ -1495,9 +1361,7 @@ class TestBuild:
 
             Done.
         """)
-        self._copy_real_templates(tmp_path)
-        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-        build(tmp_path)
+        self._build(tmp_path, readme)
 
         html = (tmp_path / "website" / "output" / "categories" / "ai-ml" / "index.html").read_text(encoding="utf-8")
         assert 'data-default-sort="editorial"' in html
@@ -1528,7 +1392,6 @@ class TestBuild:
 
             Done.
         """)
-        self._copy_real_templates(tmp_path)
         (tmp_path / "README.md").write_text(readme, encoding="utf-8")
         intros_dir = tmp_path / "website" / "data" / "category_intros"
         intros_dir.mkdir(parents=True)
@@ -1542,14 +1405,12 @@ class TestBuild:
         assert html.count('class="group-lead"') == 1
 
     def test_build_rejects_redirect_to_missing_page(self, tmp_path):
-        self._copy_real_templates(tmp_path)
         (tmp_path / "README.md").write_text(self._REDIRECT_README, encoding="utf-8")
         self._write_redirects(tmp_path, {"/categories/old-widgets/": "/categories/gone/"})
         with pytest.raises(ValueError, match="does not exist"):
             build(tmp_path)
 
     def test_build_rejects_redirect_over_live_page(self, tmp_path):
-        self._copy_real_templates(tmp_path)
         (tmp_path / "README.md").write_text(self._REDIRECT_README, encoding="utf-8")
         self._write_redirects(tmp_path, {"/categories/widgets/": "/"})
         with pytest.raises(ValueError, match="is a live page"):
