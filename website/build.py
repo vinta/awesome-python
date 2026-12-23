@@ -551,38 +551,6 @@ def link_description_anchors_to_category_pages(categories: Sequence[ParsedSectio
         category["description_html"] = ANCHOR_LINK_ATTRS_RE.sub(replace_attrs, category["description_html"])
 
 
-def build_llms_txt(
-    template_text: str,
-    *,
-    readme_text: str,
-    subtitle: str,
-    build_date: str,
-    stars_data: dict[str, dict],
-    downloads_data: dict[str, int],
-    categories: Sequence[ParsedSection],
-    total_entries: int,
-) -> str:
-    """Render the llms.txt entry point with the curated category shortlist."""
-    linked_readme = link_llms_categories(readme_text, categories)
-    categories_md = annotate_entries_with_stats(
-        extract_categories_body(linked_readme).rstrip(),
-        stars_data,
-        downloads_data,
-    )
-    text_env = Environment(autoescape=False, trim_blocks=True, lstrip_blocks=True)
-    rendered = text_env.from_string(template_text).render(
-        subtitle=subtitle,
-        build_date=build_date,
-        site_url=SITE_URL,
-        sponsorship_url=SPONSORSHIP_PUBLIC_URL,
-        sitemap_url=SITEMAP_URL,
-        categories_md=categories_md,
-        total_entries=total_entries,
-        total_categories=len(categories),
-    )
-    return rendered.rstrip() + "\n"
-
-
 def annotate_entries_with_stats(
     markdown: str,
     stars_data: dict[str, dict],
@@ -906,16 +874,15 @@ def build(repo_root: Path) -> None:
         stub.parent.mkdir(parents=True, exist_ok=True)
         stub.write_text(tpl_redirect.render(target_url=SITE_URL + new_path.lstrip("/")), encoding="utf-8")
 
-    llms_template = (website / "templates" / "llms.txt").read_text(encoding="utf-8")
-    llms_txt = build_llms_txt(
-        llms_template,
-        readme_text=readme_text,
+    llms_txt = env.get_template("llms.txt").render(
         subtitle=subtitle,
         build_date=build_date.date().isoformat(),
-        stars_data=stars_data,
-        downloads_data=downloads_data,
-        categories=categories,
+        site_url=SITE_URL,
+        sponsorship_url=SPONSORSHIP_PUBLIC_URL,
+        sitemap_url=SITEMAP_URL,
+        categories_md=annotate_entries_with_stats(extract_categories_body(link_llms_categories(readme_text, categories)), stars_data, downloads_data),
         total_entries=total_entries,
+        total_categories=len(categories),
     )
     (site_dir / "robots.txt").write_text(build_robots_txt(), encoding="utf-8")
     # Daily star and download refreshes are not significant changes, so lastmod follows commits to the page's own content.
@@ -943,7 +910,7 @@ def build(repo_root: Path) -> None:
         sitemap_urls.append((public_url(use_case["url"]), category_lastmod(f"{parent['slug']}/{use_case['slug']}", entries_date)))
     sitemap_urls.append((SPONSORSHIP_PUBLIC_URL, git_last_change_date(repo_root, "--", "SPONSORSHIP.md") or build_day))
     write_sitemap_xml(site_dir / "sitemap.xml", sitemap_urls)
-    (site_dir / "llms.txt").write_text(llms_txt, encoding="utf-8")
+    (site_dir / "llms.txt").write_text(llms_txt.rstrip() + "\n", encoding="utf-8")
 
     print(f"Built site with {len(parsed_groups)} groups, {len(categories)} categories")
     print(f"Total entries: {total_entries}")
