@@ -304,6 +304,7 @@ _Libraries for building RESTful, GraphQL, and RPC APIs._
   - [connexion](https://github.com/spec-first/connexion) - A spec-first framework that handles requests based on your OpenAPI specification.
 - RPC
   - [grpcio](https://github.com/grpc/grpc) - HTTP/2-based RPC framework with Python bindings, built by Google.
+  - [graftcode](https://github.com/grft-dev/graftcode) - Cross-language runtime for calling public methods remotely or in-memory via strongly typed packages.
 
 ### Web Servers
 
