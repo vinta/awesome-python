@@ -239,7 +239,6 @@ def build_robots_txt() -> str:
 
 
 WEBSITE_ID = f"{SITE_URL}#website"
-ISPARTOF_WEBSITE = {"@type": "WebSite", "@id": WEBSITE_ID}
 
 
 def _website_node() -> dict:
@@ -269,23 +268,22 @@ def _item_list_payload(entries: Sequence[TemplateEntry]) -> dict:
     }
 
 
-def build_homepage_json_ld(entries: Sequence[TemplateEntry], description: str) -> dict:
-    return {
-        "@context": "https://schema.org",
-        "@graph": [
-            _website_node(),
-            {
-                "@type": "CollectionPage",
-                "@id": SITE_URL,
-                "name": "Awesome Python",
-                "url": SITE_URL,
-                "description": description,
-                "isPartOf": ISPARTOF_WEBSITE,
-                "inLanguage": "en",
-                "mainEntity": _item_list_payload(entries),
-            },
-        ],
+def build_json_ld(page_type: str, name: str, url: str, description: str, *, entries: Sequence[TemplateEntry] | None = None, breadcrumbs: Sequence[tuple[str, str]] = ()) -> dict:
+    page = {
+        "@type": page_type,
+        "@id": url,
+        "name": name,
+        "url": url,
+        "description": description,
+        "isPartOf": {"@type": "WebSite", "@id": WEBSITE_ID},
+        "inLanguage": "en",
     }
+    if entries is not None:
+        page["mainEntity"] = _item_list_payload(entries)
+    graph = [_website_node(), page]
+    if breadcrumbs:
+        graph.append(build_breadcrumb_json_ld(breadcrumbs))
+    return {"@context": "https://schema.org", "@graph": graph}
 
 
 def category_meta_title(name: str, parent_name: str | None = None) -> str:
@@ -446,56 +444,6 @@ def build_breadcrumb_json_ld(items: Sequence[tuple[str, str]]) -> dict:
                 "item": url,
             }
             for i, (name, url) in enumerate(items, start=1)
-        ],
-    }
-
-
-def build_category_json_ld(
-    name: str,
-    url: str,
-    description: str,
-    entries: Sequence[TemplateEntry],
-    breadcrumbs: Sequence[tuple[str, str]],
-) -> dict:
-    return {
-        "@context": "https://schema.org",
-        "@graph": [
-            _website_node(),
-            {
-                "@type": "CollectionPage",
-                "@id": url,
-                "name": name,
-                "url": url,
-                "description": description,
-                "isPartOf": ISPARTOF_WEBSITE,
-                "inLanguage": "en",
-                "mainEntity": _item_list_payload(entries),
-            },
-            build_breadcrumb_json_ld(breadcrumbs),
-        ],
-    }
-
-
-def build_sponsorship_json_ld() -> dict:
-    return {
-        "@context": "https://schema.org",
-        "@graph": [
-            _website_node(),
-            {
-                "@type": "WebPage",
-                "@id": SPONSORSHIP_PUBLIC_URL,
-                "name": "Sponsor Awesome Python",
-                "url": SPONSORSHIP_PUBLIC_URL,
-                "description": SPONSORSHIP_DESCRIPTION,
-                "isPartOf": ISPARTOF_WEBSITE,
-                "inLanguage": "en",
-            },
-            build_breadcrumb_json_ld(
-                [
-                    ("Awesome Python", SITE_URL),
-                    ("Sponsorship", SPONSORSHIP_PUBLIC_URL),
-                ]
-            ),
         ],
     }
 
@@ -833,7 +781,7 @@ def build(repo_root: Path) -> None:
             sponsors=sponsors,
             category_urls=category_urls,
             homepage_description=homepage_description,
-            json_ld=build_homepage_json_ld(entries, homepage_description),
+            json_ld=build_json_ld("CollectionPage", "Awesome Python", SITE_URL, homepage_description, entries=entries),
         ),
         encoding="utf-8",
     )
@@ -881,7 +829,7 @@ def build(repo_root: Path) -> None:
                 current_path=path,
                 parent_category=parent_category,
                 group_categories=group_categories,
-                json_ld=build_category_json_ld(category_title.removesuffix(" - Awesome Python"), category_url, category_description, page_entries, breadcrumbs),
+                json_ld=build_json_ld("CollectionPage", category_title.removesuffix(" - Awesome Python"), category_url, category_description, entries=page_entries, breadcrumbs=breadcrumbs),
                 sponsors=sponsors,
             ),
             encoding="utf-8",
@@ -920,7 +868,9 @@ def build(repo_root: Path) -> None:
         tpl_sponsorship.render(
             repo_stars=repo_stars,
             sponsorship_description=SPONSORSHIP_DESCRIPTION,
-            json_ld=build_sponsorship_json_ld(),
+            json_ld=build_json_ld(
+                "WebPage", "Sponsor Awesome Python", SPONSORSHIP_PUBLIC_URL, SPONSORSHIP_DESCRIPTION, breadcrumbs=[("Awesome Python", SITE_URL), ("Sponsorship", SPONSORSHIP_PUBLIC_URL)]
+            ),
         ),
         encoding="utf-8",
     )
