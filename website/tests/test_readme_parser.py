@@ -203,21 +203,9 @@ GROUPED_README = textwrap.dedent("""\
 class TestParseReadmeSections:
     def test_ungrouped_categories_go_to_other(self):
         groups = parse_readme(MINIMAL_README)
-        assert len(groups) == 1
-        assert groups[0]["name"] == "Other"
-        assert len(groups[0]["categories"]) == 2
-
-    def test_ungrouped_category_names(self):
-        groups = parse_readme(MINIMAL_README)
-        cats = groups[0]["categories"]
-        assert cats[0]["name"] == "Alpha"
-        assert cats[1]["name"] == "Beta"
-
-    def test_category_slugs(self):
-        groups = parse_readme(MINIMAL_README)
-        cats = groups[0]["categories"]
-        assert cats[0]["slug"] == "alpha"
-        assert cats[1]["slug"] == "beta"
+        assert [g["name"] for g in groups] == ["Other"]
+        # Contributing and Resources are not categories
+        assert [(c["name"], c["slug"]) for c in groups[0]["categories"]] == [("Alpha", "alpha"), ("Beta", "beta")]
 
     def test_category_description(self):
         groups = parse_readme(MINIMAL_README)
@@ -226,13 +214,6 @@ class TestParseReadmeSections:
         assert cats[0]["description_html"] == "Libraries for alpha stuff."
         assert cats[1]["description"] == "Tools for beta."
         assert cats[1]["description_html"] == "Tools for beta."
-
-    def test_contributing_skipped(self):
-        groups = parse_readme(MINIMAL_README)
-        all_names = []
-        for g in groups:
-            all_names.extend(c["name"] for c in g["categories"])
-        assert "Contributing" not in all_names
 
     def test_no_projects_heading(self):
         groups = parse_readme("# Just a heading\n\nSome text.\n")
@@ -287,30 +268,12 @@ class TestParseReadmeSections:
 
 
 class TestParseGroupedReadme:
-    def test_group_count(self):
+    def test_groups_and_their_categories(self):
         groups = parse_readme(GROUPED_README)
-        assert len(groups) == 2
-
-    def test_group_names(self):
-        groups = parse_readme(GROUPED_README)
-        assert groups[0]["name"] == "Group One"
-        assert groups[1]["name"] == "Group Two"
-
-    def test_group_slugs(self):
-        groups = parse_readme(GROUPED_README)
-        assert groups[0]["slug"] == "group-one"
-        assert groups[1]["slug"] == "group-two"
-
-    def test_group_one_has_one_category(self):
-        groups = parse_readme(GROUPED_README)
-        assert len(groups[0]["categories"]) == 1
-        assert groups[0]["categories"][0]["name"] == "Alpha"
-
-    def test_group_two_has_two_categories(self):
-        groups = parse_readme(GROUPED_README)
-        assert len(groups[1]["categories"]) == 2
-        assert groups[1]["categories"][0]["name"] == "Beta"
-        assert groups[1]["categories"][1]["name"] == "Gamma"
+        assert [(g["name"], g["slug"], [c["name"] for c in g["categories"]]) for g in groups] == [
+            ("Group One", "group-one", ["Alpha"]),
+            ("Group Two", "group-two", ["Beta", "Gamma"]),
+        ]
 
     def test_empty_group_skipped(self):
         readme = textwrap.dedent("""\
