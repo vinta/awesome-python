@@ -11,10 +11,13 @@ awesome-python is audited section by section. Every entry gets re-verified again
 Display names follow the canonical PyPI package name. These entries keep a different name by maintainer decision:
 
 - autobahn-python -- `autobahn`.
+- azure-sdk-for-python -- published as per-service `azure-*` packages; the umbrella `azure` package is deprecated.
+- cloud-init -- not on PyPI.
 - devpi -- `devpi-server`.
 - django-rest-framework -- `djangorestframework`.
 - django-rules -- `rules`.
 - fasthtml -- `python-fasthtml`.
+- google-cloud-python -- published as per-service `google-cloud-*` packages; the umbrella `google-cloud` package is deprecated.
 - graphify -- `graphifyy`.
 - jinja -- `Jinja2`.
 - mem0 -- `mem0ai`.
