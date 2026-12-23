@@ -1721,6 +1721,11 @@ th[data-sort][aria-sort="ascending"]::after {
 }
 
 @media (max-width: 1080px) {
+  .table thead th,
+  .table tbody td {
+    padding-inline: 0.55rem;
+  }
+
   .col-name {
     white-space: normal;
   }
@@ -1815,13 +1820,6 @@ th[data-sort][aria-sort="ascending"]::after {
   }
 }
 
-/* Below this width a long name must break mid-word, or it pushes the arrow column off-screen */
-@media (max-width: 720px) {
-  .col-name > a {
-    overflow-wrap: anywhere;
-  }
-}
-
 @media (max-width: 680px) {
   .proof-stat {
     display: block;
@@ -1894,9 +1892,9 @@ th[data-sort][aria-sort="ascending"]::after {
     border-radius: 1.25rem;
   }
 
-  .table thead th,
-  .table tbody td {
-    padding-inline: 0.55rem;
+  /* A long name must break mid-word here, or it pushes the arrow column off-screen */
+  .col-name > a {
+    overflow-wrap: anywhere;
   }
 
   .table thead th:first-child,

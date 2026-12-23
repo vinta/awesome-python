@@ -266,7 +266,7 @@ def test_long_tags_wrap_without_covering_each_other(page: Page, width: int) -> N
             tag.click(trial=True, position={"x": 10, "y": y}, timeout=1000)
 
 
-@pytest.mark.parametrize("width", [768, 1000])
+@pytest.mark.parametrize("width", [700, 768, 1000])
 def test_project_names_do_not_break_mid_word(page: Page, width: int) -> None:
     page.set_viewport_size({"width": width, "height": 800})
     page.goto("/")
