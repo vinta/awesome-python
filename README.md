@@ -929,6 +929,7 @@ _Libraries for parsing and manipulating plain text._
   - [rapidfuzz](https://github.com/rapidfuzz/RapidFuzz) - Rapid fuzzy string matching using various string metrics, with a C++ core.
 - Internationalization
   - [babel](https://github.com/python-babel/babel) - An internationalization library for Python.
+  - [parsikit](https://github.com/MRThugh/ParsiKit) - Persian text processing, localization, and Iranian data validation.
 - Parser
   - [pygments](https://github.com/pygments/pygments) - A generic syntax highlighter.
   - [pyparsing](https://github.com/pyparsing/pyparsing) - A Python library for creating PEG parsers.
