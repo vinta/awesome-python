@@ -4,7 +4,7 @@
   padding: 0;
 }
 
-/* optional, not swap: a font that misses first paint stays out for that page view instead of visibly switching mid-read. */
+/* block hides text briefly while a font loads, so most visits never see the fallback font. swap shows it on every cold load, and optional can keep it for the whole page view. */
 @font-face {
   font-family: "Cormorant Garamond";
   font-weight: 600;
