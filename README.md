@@ -442,7 +442,7 @@ _Libraries that implement Object-Relational Mapping or data mapping techniques._
 - NoSQL Databases
   - [pynamodb](https://github.com/pynamodb/PynamoDB) - A Pythonic interface for [Amazon DynamoDB](https://aws.amazon.com/dynamodb/).
   - [mongoengine](https://github.com/MongoEngine/mongoengine) - A Python object-document mapper for working with MongoDB.
-  - [beanie](https://github.com/BeanieODM/beanie) - An asynchronous Python object-document mapper (ODM) for MongoDB.
+  - [beanie](https://github.com/BeaniePlatform/beanie) - An asynchronous Python object-document mapper (ODM) for MongoDB.
   - [django-mongodb-backend](https://github.com/mongodb/django-mongodb-backend) - Official MongoDB database backend for Django.
 
 ### Database Drivers
@@ -738,7 +738,7 @@ _Libraries for debugging code._
   - [scalene](https://github.com/plasma-umass/scalene) - A high-performance, high-precision CPU, GPU, and memory profiler for Python.
 - Web Framework Toolbars
   - [django-debug-toolbar](https://github.com/django-commons/django-debug-toolbar) - Display various debug information for Django.
-  - [django-silk](https://github.com/jazzband/django-silk) - Live profiling and inspection of HTTP requests and database queries for Django.
+  - [django-silk](https://github.com/django-commons/django-silk) - Live profiling and inspection of HTTP requests and database queries for Django.
   - [flask-debugtoolbar](https://github.com/pallets-eco/flask-debugtoolbar) - A port of the django-debug-toolbar to Flask.
 
 ### Build Tools

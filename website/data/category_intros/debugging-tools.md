@@ -57,7 +57,7 @@ Pick Django Debug Toolbar to see a page's SQL queries, templates, and settings o
 
 ### Silk
 
-Pick Silk to record the requests your Django app serves, with its SQL queries, and inspect them in Silk's own UI. Its middleware [stores requests and responses in your database](https://github.com/jazzband/django-silk#request-inspection), with the time each took and the queries it ran. [Install django-silk and add its middleware, app, and URLs](https://github.com/jazzband/django-silk#installation), then run `migrate`. [By default, anybody can open its UI](https://github.com/jazzband/django-silk#authenticationauthorisation) at `/silk/`, so have it require a login.
+Pick Silk to record the requests your Django app serves, with its SQL queries, and inspect them in Silk's own UI. Its middleware [stores requests and responses in your database](https://github.com/django-commons/django-silk#request-inspection), with the time each took and the queries it ran. [Install django-silk and add its middleware, app, and URLs](https://github.com/django-commons/django-silk#installation), then run `migrate`. [By default, anybody can open its UI](https://github.com/django-commons/django-silk#authenticationauthorisation) at `/silk/`, so have it require a login.
 
 ### Flask-DebugToolbar
 
