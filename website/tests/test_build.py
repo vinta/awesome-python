@@ -406,6 +406,47 @@ class TestBuild:
         assert 'Also see <a href="/categories/audio-video/">Audio &amp; Video</a>' in category_html
         assert '<a href="#gadgets" target="_blank" rel="noopener">Gadgets</a>' in category_html
 
+    def test_category_with_intro_keeps_links_to_related_categories(self, tmp_path):
+        readme = textwrap.dedent("""\
+            # Awesome Python
+
+            Intro.
+
+            ## Projects
+
+            **Tools**
+
+            ## Audio & Video
+
+            _Media tools._
+
+            - [a1](https://example.com/a1) - A media tool.
+
+            ## Widgets
+
+            _Widget libraries. Also see [Audio & Video](#audio--video) and [awesome-widgets](https://example.com/widgets)._
+
+            - [w1](https://example.com/w1) - A widget.
+
+            # Contributing
+
+            Help!
+        """)
+        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
+        self._copy_real_templates(tmp_path)
+        intros = tmp_path / "website" / "data" / "category_intros"
+        intros.mkdir(parents=True)
+        (intros / "widgets.md").write_text("Pick w1 for widgets.\n", encoding="utf-8")
+        (intros / "audio-video.md").write_text("Pick a1 for media.\n", encoding="utf-8")
+
+        build(tmp_path)
+
+        categories = tmp_path / "website" / "output" / "categories"
+        widgets_html = (categories / "widgets" / "index.html").read_text(encoding="utf-8")
+        assert '<p>Also see: <a href="/categories/audio-video/">Audio &amp; Video</a></p>' in widgets_html
+        assert widgets_html.index("Pick w1 for widgets.</p>") < widgets_html.index("<p>Also see: ")
+        assert "Also see" not in (categories / "audio-video" / "index.html").read_text(encoding="utf-8")
+
     def test_build_creates_llms_text_alternate_without_sponsors(self, tmp_path):
         readme = textwrap.dedent("""\
             # Awesome Python

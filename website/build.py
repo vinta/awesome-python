@@ -25,6 +25,7 @@ GITHUB_REPO_URL_RE = re.compile(r"^https?://github\.com/([^/]+/[^/]+?)(?:\.git)?
 MARKDOWN_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 BULLET_LINE_RE = re.compile(r"^\s*-\s")
 ANCHOR_LINK_ATTRS_RE = re.compile(r'href="(#[^"]*)" target="_blank" rel="noopener"')
+CATEGORY_LINK_RE = re.compile(r'<a href="/categories/[^"]*">.*?</a>')
 SITE_URL = "https://awesome-python.com/"
 SITEMAP_URL = f"{SITE_URL}sitemap.xml"
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -873,6 +874,7 @@ def build(repo_root: Path) -> None:
                 category_description=category_description,
                 intro_html=intro_html,
                 guide_html=guide_html,
+                related_html=", ".join(CATEGORY_LINK_RE.findall(category["description_html"])),
                 entries=entries,
                 entry_groups=entry_groups,
                 category_urls=category_urls,

@@ -26,7 +26,7 @@
       <p class="category-subtitle">{{ category.description_html | safe }}</p>
       {% endif %}
       {% if intro_html %}
-      <div class="category-intro">{{ intro_html | safe }}</div>
+      <div class="category-intro">{{ intro_html | safe }}{% if related_html %}<p>Also see: {{ related_html | safe }}</p>{% endif %}</div>
       {% endif %}
       {% set named_groups = entry_groups | selectattr("name") | list %}
       {% if (named_groups and not group_categories) or guide_html %}
