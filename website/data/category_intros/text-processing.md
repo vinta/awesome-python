@@ -29,7 +29,7 @@ Use ftfy on text that was already decoded with the wrong encoding, like `âœ”
 
 ### RapidFuzz
 
-Pick RapidFuzz to fuzzy-match strings in bulk, or when the same words can come in a different order. Scorers like [`token_sort_ratio()`](https://rapidfuzz.github.io/RapidFuzz/Usage/fuzz.html#rapidfuzz.fuzz.token_sort_ratio) sort the words before comparing. To match a string against a list, use [the `process` module](https://github.com/rapidfuzz/RapidFuzz#process), whose `extractOne()` returns the best match.
+Pick RapidFuzz to fuzzy-match strings in bulk, or when the same words can come in a different order. Scorers like [`token_sort_ratio()`](https://rapidfuzz.github.io/RapidFuzz/reference/fuzz.html#rapidfuzz.fuzz.token_sort_ratio) sort the words before comparing. To match a string against a list, use [the `process` module](https://github.com/rapidfuzz/RapidFuzz#process), whose `extractOne()` returns the best match.
 
 ### difflib
 
