@@ -117,6 +117,12 @@ main {
   flex-direction: column;
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: pretty;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -306,7 +312,6 @@ kbd {
   line-height: 0.9;
   font-weight: 600;
   letter-spacing: -0.03em;
-  text-wrap: balance;
 }
 
 .hero-sub {
@@ -510,7 +515,6 @@ kbd {
   font-size: var(--display-lg);
   line-height: 0.9;
   font-weight: 600;
-  text-wrap: balance;
 }
 
 .category-breadcrumb {
