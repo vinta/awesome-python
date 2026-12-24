@@ -1048,6 +1048,7 @@ _Libraries for manipulating images. Also see [Computer Vision](#computer-vision)
   - [pyvips](https://github.com/libvips/pyvips) - A binding for libvips, a fast image processing library with low memory needs.
 - Barcodes and QR Codes
   - [qrcode](https://github.com/lincolnloop/python-qrcode) - A pure Python QR Code generator.
+  - [segno](https://github.com/heuer/segno) - A pure-Python QR Code generator with no dependencies and wide output-format support.
   - [python-barcode](https://github.com/WhyNotHugo/python-barcode) - Create barcodes in Python with no extra dependencies.
 - Image Serving
   - [thumbor](https://github.com/thumbor/thumbor) - A smart imaging service. It enables on-demand crop, resizing and flipping of images.
