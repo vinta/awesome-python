@@ -1219,6 +1219,7 @@ _Libraries for storing and parsing configuration options and secrets._
   - [dynaconf](https://github.com/dynaconf/dynaconf) - Dynaconf is a configuration manager with plugins for Django and Flask.
 - Secret Storage
   - [keyring](https://github.com/jaraco/keyring) - Stores and reads passwords in the operating system's keychain.
+  - [hvac](https://github.com/hvac/hvac) - A Python client for HashiCorp Vault.
 
 **Security**
 
