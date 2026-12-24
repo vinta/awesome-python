@@ -7,6 +7,8 @@ How to choose:
 - ML experiments composed from YAML files and overridden per run on the command line: hydra-core
 - An INI file read with only the standard library: configparser
 - A `.env` file loaded into environment variables, and nothing more: python-dotenv
+- A user's password or token, kept in the operating system's keychain: keyring
+- Secrets in HashiCorp Vault, read and written from your code: hvac
 
 ### Pydantic Settings
 
@@ -27,6 +29,14 @@ Use python-dotenv when your app already reads its settings from environment vari
 ### configparser
 
 Use configparser when an INI file is enough and you want no dependency outside the standard library. Its files are [easy for end users to edit](https://docs.python.org/3/library/configparser.html), and it [stores every value as a string](https://docs.python.org/3/library/configparser.html#supported-datatypes), with getter methods to convert integers, floats, and booleans. Pass [`read()`](https://docs.python.org/3/library/configparser.html#configparser.ConfigParser.read) a list of possible locations, such as the current directory, the user's home directory, and a system-wide directory, and it reads every file that exists.
+
+### keyring
+
+Pick keyring when a script or command-line tool has to remember a user's password or token between runs. It saves them in [the system's own keyring](https://keyring.readthedocs.io/en/latest/), like the macOS Keychain or Windows Credential Locker, so no password sits in a plain-text file. Save one with [`keyring.set_password()`](https://keyring.readthedocs.io/en/latest/#using-keyring), and read it back with `keyring.get_password()`.
+
+### hvac
+
+Pick hvac when your code reads, writes, or manages secrets in HashiCorp Vault. It's [the Python library HashiCorp lists for Vault](https://developer.hashicorp.com/vault/api-docs/libraries). Create an [`hvac.Client()`](https://python-hvac.org/en/stable/overview.html#initialize-the-client) with your server's HTTPS address, since plain HTTP is only for development. If you only want Vault values as app settings, use Dynaconf, which loads them for you.
 
 ### Environment variables and secrets
 

@@ -103,6 +103,7 @@ An opinionated guide to the best Python frameworks, libraries, and tools.
 **Python Language**
 
 - [Implementations](#implementations)
+- [C and C++ Bindings](#c-and-c-bindings)
 - [Built-in Classes Enhancement](#built-in-classes-enhancement)
 - [Functional Programming](#functional-programming)
 - [Asynchronous Programming](#asynchronous-programming)
@@ -616,6 +617,9 @@ _Libraries for scientific computing. Also see [Python-for-Scientists](https://gi
   - [networkx](https://github.com/networkx/networkx) - High-productivity software for complex networks.
 - Computational Geometry
   - [shapely](https://github.com/shapely/shapely) - Manipulation and analysis of geometric objects in the Cartesian plane.
+  - [trimesh](https://github.com/mikedh/trimesh) - Loads, analyzes, and edits triangular meshes, such as STL files.
+  - [cadquery](https://github.com/CadQuery/cadquery) - A parametric CAD scripting framework built on Open Cascade.
+  - [build123d](https://github.com/build123d/build123d) - A Pythonic CAD library derived from CadQuery.
 - Other
   - [colour-science](https://github.com/colour-science/colour) - Implementing a comprehensive number of colour theory transformations and algorithms.
   - [manim](https://github.com/ManimCommunity/manim) - An animation engine for explanatory math videos.
@@ -943,10 +947,11 @@ _Libraries for working with graphical user interface applications._
 
 ### Text Processing
 
-_Libraries for parsing and manipulating plain text._
+_Libraries for parsing and manipulating plain text, and for comparing text or Python objects._
 
 - Diffs
   - [difflib](https://docs.python.org/3/library/difflib.html) - (Python standard library) Helpers for computing deltas.
+  - [deepdiff](https://github.com/qlustered/deepdiff) - Finds differences between nested Python objects, such as dicts and lists.
 - Encoding and Unicode
   - [charset-normalizer](https://github.com/jawah/charset_normalizer) - Universal character encoding detector, and a dependency of requests.
   - [chardet](https://github.com/chardet/chardet) - Python character encoding detector.
@@ -1099,6 +1104,15 @@ _Implementations of Python._
 - [Cython](https://github.com/cython/cython) - Optimizing static compiler for Python.
 - [pyodide](https://github.com/pyodide/pyodide) - Python distribution for the browser and Node.js based on WebAssembly.
 
+### C and C++ Bindings
+
+_Libraries for calling C and C++ code from Python. Also see Cython in [Implementations](#implementations)._
+
+- [ctypes](https://docs.python.org/3/library/ctypes.html) - (Python standard library) Calls functions in C shared libraries.
+- [cffi](https://github.com/python-cffi/cffi) - Calls C libraries from Python using C-like declarations.
+- [pybind11](https://github.com/pybind/pybind11) - A header-only library for exposing C++ code to Python.
+- [nanobind](https://github.com/wjakob/nanobind) - C++ bindings with smaller binaries and faster builds than pybind11.
+
 ### Built-in Classes Enhancement
 
 _Libraries for enhancing Python built-in classes._
@@ -1199,13 +1213,17 @@ _Libraries to create packaged executables for release distribution._
 
 ### Configuration Files
 
-_Libraries for storing and parsing configuration options._
+_Libraries for storing and parsing configuration options and secrets._
 
-- [configparser](https://docs.python.org/3/library/configparser.html) - (Python standard library) INI file parser.
-- [python-dotenv](https://github.com/theskumar/python-dotenv) - Reads key-value pairs from a `.env` file and sets them as environment variables.
-- [pydantic-settings](https://github.com/pydantic/pydantic-settings) - Settings management using Pydantic models with validation, loading from environment variables and secrets files.
-- [hydra-core](https://github.com/hydra-ecosystem/hydra) - Hydra is a framework for elegantly configuring complex applications.
-- [dynaconf](https://github.com/dynaconf/dynaconf) - Dynaconf is a configuration manager with plugins for Django and Flask.
+- General
+  - [configparser](https://docs.python.org/3/library/configparser.html) - (Python standard library) INI file parser.
+  - [python-dotenv](https://github.com/theskumar/python-dotenv) - Reads key-value pairs from a `.env` file and sets them as environment variables.
+  - [pydantic-settings](https://github.com/pydantic/pydantic-settings) - Settings management using Pydantic models with validation, loading from environment variables and secrets files.
+  - [hydra-core](https://github.com/hydra-ecosystem/hydra) - Hydra is a framework for elegantly configuring complex applications.
+  - [dynaconf](https://github.com/dynaconf/dynaconf) - Dynaconf is a configuration manager with plugins for Django and Flask.
+- Secret Storage
+  - [keyring](https://github.com/jaraco/keyring) - Stores and reads passwords in the operating system's keychain.
+  - [hvac](https://github.com/hvac/hvac) - A Python client for HashiCorp Vault.
 
 **Security**
 
