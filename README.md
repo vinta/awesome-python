@@ -1105,6 +1105,7 @@ _Implementations of Python._
 _Libraries for calling C and C++ code from Python. Also see Cython in [Implementations](#implementations)._
 
 - [ctypes](https://docs.python.org/3/library/ctypes.html) - (Python standard library) Calls functions in C shared libraries.
+- [cffi](https://github.com/python-cffi/cffi) - Calls C libraries from Python using C-like declarations.
 
 ### Built-in Classes Enhancement
 
