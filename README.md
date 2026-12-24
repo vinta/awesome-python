@@ -613,6 +613,7 @@ _Libraries for scientific computing. Also see [Python-for-Scientists](https://gi
   - [mesa](https://github.com/mesa/mesa) - An agent-based modeling framework for building, analyzing, and visualizing complex system simulations.
 - Graphs and Networks
   - [networkx](https://github.com/networkx/networkx) - High-productivity software for complex networks.
+  - [igraph](https://github.com/igraph/python-igraph) - A Python library for creating, analyzing, and visualizing graphs and networks.
 - Computational Geometry
   - [shapely](https://github.com/shapely/shapely) - Manipulation and analysis of geometric objects in the Cartesian plane.
 - Other
