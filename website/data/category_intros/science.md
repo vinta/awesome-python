@@ -12,7 +12,8 @@ How to choose:
 - Bayesian models with priors and posteriors: PyMC
 - Processes queuing for shared resources: SimPy, or Mesa for agent-based models
 - Graphs and networks: NetworkX
-- Points, lines, and polygons in a plane: Shapely
+- Points, lines, and polygons in a plane: Shapely, or trimesh for 3D meshes like STL files
+- CAD models written as code: CadQuery, or build123d for plainer Python
 - Colour science conversions: Colour
 - Animated math videos: Manim
 
@@ -79,6 +80,18 @@ Pick NetworkX to build and analyze graphs: it's for [the creation, manipulation,
 ### Shapely
 
 Pick Shapely to analyze points, lines, and polygons in a plane. It [wraps the GEOS geometry library](https://shapely.readthedocs.io/en/stable/), with a Geometry interface for single geometries and NumPy ufuncs that run one operation over a whole array of them. Every operation [presumes your features share one Cartesian plane](https://shapely.readthedocs.io/en/stable/manual.html#coordinate-systems).
+
+### trimesh
+
+Pick trimesh to load, measure, and edit 3D meshes, like the STL files used for 3D printing. It's a library for [triangular meshes, with an emphasis on watertight surfaces](https://trimesh.org/). Load a file with [`trimesh.load_mesh()`](https://trimesh.org/quick_start.html), then read properties like `is_watertight` and `volume`.
+
+### CadQuery
+
+Pick CadQuery to build parametric 3D CAD models in a script, where changing one number changes the part. Its scripts are meant to read [close to how you'd describe the object to a person](https://cadquery.readthedocs.io/en/latest/intro.html). It exports CAD formats like STEP, and STL too. Start with [a `Workplane`](https://cadquery.readthedocs.io/en/latest/primer.html) and chain methods on it, like `.box()` and `.hole()`.
+
+### build123d
+
+Pick build123d over CadQuery when you'd rather write plain Python statements than chain method calls. It's [derived from portions of CadQuery](https://build123d.readthedocs.io/en/latest/explanation/introduction.html#where-it-comes-from), and it exports STEP too. There are [2 ways to write a part](https://build123d.readthedocs.io/en/latest/getting_started/builder_and_algebra.html): builder mode nests each feature inside `with` blocks, and algebra mode combines shapes with operators like `+` and `-`.
 
 ### Colour
 
