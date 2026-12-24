@@ -779,6 +779,7 @@ _Libraries for generating project documentation. Also see [Static Site Generator
   - [zensical](https://github.com/zensical/zensical) - A static site generator for documentation, from the Material for MkDocs team.
   - [mkdocs-material](https://github.com/squidfunk/mkdocs-material) - A documentation framework and Material Design theme built on MkDocs.
 - API Reference
+  - [mkdocstrings](https://github.com/mkdocstrings/mkdocstrings) - Automatic API reference documentation from docstrings, integrated with MkDocs.
   - [pdoc](https://github.com/mitmproxy/pdoc) - Auto-generates API documentation for Python projects.
 - Diagrams
   - [diagrams](https://github.com/mingrammer/diagrams) - Diagrams as code for prototyping cloud system architectures.
