@@ -513,6 +513,7 @@ _Libraries and software for indexing and performing search queries on data._
   - [django-haystack](https://github.com/django-haystack/django-haystack) - Modular search for Django.
 - Vector Search
   - [faiss-cpu](https://github.com/facebookresearch/faiss) - A library for efficient similarity search and clustering of dense vectors.
+  - [hnswlib](https://github.com/nmslib/hnswlib) - Fast approximate nearest neighbor search over dense vectors.
 
 ### Serialization
 
