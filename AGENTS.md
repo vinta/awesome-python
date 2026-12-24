@@ -1,8 +1,10 @@
 # AGENTS.md
 
-An opinionated guide to the best Python frameworks, libraries, and tools.
+The definitive list that answers "I want to do X in Python, which tool should I use?"
 
 [README.md](README.md) is the source of truth for entries, and `website/data/category_intros/` holds the category page intros; `website/` renders both into [awesome-python.com](https://awesome-python.com/).
+
+## Writing
 
 Use straight quotes (`"` and `'`) in all text written for this repo: README entries, category intros, templates, docs, and commit messages. Keep a curly quote only where the character itself is the subject, as in an encoding example.
 
