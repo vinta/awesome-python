@@ -190,6 +190,7 @@ _Libraries for building AI applications, LLM integrations, and autonomous agents
   - [faster-whisper](https://github.com/SYSTRAN/faster-whisper) - A Whisper reimplementation on CTranslate2, up to 4 times faster than openai-whisper with less memory.
   - [openai-whisper](https://github.com/openai/whisper) - A general-purpose automatic speech recognition model trained on 680k hours of multilingual and multitask supervised data.
   - [gTTS](https://github.com/pndurette/gTTS) - Python library and CLI tool for converting text to speech using Google Translate TTS.
+  - [mlx-audio](https://github.com/Neywa-Labs/mlx-audio) - Run text-to-speech and speech-to-text models locally on Apple Silicon with MLX.
   - [funasr](https://github.com/modelscope/FunASR) - Industrial-grade speech recognition toolkit with speaker diarization and emotion detection.
 
 ### Deep Learning
@@ -802,11 +803,14 @@ _Software and libraries for DevOps._
 - Deployment
   - [fabric](https://github.com/fabric/fabric) - A simple, Pythonic tool for remote execution and deployment.
   - [chalice](https://github.com/aws/chalice) - A Python serverless microframework for AWS.
-- Monitoring and Processes
-  - [psutil](https://github.com/giampaolo/psutil) - A cross-platform process and system utilities module.
+- Monitoring
+  - [opentelemetry-sdk](https://github.com/open-telemetry/opentelemetry-python) - Collect and export traces, metrics, and logs from Python applications.
+  - [prometheus-client](https://github.com/prometheus/client_python) - The official Prometheus client, for exposing metrics from Python applications.
   - [sentry-sdk](https://github.com/getsentry/sentry-python) - Sentry SDK for Python.
-  - [supervisor](https://github.com/Supervisor/supervisor) - Supervisor process control system for UNIX.
   - [flower](https://github.com/mher/flower) - A real-time monitor and web admin for Celery task queues.
+- Processes
+  - [psutil](https://github.com/giampaolo/psutil) - A cross-platform process and system utilities module.
+  - [supervisor](https://github.com/Supervisor/supervisor) - Supervisor process control system for UNIX.
   - [sh](https://github.com/amoffat/sh) - A full-fledged subprocess replacement for Python.
 - Backup
   - [borgbackup](https://github.com/borgbackup/borg) - A deduplicating archiver with compression and encryption.
