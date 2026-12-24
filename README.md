@@ -709,6 +709,7 @@ _Libraries for testing codebases. Also see [Mocking and Test Data](#mocking-and-
   - [locust](https://github.com/locustio/locust) - Scalable user load testing tool written in Python.
 - Benchmarking
   - [pytest-benchmark](https://github.com/ionelmc/pytest-benchmark) - A pytest fixture for benchmarking code.
+  - [asv](https://github.com/airspeed-velocity/asv) - A tool for benchmarking Python code and tracking performance over time.
 - API Testing
   - [schemathesis](https://github.com/schemathesis/schemathesis) - Automatic property-based testing of web APIs from OpenAPI, GraphQL, or gRPC specs.
 - Integration Testing
