@@ -962,6 +962,7 @@ _Libraries for parsing and manipulating plain text._
   - [unidecode](https://github.com/avian2/unidecode) - ASCII transliterations of Unicode text.
 - Unique identifiers
   - [shortuuid](https://github.com/skorokithakis/shortuuid) - A generator library for concise, unambiguous and URL-safe UUIDs.
+  - [python-ulid](https://github.com/mdomke/python-ulid) - A Python implementation of ULIDs: sortable, URL-safe IDs with a timestamp prefix.
 
 ### HTML Manipulation
 
