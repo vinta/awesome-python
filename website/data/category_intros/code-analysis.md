@@ -5,16 +5,16 @@ How to choose:
 - Linting and formatting: Ruff
 - Type checks that rely on mypy plugins: mypy
 - A type checker from the makers of Ruff: ty
-- Type checking in your editor: Pyright through Pylance in VS Code, basedpyright elsewhere
+- Type checking in your editor: Pyright through Pylance in VS Code, Pyrefly or ty elsewhere
 - A new checker that reads your existing mypy config: Pyrefly
-- Running your checks on every commit: pre-commit
+- Running your checks on every commit: pre-commit, or prek for a monorepo
 - Rules for which modules may import which: Import Linter
 - Dead code or tangled functions: Vulture, or complexipy for complexity
-- Pylint, pycodestyle, and McCabe under one command: Prospector
+- Unused or missing dependencies: deptry
 - Inference-based checks on code that isn't fully typed: Pylint
 - A lint plugin of your own: Flake8
 - Security scans with a baseline of known issues: Bandit
-- Refactoring: Rope, or ast-grep to rewrite code by pattern
+- Refactoring: Rope, LibCST for your own codemods, or ast-grep to rewrite code by pattern
 
 ### Ruff
 
@@ -32,17 +32,17 @@ Pick ty when you already run Ruff and want a type checker from the same team, [d
 
 Pick Pyright for type checking in VS Code, where its docs [recommend the Pylance extension](https://github.com/microsoft/pyright/blob/main/docs/installation.md). Pylance runs Pyright's checker and adds features like semantic highlighting. Pyright is [a standards-based type checker](https://github.com/microsoft/pyright) built for large codebases. Start with [a minimal `pyrightconfig.json`](https://github.com/microsoft/pyright/blob/main/docs/getting-started.md) that lists the code to check, run Pyright with its default settings, then add annotations as you go.
 
-### basedpyright
-
-Pick basedpyright for Pyright's checks with [every diagnostic rule on by default](https://docs.basedpyright.com/latest/benefits-over-pyright/better-defaults/), the less severe ones reported as warnings. It also brings [Pylance's features to any editor](https://docs.basedpyright.com/latest/benefits-over-pyright/pylance-features/) that supports the language server protocol. On an existing project, write [a baseline](https://docs.basedpyright.com/latest/benefits-over-pyright/baseline/) of the current errors and commit it, so only new or modified code reports errors.
-
 ### Pyrefly
 
-Try Pyrefly on a project that runs mypy or Pyright today. When it finds that configuration and no Pyrefly config of its own, `pyrefly check` [reads it for the run](https://pyrefly.org/en/docs/compare/#try-it-alongside-your-current-checker) without writing anything to disk. To switch, run [`pyrefly init`](https://pyrefly.org/en/docs/installation/), which attempts to migrate that configuration.
+Try Pyrefly on a project that runs mypy or Pyright today. When it finds that configuration and no Pyrefly config of its own, `pyrefly check` [reads it for the run](https://pyrefly.org/en/docs/compare/#try-it-alongside-your-current-checker) without writing anything to disk. To switch, run [`pyrefly init`](https://pyrefly.org/en/docs/installation/), which attempts to migrate that configuration. It also [works in editors](https://pyrefly.org/en/docs/IDE/) beyond VS Code, like Vim and Emacs.
 
 ### pre-commit
 
 Use pre-commit to run your linters, formatters, and type checkers before every commit. It's [a multi-language package manager for git hooks](https://pre-commit.com/#introduction), and Ruff, Black, isort, Flake8, and Bandit all document a hook for it. List your hooks in `.pre-commit-config.yaml`, run `pre-commit install`, and [run them against all files](https://pre-commit.com/#quick-start) whenever you add one.
+
+### prek
+
+Pick prek over pre-commit for a monorepo: you keep shared checks in the root, and [each project can have its own hook configuration](https://prek.j178.dev/monorepos/). It's also a faster, drop-in replacement for pre-commit. Your existing `.pre-commit-config.yaml` [works unchanged](https://prek.j178.dev/quickstart/), so run `prek install` to switch.
 
 ### Import Linter
 
@@ -52,13 +52,13 @@ Pick Import Linter to keep the parts of your architecture apart: it [imposes con
 
 Pick Vulture to find unused code in a large codebase, from functions and classes to unreachable code. Point it at your files or packages, like [`vulture myscript.py mypackage/`](https://github.com/jendrikseipp/vulture#usage). Run it on your test suite too, and it also finds untested code.
 
+### deptry
+
+Pick deptry to find dependencies you declare but never import, and packages you import but never declare. It [compares the imports in your code](https://deptry.com/) with the dependencies your project lists. Run `deptry .` from your project root, in the project's own virtual environment.
+
 ### complexipy
 
 Pick complexipy to flag functions whose control flow is hard to follow. It scores [cognitive complexity](https://complexipy.com/), where each level of nesting adds to a function's score. Run `complexipy .` on your project and set the score above which a function fails.
-
-### Prospector
-
-Pick Prospector to run several analysis tools as one: it [brings together](https://prospector.landscape.io/en/stable/) Pylint, pycodestyle, and McCabe complexity, with default profiles meant to be useful out of the box. Run `prospector` from your project root with no arguments, and it [figures out the rest](https://prospector.landscape.io/en/stable/usage.html) with sensible defaults.
 
 ### Pylint
 
@@ -71,6 +71,10 @@ Keep Flake8 only when you depend on a plugin of your own, since Ruff [doesn't su
 ### Bandit
 
 Keep Bandit next to Ruff when security checks need a workflow of their own. Bandit [finds common security issues](https://bandit.readthedocs.io/en/latest/) in Python code, and `bandit -r` scans a whole directory. It can compare a run against [a baseline report](https://bandit.readthedocs.io/en/latest/start.html#baseline) to skip known non-issues, report only high-severity issues, or run a single profile of tests, like ShellInjection. Its tests are plugins, so you can [write your own](https://bandit.readthedocs.io/en/latest/plugins/index.html).
+
+### LibCST
+
+Pick LibCST to write your own refactoring in Python and run it on a whole codebase. Its syntax tree [keeps comments and whitespace](https://libcst.readthedocs.io/en/latest/), so your formatting survives the change. Write the change as [a codemod](https://libcst.readthedocs.io/en/latest/codemods_tutorial.html), then run it with `python3 -m libcst.tool codemod`.
 
 ### Rope
 
