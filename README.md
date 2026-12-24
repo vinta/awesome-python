@@ -659,26 +659,27 @@ _Tools for static analysis, linters and code quality checkers. Also see [awesome
 - General
   - [import-linter](https://github.com/import-linter/import-linter) - A linter that enforces architectural constraints on imports between Python modules.
   - [vulture](https://github.com/jendrikseipp/vulture) - A tool for finding and analyzing dead Python code.
+  - [deptry](https://github.com/osprey-oss/deptry) - A tool that finds unused, missing, and transitive dependencies in a project.
   - [complexipy](https://github.com/rohaquinlop/complexipy) - Cognitive complexity analysis for Python code, written in Rust.
-  - [prospector](https://github.com/prospector-dev/prospector) - A tool to analyze Python code.
 - Git Hooks
   - [pre-commit](https://github.com/pre-commit/pre-commit) - A framework for managing and maintaining multi-language pre-commit hooks.
+  - [prek](https://github.com/j178/prek) - A fast Git hook manager that runs existing pre-commit configs, written in Rust.
 - Linters and Formatters
   - [ruff](https://github.com/astral-sh/ruff) - An extremely fast Python linter and code formatter.
   - [black](https://github.com/psf/black) - The uncompromising Python code formatter.
-  - [isort](https://github.com/PyCQA/isort) - A Python utility / library to sort imports.
-  - [pylint](https://github.com/pylint-dev/pylint) - A fully customizable source code analyzer.
+  - [isort](https://github.com/PyCQA/isort) - A tool and library for sorting and grouping Python imports.
   - [flake8](https://github.com/PyCQA/flake8) - A wrapper around `pycodestyle`, `pyflakes` and McCabe.
     - [awesome-flake8-extensions](https://github.com/DmytroLitvinov/awesome-flake8-extensions)
+  - [pylint](https://github.com/pylint-dev/pylint) - A fully customizable source code analyzer.
   - [bandit](https://github.com/PyCQA/bandit) - A tool designed to find common security issues in Python code.
 - Refactoring
-  - [rope](https://github.com/python-rope/rope) - Rope is a Python refactoring library.
+  - [libcst](https://github.com/Instagram/LibCST) - A syntax tree parser for writing codemods that keep comments and formatting.
+  - [rope](https://github.com/python-rope/rope) - A Python refactoring library for renaming, moving, and extracting code.
   - [ast-grep-cli](https://github.com/ast-grep/ast-grep) - A CLI tool for structural code search, linting, and rewriting based on syntax trees.
 - Type Checkers - [awesome-python-typing](https://github.com/typeddjango/awesome-python-typing)
   - [mypy](https://github.com/python/mypy) - A static type checker for Python.
   - [ty](https://github.com/astral-sh/ty) - An extremely fast Python type checker and language server.
   - [pyright](https://github.com/microsoft/pyright) - Full-featured static type checker for Python from Microsoft, the engine behind Pylance.
-  - [basedpyright](https://github.com/DetachHead/basedpyright) - A pyright fork with stricter defaults and Pylance features in its language server.
   - [pyrefly](https://github.com/pyrefly-org/pyrefly) - A fast type checker and language server for Python.
 
 ### Testing

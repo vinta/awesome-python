@@ -104,6 +104,7 @@ Projects the maintainer decided not to list, with the evidence at decision time,
 - valkey-io/valkey -- 2026-12-23, 6,734,630 downloads/month (ClickPy, package valkey): valkey-py is a redis-py fork at about 2% of redis (281,153,324), and Valkey presents valkey-glide (1,433,072) as its official client.
 - mkdocstrings/mkdocstrings -- 2026-12-23, 7,138,245 downloads/month (ClickPy): In maintenance mode. It requires the unmaintained mkdocs, and its author joined Zensical's core team to build API documentation there. Rejudge if mkdocstrings leaves maintenance mode, or when Zensical ships native API documentation.
 - pyutils/line_profiler -- 2026-12-23, 1,917,111 downloads/month (ClickPy, package line-profiler): Profiler is at cap, and it shows no rising trend (2.1M in September 2026, 1.9M in November).
+- rubik/radon -- 2026-12-24, 8,566,258 downloads/month (ClickPy): Past the 12-month activity line, with its last commit on 2024-10-20 and last release 6.0.1 on 2023-03-26. ruff already checks cyclomatic complexity.
 
 ## Last Audited
 
