@@ -14,18 +14,13 @@
             <a class="project-link" href="{{ entry.url }}" target="_blank" rel="noopener"
               >{{ entry.name }}</a
             >
-            <span class="mobile-cat{% if grouped_page and (not entry.subcategories or category_urls[entry.subcategories[0].value.split(' > ')[0]] == section_path) %} repeats-heading{% endif %}"
-              >{% if entry.subcategories %}{{ entry.subcategories[0].value.split(' > ')[0] }}{%
-              else %}{{ entry.categories[0] if home else category.name }}{% endif %}</span
+            <span class="mobile-cat{% if grouped_page and (not entry.subcategories or category_urls[entry.subcategories[0].category] == section_path) %} repeats-heading{% endif %}"
+              >{% if entry.subcategories %}{{ entry.subcategories[0].category }}{%
+              else %}{{ entry.categories[0] if home else category_name }}{% endif %}</span
             >
           </td>
           <td class="col-downloads">
-            {% if entry.downloads is not none %}{{
-            "{:,}".format(entry.downloads) }}{% elif entry.source_type ==
-            'Stdlib' %}<span class="source-badge">Stdlib</span>{% elif
-            entry.bundled %}<span class="source-badge">Bundled</span>{% elif
-            entry.badge %}<span class="source-badge">{{ entry.badge }}</span>{%
-            else %}<span class="source-badge">Not on PyPI</span>{% endif %}
+            {% if entry.downloads is not none %}{{ "{:,}".format(entry.downloads) }}{% else %}<span class="source-badge">{{ entry.badge }}</span>{% endif %}
           </td>
           <td class="col-stars">
             {% if entry.stars is not none %}{{ "{:,}".format(entry.stars) }}{%
@@ -33,51 +28,44 @@
               >{{ entry.source_type }}</span
             >{% else %}&mdash;{% endif %}
           </td>
-          <td
-            class="col-commit"
-            {%
-            if
-            entry.last_commit_at
-            %}data-commit="{{ entry.last_commit_at }}"
-            {%
-            endif
-            %}
-          >
+          <td class="col-commit">
             {% if entry.last_commit_at %}<time
               datetime="{{ entry.last_commit_at }}"
               >{{ entry.last_commit_at[:10] }}</time
             >{% else %}&mdash;{% endif %}
           </td>
           <td class="col-cat">
-            {% for subcat in entry.subcategories %}
-            <a class="tag{% if subcat.url == current_path %} active{% endif %}{% if grouped_page and category_urls[subcat.value.split(' > ')[0]] == section_path %} repeats-heading{% endif %}" href="{{ category_urls[subcat.value.split(' > ')[0]] }}#{{ subcat.slug }}">
-              {{ subcat.name }}
-            </a>
-            {% endfor %}
-            {% for cat in entry.categories %}
-            <a
-              class="tag{% if category_urls[cat] == current_path %} active{% endif %}{% if grouped_page and category_urls[cat] == current_path %} repeats-heading{% endif %}"
-              href="{{ category_urls[cat] }}"
-              >{{ cat }}</a
-            >
-            {% endfor %}
-            {% if entry.groups %}
-            {% set group_url = filter_urls[entry.groups[0]] %}
-            <a
-              class="tag tag-group{% if group_url == current_path %} active{% endif %}"
-              href="{{ group_url }}"
-            >
-              {{ entry.groups[0] }}
-            </a>
-            {% endif %}
-            {% if entry.source_type == 'Stdlib' %}
-            <a
-              class="tag tag-source{% if '/categories/built-in/' == current_path %} active{% endif %}"
-              href="/categories/built-in/"
-            >
-              Stdlib
-            </a>
-            {% endif %}
+            <div class="tags">
+              {% for subcat in entry.subcategories %}
+              <a class="tag{% if subcat.url == current_path %} active{% endif %}{% if grouped_page and category_urls[subcat.category] == section_path %} repeats-heading{% endif %}" href="{{ category_urls[subcat.category] }}#{{ subcat.slug }}">
+                {{ subcat.name }}
+              </a>
+              {% endfor %}
+              {% for cat in entry.categories %}
+              <a
+                class="tag{% if category_urls[cat] == current_path %} active{% endif %}{% if grouped_page and category_urls[cat] == current_path %} repeats-heading{% endif %}"
+                href="{{ category_urls[cat] }}"
+                >{{ cat }}</a
+              >
+              {% endfor %}
+              {% if entry.groups %}
+              {% set group_url = category_urls[entry.groups[0]] %}
+              <a
+                class="tag tag-group{% if group_url == current_path %} active{% endif %}"
+                href="{{ group_url }}"
+              >
+                {{ entry.groups[0] }}
+              </a>
+              {% endif %}
+              {% if entry.source_type == 'Stdlib' %}
+              <a
+                class="tag tag-source{% if '/categories/built-in/' == current_path %} active{% endif %}"
+                href="/categories/built-in/"
+              >
+                Stdlib
+              </a>
+              {% endif %}
+            </div>
           </td>
           <td class="col-arrow"><span class="arrow" aria-hidden="true">&rarr;</span></td>
         </tr>
@@ -91,7 +79,7 @@
         {% endif %}
         <tr class="expand-row" id="expand-{{ index }}">
           <td></td>
-          <td colspan="5">
+          <td colspan="6">
             <div class="expand-content">
               {% if entry.also_see %}
               <div class="expand-also-see">
@@ -129,6 +117,5 @@
               </div>
             </div>
           </td>
-          <td></td>
         </tr>
 {% endmacro %}

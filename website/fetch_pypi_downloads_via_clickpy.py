@@ -23,10 +23,9 @@ never queried, and reason records why. The file starts with a header row (name, 
 downloads, fetched_at) — package is the PyPI package the row actually
 measured ("-" for null overrides) — and every row carries the sweep
 date: a cache fetched within the last 7 days is current enough for
-audit verdicts, so only re-run when older. Cross-checks against other
-sources (fetch_pypi_downloads_via_bigquery.py,
-fetch_pypi_downloads_via_pepy.py) print to stdout and never touch the
-cache.
+audit verdicts, so only re-run when older. Cross-checks against
+pepy.tech (fetch_pypi_downloads_via_pepy.py) print to stdout and never
+touch the cache.
 
 Usage: python fetch_pypi_downloads_via_clickpy.py
 """

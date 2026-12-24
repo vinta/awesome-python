@@ -9,8 +9,8 @@ How to choose:
 - Bytes that may not be text, identified by MIME type: chardet
 - Translating an app, or formatting numbers and dates for a locale: Babel
 - Syntax highlighting for source code: Pygments
-- A grammar of your own: pyparsing to pull data from well-formatted text, parsy for a small language
-- SQL: sqlparse to split and format it, SQLGlot to translate it between dialects
+- Text that needs a grammar: pyparsing to pull data from well-formatted text, Lark for a language of your own
+- SQL, to format it or translate it between dialects: SQLGlot
 - Phone numbers: phonenumbers
 - URL slugs: python-slugify, or Unidecode for plain ASCII text
 - Short, URL-safe IDs: shortuuid
@@ -29,7 +29,7 @@ Use ftfy on text that was already decoded with the wrong encoding, like `âœ”
 
 ### RapidFuzz
 
-Pick RapidFuzz to fuzzy-match strings in bulk, or when the same words can come in a different order. Scorers like [`token_sort_ratio()`](https://rapidfuzz.github.io/RapidFuzz/Usage/fuzz.html#rapidfuzz.fuzz.token_sort_ratio) sort the words before comparing. To match a string against a list, use [the `process` module](https://github.com/rapidfuzz/RapidFuzz#process), whose `extractOne()` returns the best match.
+Pick RapidFuzz to fuzzy-match strings in bulk, or when the same words can come in a different order. Scorers like [`token_sort_ratio()`](https://rapidfuzz.github.io/RapidFuzz/reference/fuzz.html#rapidfuzz.fuzz.token_sort_ratio) sort the words before comparing. To match a string against a list, use [the `process` module](https://github.com/rapidfuzz/RapidFuzz#process), whose `extractOne()` returns the best match.
 
 ### difflib
 
@@ -47,17 +47,13 @@ Pick Pygments to syntax-highlight source code, for [code hosting, forums, wikis]
 
 Pick pyparsing to pull data out of text in a known format, such as reports or command strings: its docs say to [use it on strings assumed to be well-formatted](https://pyparsing-docs.readthedocs.io/en/latest/HowToUsePyparsing.html). You build the grammar in Python code, and it [handles whitespace, quoted strings, and comments](https://github.com/pyparsing/pyparsing) for you. Name the parts you want, and [read them back by name](https://github.com/pyparsing/pyparsing/blob/master/pyparsing/ai/best_practices.md) from the results.
 
-### parsy
+### Lark
 
-Pick parsy to write a parser for a small language as readable code. It [excels at easy-to-read parsers for relatively small languages](https://parsy.readthedocs.io/en/latest/overview.html), with a minimal core and no built-in helpers for specific grammars. Its docs also say projects with demanding speed or error-message needs may have to look elsewhere. Start [from primitives like `regex()`](https://parsy.readthedocs.io/en/latest/tutorial.html), combine them into larger parsers, and call `.parse()` on your input.
-
-### sqlparse
-
-Pick sqlparse to split, format, or parse SQL without validating it. It [makes no assumptions about a particular SQL dialect](https://sqlparse.readthedocs.io/en/latest/), so vendor extensions and templated SQL parse too. Its [three main functions](https://sqlparse.readthedocs.io/en/latest/intro.html) are `split()`, `format()`, and `parse()`.
+Pick Lark to parse a language of your own from a written grammar. It [keeps the grammar separate from your code](https://lark-parser.readthedocs.io/en/latest/philosophy.html), in a format based on EBNF, and builds the parse tree for you. Pass your grammar to [`Lark()`](https://lark-parser.readthedocs.io/en/latest/json_tutorial.html), then call `.parse()` on your text.
 
 ### SQLGlot
 
-Pick SQLGlot to translate SQL between dialects, or to read and rewrite a query as an [expression tree](https://github.com/tobymao/sqlglot/blob/main/posts/ast_primer.md). Start with [`sqlglot.transpile()`](https://github.com/tobymao/sqlglot#formatting-and-transpiling), which takes your SQL with its `read` and `write` dialects. If you parse with `parse_one()`, [always pass the dialect when you know it](https://github.com/tobymao/sqlglot#faq), or valid SQL may fail to parse.
+Pick SQLGlot to format SQL, to translate it between dialects, or to read and rewrite a query as an [expression tree](https://github.com/tobymao/sqlglot/blob/main/posts/ast_primer.md). Start with [`sqlglot.transpile()`](https://github.com/tobymao/sqlglot#formatting-and-transpiling), which takes your SQL with its `read` and `write` dialects. If you parse with `parse_one()`, [always pass the dialect when you know it](https://github.com/tobymao/sqlglot#faq), or valid SQL may fail to parse.
 
 ### phonenumbers
 

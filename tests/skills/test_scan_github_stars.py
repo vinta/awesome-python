@@ -1,18 +1,12 @@
-import importlib.util
 import json
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
 import pytest
+import scan_github_stars as module
 
 
 @pytest.fixture
 def scan(tmp_path, monkeypatch, capsys):
-    script = Path(__file__).resolve().parents[2] / ".agents/skills/scan-github-stars/scripts/scan_github_stars.py"
-    spec = importlib.util.spec_from_file_location("scan_github_stars", script)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
     monkeypatch.setattr(module, "LEDGER", tmp_path / "starred-scan.tsv")
     monkeypatch.setattr(module, "REGISTER", tmp_path / "audit-logs.md")
     monkeypatch.setattr(module, "listed_repos", lambda: {"example/listed"})
@@ -32,7 +26,7 @@ def scan(tmp_path, monkeypatch, capsys):
     }
 
     def run(*args, stars=None):
-        monkeypatch.setattr(module.sys, "argv", [str(script), *args])
+        monkeypatch.setattr(module.sys, "argv", ["scan_github_stars.py", *args])
         monkeypatch.setattr(module, "gh", lambda *args: "maintainer" if args[1] == "user" else "\n".join(json.dumps(s) for s in (stars or [star])))
         module.main()
         return capsys.readouterr()

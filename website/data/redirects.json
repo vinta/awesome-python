@@ -18,6 +18,10 @@
   "/categories/gui-development/terminal/": "/categories/cli-development/tui-frameworks/",
   "/categories/gui-development/wrappers/": "/categories/gui-development/",
   "/categories/http-clients/clients/": "/categories/http-clients/",
+  "/categories/testing/fake-data/": "/categories/mocking-and-test-data/fake-data/",
+  "/categories/testing/http-mocking/": "/categories/mocking-and-test-data/http-mocking/",
+  "/categories/testing/mock/": "/categories/mocking-and-test-data/mock/",
+  "/categories/testing/object-factories/": "/categories/mocking-and-test-data/object-factories/",
   "/categories/text-processing/general/": "/categories/text-processing/diffs/",
   "/categories/web-servers/rpc/": "/categories/web-apis/rpc/"
 }

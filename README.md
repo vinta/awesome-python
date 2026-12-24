@@ -66,6 +66,7 @@ An opinionated guide to the best Python frameworks, libraries, and tools.
 - [Interactive Interpreter](#interactive-interpreter)
 - [Code Analysis](#code-analysis)
 - [Testing](#testing)
+- [Mocking and Test Data](#mocking-and-test-data)
 - [Debugging Tools](#debugging-tools)
 - [Build Tools](#build-tools)
 - [Documentation](#documentation)
@@ -245,7 +246,7 @@ _Libraries for working with human languages._
 
 ### Computer Vision
 
-_Libraries for image and video analysis, object detection, and OCR._
+_Libraries for image and video analysis, object detection, and OCR. Also see [Image Processing](#image-processing)._
 
 - General
   - [opencv-python](https://github.com/opencv/opencv-python) - Open Source Computer Vision Library.
@@ -287,7 +288,7 @@ _Traditional full stack web frameworks. Also see [Web APIs](#web-apis)._
 
 ### Web APIs
 
-_Libraries for building RESTful, GraphQL, and RPC APIs._
+_Libraries for building RESTful, GraphQL, and RPC APIs. Also see [Web Frameworks](#web-frameworks)._
 
 - Django
   - [django-rest-framework](https://github.com/encode/django-rest-framework) - A powerful and flexible toolkit to build web APIs.
@@ -384,7 +385,7 @@ _Enterprise resource planning frameworks._
 
 ### Static Site Generators
 
-_A static site generator is software that takes text and templates as input and produces HTML files as output._
+_A static site generator is software that takes text and templates as input and produces HTML files as output. Also see [Documentation](#documentation)._
 
 - [pelican](https://github.com/getpelican/pelican) - Static site generator that supports Markdown and reST syntax.
 - [nikola](https://github.com/getnikola/nikola) - A static website and blog generator.
@@ -406,7 +407,7 @@ _Libraries for working with HTTP._
 
 ### Web Scraping
 
-_Libraries to automate web scraping and extract web content._
+_Libraries to automate web scraping and extract web content. Also see [HTML Manipulation](#html-manipulation)._
 
 - Frameworks
   - [browser-use](https://github.com/browser-use/browser-use) - Make websites accessible for AI agents with easy browser automation.
@@ -431,7 +432,7 @@ _Libraries for sending email._
 
 ### ORM
 
-_Libraries that implement Object-Relational Mapping or data mapping techniques._
+_Libraries that implement Object-Relational Mapping or data mapping techniques. Also see [Database Drivers](#database-drivers) and [Database](#database)._
 
 - Relational Databases
   - [sqlalchemy](https://github.com/sqlalchemy/sqlalchemy) - The Python SQL Toolkit and Object Relational Mapper.
@@ -442,12 +443,12 @@ _Libraries that implement Object-Relational Mapping or data mapping techniques._
 - NoSQL Databases
   - [pynamodb](https://github.com/pynamodb/PynamoDB) - A Pythonic interface for [Amazon DynamoDB](https://aws.amazon.com/dynamodb/).
   - [mongoengine](https://github.com/MongoEngine/mongoengine) - A Python object-document mapper for working with MongoDB.
-  - [beanie](https://github.com/BeanieODM/beanie) - An asynchronous Python object-document mapper (ODM) for MongoDB.
+  - [beanie](https://github.com/BeaniePlatform/beanie) - An asynchronous Python object-document mapper (ODM) for MongoDB.
   - [django-mongodb-backend](https://github.com/mongodb/django-mongodb-backend) - Official MongoDB database backend for Django.
 
 ### Database Drivers
 
-_Libraries for connecting and operating databases._
+_Libraries for connecting and operating databases. Also see [ORM](#orm) and [Database](#database)._
 
 - MySQL - [awesome-mysql](https://github.com/shlomi-noach/awesome-mysql)
   - [pymysql](https://github.com/PyMySQL/PyMySQL) - A pure-Python MySQL and MariaDB client library, based on PEP 249.
@@ -470,11 +471,12 @@ _Libraries for connecting and operating databases._
 - NoSQL Databases
   - [redis](https://github.com/redis/redis-py) - The Python client for Redis.
   - [pymongo](https://github.com/mongodb/mongo-python-driver) - The official Python client for MongoDB.
+  - [neo4j](https://github.com/neo4j/neo4j-python-driver) - The official Python driver for the Neo4j graph database.
   - [cassandra-driver](https://github.com/apache/cassandra-python-driver) - The Python driver for Apache Cassandra.
 
 ### Database
 
-_In-process databases usable directly from Python._
+_In-process databases usable directly from Python. Also see [ORM](#orm) and [Database Drivers](#database-drivers)._
 
 - Analytical
   - [duckdb](https://github.com/duckdb/duckdb) - An in-process SQL OLAP database management system, optimized for analytics and fast queries, similar to SQLite but for analytical workloads.
@@ -681,12 +683,12 @@ _Tools for static analysis, linters and code quality checkers. Also see [awesome
 
 ### Testing
 
-_Libraries for testing codebases and generating test data. Also see [awesome-python-testing](https://github.com/cleder/awesome-python-testing)._
+_Libraries for testing codebases. Also see [Mocking and Test Data](#mocking-and-test-data) and [awesome-python-testing](https://github.com/cleder/awesome-python-testing)._
 
 - Frameworks
-  - [pytest](https://github.com/pytest-dev/pytest) - A mature full-featured Python testing tool.
+  - [pytest](https://github.com/pytest-dev/pytest) - A mature, full-featured Python testing tool.
     - [awesome-pytest](https://github.com/augustogoulart/awesome-pytest)
-  - [hypothesis](https://github.com/HypothesisWorks/hypothesis) - Hypothesis is an advanced QuickCheck-style property-based testing library.
+  - [hypothesis](https://github.com/HypothesisWorks/hypothesis) - An advanced QuickCheck-style property-based testing library.
   - [robotframework](https://github.com/robotframework/robotframework) - A generic test automation framework.
 - Test Runners
   - [tox](https://github.com/tox-dev/tox) - A generic virtual environment management and test command-line tool.
@@ -694,25 +696,38 @@ _Libraries for testing codebases and generating test data. Also see [awesome-pyt
 - Browser Automation
   - [playwright-python](https://github.com/microsoft/playwright-python) - Python version of the Playwright testing and automation library.
   - [selenium](https://github.com/SeleniumHQ/selenium) - Python bindings for [Selenium](https://selenium.dev/) [WebDriver](https://selenium.dev/documentation/webdriver/).
-  - [stagehand](https://github.com/browserbase/stagehand) - A fast and token-efficient browser automation SDK to extract data and perform self-healing actions on web pages.
-  - [seleniumbase](https://github.com/seleniumbase/SeleniumBase) - Python framework for web automation & testing, with stealth options.
+  - [stagehand](https://github.com/browserbase/stagehand) - A browser automation SDK that mixes AI actions and data extraction with scripted steps.
+  - [seleniumbase](https://github.com/seleniumbase/SeleniumBase) - A Python framework for web automation and testing, with stealth options.
 - Load Testing
   - [locust](https://github.com/locustio/locust) - Scalable user load testing tool written in Python.
 - Benchmarking
   - [pytest-benchmark](https://github.com/ionelmc/pytest-benchmark) - A pytest fixture for benchmarking code.
 - API Testing
   - [schemathesis](https://github.com/schemathesis/schemathesis) - Automatic property-based testing of web APIs from OpenAPI, GraphQL, or gRPC specs.
+- Integration Testing
+  - [testcontainers](https://github.com/testcontainers/testcontainers-python) - Throwaway Docker containers for tests that need a real database or message broker.
+- Snapshot Testing
+  - [syrupy](https://github.com/syrupy-project/syrupy) - A pytest plugin that compares test output with saved snapshots.
+  - [inline-snapshot](https://github.com/15r10nk/inline-snapshot) - Snapshot testing that writes expected values into your test code.
+- Code Coverage
+  - [coverage](https://github.com/coveragepy/coveragepy) - Code coverage measurement.
+
+### Mocking and Test Data
+
+_Libraries for mocking dependencies and generating test data. Also see [Testing](#testing)._
+
 - Mock
   - [unittest.mock](https://docs.python.org/3/library/unittest.mock.html) - (Python standard library) A mocking and patching library.
-  - [responses](https://github.com/getsentry/responses) - A utility library for mocking out the requests Python library.
-  - [vcrpy](https://github.com/kevin1024/vcrpy) - Record and replay HTTP interactions in your tests.
-  - [respx](https://github.com/lundberg/respx) - Mock HTTPX with awesome request patterns and response side effects.
+  - [moto](https://github.com/getmoto/moto) - Mock AWS services in tests that use boto3.
+  - [fakeredis](https://github.com/cunla/fakeredis-py) - An in-memory fake Redis for testing redis-py and valkey-py code without a server.
   - [time-machine](https://github.com/adamchainz/time-machine) - Travel through time in your tests by mocking the current time at the C level.
+- HTTP Mocking
+  - [responses](https://github.com/getsentry/responses) - A utility library for mocking out the requests Python library.
+  - [respx](https://github.com/lundberg/respx) - Mock HTTPX with request patterns and response side effects.
+  - [vcrpy](https://github.com/kevin1024/vcrpy) - Record and replay HTTP interactions in your tests.
 - Object Factories
   - [factory-boy](https://github.com/FactoryBoy/factory_boy) - A test fixtures replacement for Python.
   - [polyfactory](https://github.com/litestar-org/polyfactory) - A mock data generation library based on type hints (continuation of `pydantic-factories`).
-- Code Coverage
-  - [coverage](https://github.com/coveragepy/coveragepy) - Code coverage measurement.
 - Fake Data
   - [faker](https://github.com/joke2k/faker) - A Python package that generates fake data.
   - [mimesis](https://github.com/lk-geimfari/mimesis) - A Python library for generating fake but realistic data in multiple languages and locales.
@@ -722,6 +737,7 @@ _Libraries for testing codebases and generating test data. Also see [awesome-pyt
 _Libraries for debugging code._
 
 - Debuggers
+  - [pdb](https://docs.python.org/3/library/pdb.html) - (Python standard library) An interactive source-code debugger, started by `breakpoint()`.
   - [debugpy](https://github.com/microsoft/debugpy) - A Debug Adapter Protocol debugger for Python, used by VS Code's Python Debugger extension.
   - [ipdb](https://github.com/gotcha/ipdb) - IPython-enabled [pdb](https://docs.python.org/3/library/pdb.html).
   - [pudb](https://github.com/inducer/pudb) - A full-screen, console-based Python debugger.
@@ -729,33 +745,38 @@ _Libraries for debugging code._
   - [viztracer](https://github.com/gaogaotiantian/viztracer) - A low-overhead tool that traces and visualizes Python code execution.
   - [icecream](https://github.com/gruns/icecream) - Inspect variables, expressions, and program execution with a single, simple function call.
 - Profiler
+  - [profiling.sampling](https://docs.python.org/3/library/profiling.sampling.html) - (Python standard library) A sampling profiler that attaches to running programs, for Python 3.15+.
   - [py-spy](https://github.com/benfred/py-spy) - A sampling profiler for Python programs. Written in Rust.
-  - [memray](https://github.com/bloomberg/memray) - Tracks memory allocations in Python code, native extensions, and the interpreter itself.
   - [pyinstrument](https://github.com/joerick/pyinstrument) - A statistical wall-clock profiler with low overhead and readable call-tree output.
+  - [memray](https://github.com/bloomberg/memray) - Tracks memory allocations in Python code, native extensions, and the interpreter itself.
   - [scalene](https://github.com/plasma-umass/scalene) - A high-performance, high-precision CPU, GPU, and memory profiler for Python.
 - Web Framework Toolbars
   - [django-debug-toolbar](https://github.com/django-commons/django-debug-toolbar) - Display various debug information for Django.
-  - [django-silk](https://github.com/jazzband/django-silk) - Live profiling and inspection of HTTP requests and database queries for Django.
+  - [django-silk](https://github.com/django-commons/django-silk) - Live profiling and inspection of HTTP requests and database queries for Django.
   - [flask-debugtoolbar](https://github.com/pallets-eco/flask-debugtoolbar) - A port of the django-debug-toolbar to Flask.
 
 ### Build Tools
 
 _Task runners and software build tools. If you're looking for Python packaging/build tools, see [Package Management](#package-management)._
 
-- [invoke](https://github.com/pyinvoke/invoke) - A tool for managing shell-oriented subprocesses and organizing executable Python code into CLI-invokable tasks.
-- [poethepoet](https://github.com/nat-n/poethepoet) - A task runner that defines tasks in pyproject.toml and works with poetry or uv.
-- [scons](https://github.com/SCons/scons) - A cross-platform substitute for Make, with build files written in Python.
-- [doit](https://github.com/pydoit/doit) - A task runner and build tool.
+- Task Runners
+  - [invoke](https://github.com/pyinvoke/invoke) - Runs shell commands and organizes Python functions into command-line tasks.
+  - [poethepoet](https://github.com/nat-n/poethepoet) - A task runner that defines tasks in pyproject.toml and works with poetry or uv.
+  - [rust-just](https://github.com/casey/just) - A command runner that keeps a project's commands in a justfile.
+  - [doit](https://github.com/pydoit/doit) - A task runner that skips tasks whose inputs haven't changed.
+- Build Systems
+  - [meson](https://github.com/mesonbuild/meson) - A build system for compiled code, including Python extensions through meson-python.
+  - [scons](https://github.com/SCons/scons) - A cross-platform substitute for Make, with build files written in Python.
 
 ### Documentation
 
-_Libraries for generating project documentation._
+_Libraries for generating project documentation. Also see [Static Site Generators](#static-site-generators)._
 
 - Site Generators
   - [sphinx](https://github.com/sphinx-doc/sphinx) - A Python documentation generator.
     - [awesome-sphinxdoc](https://github.com/ygzgxyz/awesome-sphinxdoc)
-  - [mkdocs-material](https://github.com/squidfunk/mkdocs-material) - A documentation framework and Material Design theme built on MkDocs.
   - [zensical](https://github.com/zensical/zensical) - A static site generator for documentation, from the Material for MkDocs team.
+  - [mkdocs-material](https://github.com/squidfunk/mkdocs-material) - A documentation framework and Material Design theme built on MkDocs.
 - API Reference
   - [pdoc](https://github.com/mitmproxy/pdoc) - Auto-generates API documentation for Python projects.
 - Diagrams
@@ -801,7 +822,7 @@ _Frameworks and libraries for distributed computing._
 
 ### Task Queues
 
-_Libraries for working with task queues._
+_Libraries for working with task queues. Also see [Job Schedulers](#job-schedulers)._
 
 - [celery](https://github.com/celery/celery) - An asynchronous task queue/job queue based on distributed message passing.
 - [rq](https://github.com/rq/rq) - Simple job queues for Python.
@@ -820,7 +841,7 @@ _Libraries for working with message brokers and event streaming._
 
 ### Job Schedulers
 
-_Libraries for scheduling jobs._
+_Libraries for scheduling jobs. Also see [Task Queues](#task-queues)._
 
 - Task Scheduling
   - [apscheduler](https://github.com/agronholm/apscheduler) - A light but powerful in-process task scheduler that lets you schedule functions.
@@ -852,7 +873,7 @@ _Tools and libraries for packet manipulation and network device automation._
 
 ### CLI Development
 
-_Libraries for building command-line applications._
+_Libraries for building command-line applications. Also see [CLI Tools](#cli-tools)._
 
 - Argument Parsing
   - [argparse](https://docs.python.org/3/library/argparse.html) - (Python standard library) Command-line option and argument parsing.
@@ -873,7 +894,7 @@ _Libraries for building command-line applications._
 
 ### CLI Tools
 
-_Useful CLI-based tools._
+_Useful CLI-based tools. Also see [CLI Development](#cli-development)._
 
 - Database CLIs
   - [pgcli](https://github.com/dbcli/pgcli) - PostgreSQL CLI with autocompletion and syntax highlighting.
@@ -932,10 +953,9 @@ _Libraries for parsing and manipulating plain text._
 - Parser
   - [pygments](https://github.com/pygments/pygments) - A generic syntax highlighter.
   - [pyparsing](https://github.com/pyparsing/pyparsing) - A Python library for creating PEG parsers.
-  - [sqlparse](https://github.com/andialbrecht/sqlparse) - A non-validating SQL parser.
   - [sqlglot](https://github.com/tobymao/sqlglot) - A no-dependency SQL parser, transpiler, optimizer, and engine.
+  - [lark](https://github.com/lark-parser/lark) - A parsing toolkit for context-free grammars.
   - [phonenumbers](https://github.com/daviddrysdale/python-phonenumbers) - Parsing, formatting, storing and validating international phone numbers.
-  - [parsy](https://github.com/python-parsy/parsy) - Easy, generic parser combinator library for creating parsers.
 - Transliteration and Slugs
   - [python-slugify](https://github.com/un33k/python-slugify) - A Python slugify library that translates unicode to ASCII.
   - [unidecode](https://github.com/avian2/unidecode) - ASCII transliterations of Unicode text.
@@ -944,7 +964,7 @@ _Libraries for parsing and manipulating plain text._
 
 ### HTML Manipulation
 
-_Libraries for working with HTML and XML._
+_Libraries for working with HTML and XML. Also see [Web Scraping](#web-scraping)._
 
 - [lxml](https://github.com/lxml/lxml) - A very fast, easy-to-use and versatile library for handling HTML and XML.
 - [beautifulsoup4](https://www.crummy.com/software/BeautifulSoup/bs4/doc/) - Providing Pythonic idioms for iterating, searching, and modifying HTML or XML.
@@ -1018,7 +1038,7 @@ _Libraries for file manipulation._
 
 ### Image Processing
 
-_Libraries for manipulating images._
+_Libraries for manipulating images. Also see [Computer Vision](#computer-vision)._
 
 - General
   - [pillow](https://github.com/python-pillow/Pillow) - Pillow is the friendly [PIL](https://pillow.readthedocs.io/en/stable/about.html) fork.
@@ -1128,7 +1148,7 @@ _Libraries for working with dates and times._
 
 ### Environment Management
 
-_Libraries for Python version and virtual environment management._
+_Libraries for Python version and virtual environment management. Also see [Package Management](#package-management)._
 
 - [virtualenv](https://github.com/pypa/virtualenv) - A tool to create isolated Python environments.
 - [uv](https://github.com/astral-sh/uv) - An extremely fast Python version, package and project manager, written in Rust.
@@ -1137,7 +1157,7 @@ _Libraries for Python version and virtual environment management._
 
 ### Package Management
 
-_Libraries for package and dependency management._
+_Libraries for package and dependency management. Also see [Environment Management](#environment-management)._
 
 - Package Managers
   - [pip](https://github.com/pypa/pip) - The package installer for Python.

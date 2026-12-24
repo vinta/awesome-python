@@ -4,9 +4,8 @@
 {% block title %}{{ category_title }}{% endblock %}
 {% block description %}{{ category_description }}{% endblock %}
 {% block canonical_url %}{{ category_url }}{% endblock %}
-{% block alternate_links %}{% endblock %}
 {% block extra_head %}
-<script type="application/ld+json">{{ category_json_ld | safe }}</script>
+<script type="application/ld+json">{{ json_ld | tojson }}</script>
 {% endblock %}
 {% block header %}
 <header class="category-hero">
@@ -21,12 +20,12 @@
         <a href="/categories/{{ parent_category.slug }}/">{{ parent_category.name }}</a>
       </p>
       {% endif %}
-      <h1>{{ category.name }}</h1>
-      {% if category.description_html and not intro_html %}
-      <p class="category-subtitle">{{ category.description_html | safe }}</p>
+      <h1>{{ category_name }}</h1>
+      {% if description_html and not intro_html %}
+      <p class="category-subtitle">{{ description_html | safe }}</p>
       {% endif %}
       {% if intro_html %}
-      <div class="category-intro">{{ intro_html | safe }}</div>
+      <div class="category-intro">{{ intro_html | safe }}{% if related_html %}<p>Also see: {{ related_html | safe }}</p>{% endif %}</div>
       {% endif %}
       {% set named_groups = entry_groups | selectattr("name") | list %}
       {% if (named_groups and not group_categories) or guide_html %}
@@ -37,7 +36,7 @@
         {% endfor %}
         {% endif %}
         {% if guide_html %}
-        <a class="jump-link" href="#guide">{{ category.name }} guide</a>
+        <a class="jump-link" href="#guide">{{ category_name }} guide</a>
         {% endif %}
       </nav>
       {% endif %}
@@ -63,7 +62,7 @@
     </p>
     {% elif not entry_groups %}
     <div>
-      <h2>{{ entries | length }} {{ category.name }} project{{ "s" if not single_entry }}</h2>
+      <h2>{{ entries | length }} {{ category_name }} project{{ "s" if not single_entry }}</h2>
     </div>
     {% endif %}
     <p class="results-note">
@@ -72,7 +71,7 @@
     </p>
   </div>
 
-  {% call projects_table(entries | length, "in " ~ category.name, entry_groups) %}
+  {% call projects_table(entries | length, "in " ~ category_name, entry_groups) %}
         {% if entry_groups %}
         {% set row = namespace(index=0) %}
         {% for group in entry_groups %}
@@ -105,7 +104,7 @@
 {% if guide_html %}
 <section class="guide-band" id="guide">
   <div class="guide-section section-shell">
-    <h2>{{ category.name }} guide</h2>
+    <h2>{{ category_name }} guide</h2>
     <div class="guide-body">{{ guide_html | safe }}</div>
   </div>
 </section>

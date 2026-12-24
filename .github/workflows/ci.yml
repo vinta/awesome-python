@@ -26,6 +26,9 @@ jobs:
       - name: Install dependencies
         run: uv sync --group build --locked
 
+      - name: Install Chromium
+        run: uv run playwright install --with-deps --only-shell chromium
+
       - name: Run tests
         run: make test
 

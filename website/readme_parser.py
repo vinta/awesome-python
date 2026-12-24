@@ -49,12 +49,6 @@ class ParsedGroup(TypedDict):
     categories: list[ParsedSection]
 
 
-class ParsedSponsor(TypedDict):
-    name: str
-    url: str
-    description: str  # inline HTML, properly escaped
-
-
 _SLUG_NON_ALNUM_RE = re.compile(r"[^a-z0-9\s-]")
 _SLUG_WHITESPACE_RE = re.compile(r"[\s]+")
 _SLUG_MULTI_DASH_RE = re.compile(r"-+")
@@ -168,22 +162,6 @@ def _find_inline(node: SyntaxTreeNode) -> SyntaxTreeNode | None:
     return _find_child(para, "inline")
 
 
-def _extract_description_html(inline: SyntaxTreeNode, first_link: SyntaxTreeNode) -> str:
-    """Extract description HTML from inline content after the first link.
-
-    AST: [link("name"), text(" - Description.")]  ->  "Description."
-    The separator (- / en-dash / em-dash) is stripped.
-    """
-    link_idx = next((i for i, c in enumerate(inline.children) if c is first_link), None)
-    if link_idx is None:
-        return ""
-    desc_children = inline.children[link_idx + 1 :]
-    if not desc_children:
-        return ""
-    html = render_inline_html(desc_children)
-    return _DESC_SEP_RE.sub("", html)
-
-
 def _parse_list_entries(
     bullet_list: SyntaxTreeNode,
     subcategory_lines: dict[str, tuple[int, int]],
@@ -225,7 +203,7 @@ def _parse_list_entries(
 
         name = render_inline_text(first_link.children)
         url = _href(first_link)
-        desc_html = _extract_description_html(inline, first_link)
+        desc_html = _DESC_SEP_RE.sub("", render_inline_html(inline.children[1:]))
 
         also_see: list[AlsoSee] = []
         nested = _find_child(list_item, "bullet_list")
@@ -364,76 +342,18 @@ def _parse_grouped_sections(
     return groups
 
 
-_SPONSOR_SEP_RE = re.compile(r"^\s*[:\-\u2013\u2014]\s*")
+def parse_sponsors(text: str) -> list[ParsedEntry]:
+    """Parse the `Sponsors` section of README.md, whose bullets use the entry format.
 
-
-def _find_link_deep(node: SyntaxTreeNode) -> SyntaxTreeNode | None:
-    """Find the first link anywhere in the subtree (including nested in strong/em)."""
-    for child in node.children:
-        if child.type == "link":
-            return child
-        found = _find_link_deep(child)
-        if found:
-            return found
-    return None
-
-
-def _parse_sponsor_item(inline: SyntaxTreeNode) -> ParsedSponsor | None:
-    """Parse `**[name](url)**: description` (or `[name](url) - description`)."""
-    for split_idx, child in enumerate(inline.children):
-        link = child if child.type == "link" else _find_link_deep(child)
-        if link is None:
-            continue
-        desc_html = render_inline_html(inline.children[split_idx + 1 :])
-        return ParsedSponsor(
-            name=render_inline_text(link.children),
-            url=_href(link),
-            description=_SPONSOR_SEP_RE.sub("", desc_html),
-        )
-    return None
-
-
-def parse_sponsors(text: str) -> list[ParsedSponsor]:
-    """Parse the `Sponsors` section of README.md into a list of sponsors.
-
-    Expects bullets in the form `**[name](url)**: description`.
     Returns [] if no Sponsors section exists.
     """
-    md = MarkdownIt("commonmark")
-    tokens = md.parse(text)
-    root = SyntaxTreeNode(tokens)
-    children = root.children
-
-    start_idx = None
-    end_idx = len(children)
-    start_level = None
-    for i, node in enumerate(children):
-        level = _heading_level(node)
-        if level is None:
-            continue
-        title = _heading_text(node).strip().lower()
-        if start_idx is None and title == "sponsors":
-            start_idx = i + 1
-            start_level = level
-        elif start_idx is not None and start_level is not None and level <= start_level:
-            end_idx = i
-            break
-    if start_idx is None:
-        return []
-
-    sponsors: list[ParsedSponsor] = []
-    for node in children[start_idx:end_idx]:
-        if node.type != "bullet_list":
-            continue
-        for list_item in node.children:
-            if list_item.type != "list_item":
-                continue
-            inline = _find_inline(list_item)
-            if inline is None:
-                continue
-            sponsor = _parse_sponsor_item(inline)
-            if sponsor:
-                sponsors.append(sponsor)
+    sponsors: list[ParsedEntry] = []
+    in_sponsors = False
+    for node in SyntaxTreeNode(MarkdownIt("commonmark").parse(text)).children:
+        if _heading_level(node) in (1, 2):
+            in_sponsors = _heading_text(node).lower() == "sponsors"
+        elif in_sponsors and node.type == "bullet_list":
+            sponsors.extend(_parse_list_entries(node, {}))
     return sponsors
 
 

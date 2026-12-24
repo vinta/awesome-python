@@ -11,11 +11,9 @@ How to choose:
 - Load tests written in Python: Locust
 - Benchmarks inside your pytest suite: pytest-benchmark
 - Tests generated from an API schema: Schemathesis
-- Replacing objects or the clock: unittest.mock, or time-machine for the current time
-- HTTP calls: responses for Requests, RESPX for HTTPX, VCR.py to record and replay
-- Test objects: factory_boy for ORM models, Polyfactory for type-hinted classes
+- Tests against a real database or message broker: Testcontainers
+- Comparing output with a snapshot: Syrupy, or inline-snapshot to keep it in the test
 - Code coverage: Coverage.py
-- Fake values: Faker, or Mimesis for structured records from a schema
 
 ### pytest
 
@@ -65,45 +63,21 @@ Use pytest-benchmark to time code inside your pytest suite. Request its [`benchm
 
 Pick Schemathesis when your API has an OpenAPI or GraphQL schema, or gRPC service descriptors: it [generates property-based tests](https://schemathesis.readthedocs.io/en/latest/) from it and chains the calls into realistic workflows. Run `schemathesis run` with your schema's URL, or call it from pytest. Each failure comes with [a curl command that reproduces it](https://schemathesis.readthedocs.io/en/latest/quick-start/).
 
-### unittest.mock
+### Testcontainers
 
-Use the standard library's unittest.mock to replace an object your code calls and check how it was used. [Patch where the object is looked up](https://docs.python.org/3/library/unittest.mock.html#where-to-patch), which isn't always where it's defined.
+Pick Testcontainers when a test needs a real database or message broker, not a mock. It [starts the service in a Docker container](https://testcontainers-python.readthedocs.io/en/latest/#getting-started) from your test code. Open a `PostgresContainer` in a `with` block, then connect to the URL its `get_connection_url()` returns.
 
-### responses
+### Syrupy
 
-Pick responses when your code calls Requests. Register mock responses and decorate the test with [`@responses.activate`](https://github.com/getsentry/responses).
+Pick Syrupy to compare a result with a saved snapshot, so you don't write the expected value by hand. In a pytest test, write [`assert actual == snapshot`](https://syrupy-project.github.io/syrupy/#basic-usage), then run `pytest --snapshot-update` to save the snapshot to a file. Commit that file along with your test code.
 
-### RESPX
+### inline-snapshot
 
-Pick RESPX when your code calls HTTPX. Patch HTTPX with [`respx.mock`](https://lundberg.github.io/respx/), then add routes that return mock responses. In pytest, the `respx_mock` fixture does the patching for you.
-
-### VCR.py
-
-Pick VCR.py to test against real HTTP responses without calling the server on every run. The first run [records each request and response to a cassette file](https://vcrpy.readthedocs.io/en/latest/), and later runs replay it. When the API changes, delete the cassettes and run the tests again to record new ones. It hooks into [many HTTP libraries](https://vcrpy.readthedocs.io/en/latest/installation.html), Requests and HTTPX among them.
-
-### time-machine
-
-Pick time-machine to set the current time in tests. Its docs call mocking `datetime` with unittest.mock [fragile](https://time-machine.readthedocs.io/en/latest/comparison.html), since that covers only the import the mock targets. time-machine mocks the standard library's time functions everywhere they're referenced. Use [`time_machine.travel()`](https://time-machine.readthedocs.io/en/latest/usage.html) as a decorator or a context manager, or the pytest plugin's `time_machine` fixture.
-
-### factory_boy
-
-Pick factory_boy to build test objects from ORM models: it's [designed to work well with](https://factoryboy.readthedocs.io/en/latest/) Django, MongoDB, and SQLAlchemy. A factory declares a default for each field once, and each test [overrides only the fields it needs](https://factoryboy.readthedocs.io/en/latest/introduction.html), like `UserFactory(firstname="Jack")`. Subclass `factory.Factory` and set `model` in its `Meta` class to your model. For an ORM model, start from that ORM's subclass instead.
-
-### Polyfactory
-
-Pick Polyfactory when your models carry type hints: it [supports dataclasses, TypedDicts, Pydantic models, msgspec Structs](https://polyfactory.litestar.dev/latest/), and more. It reads each field's type to generate its value. Subclass `DataclassFactory[Person]` without declaring any fields, and its [`build()`](https://polyfactory.litestar.dev/latest/getting-started.html) returns a filled-in `Person`.
+Pick inline-snapshot over Syrupy when you want the expected value in the test itself. It [stores values directly in your source code](https://15r10nk.github.io/inline-snapshot/latest/), which makes them easy to read and review. Compare your result with an empty `snapshot()`, then run pytest to record the value.
 
 ### Coverage.py
 
 Use Coverage.py to see which code your tests never run: it [notes which parts of your code ran](https://coverage.readthedocs.io/en/latest/) and finds the code that could have run but didn't. Run `coverage run -m pytest` in place of `pytest`, then read the results with `coverage report -m` or `coverage html`.
-
-### Faker
-
-Pick Faker for fake names, addresses, and other values in your tests. Call [`Faker.seed()`](https://faker.readthedocs.io/en/latest/) to get the same data on every run. In pytest, its [`faker` fixture](https://faker.readthedocs.io/en/latest/pytest-fixtures.html) is reseeded before each test.
-
-### Mimesis
-
-Pick Mimesis to generate structured records from a schema: it [offers schema-based generators](https://mimesis.name/latest/about.html) for data of any complexity. It isn't an object factory tied to a database or ORM. For data in one language, its docs recommend [the `Generic()` class](https://mimesis.name/latest/quickstart.html), which reaches every provider through one object.
 
 ### More testing resources
 

@@ -1,21 +1,23 @@
+{% autoescape false %}
 # Awesome Python
 
 {{ subtitle }}
 
 {{ total_entries }} projects across {{ total_categories }} {% if total_categories == 1 %}category{% else %}categories{% endif %}, updated on {{ build_date }}.
 
-Use Awesome Python to choose a Python library or compare alternatives. Scan the category index or follow a subcategory link under Projects for a narrower shortlist. Look for “How to choose” on the category page to match a project to your use case. Check the project's own documentation for current APIs and version support.
+Use Awesome Python to choose a Python library or compare alternatives. Scan the category index or follow a subcategory link under Projects for a narrower shortlist. Look for "How to choose" on the category page to match a project to your use case. Check the project's own documentation for current APIs and version support.
 
 Where available, entries include `PyPI downloads/month: N` (last 30 days, mirrors and CI included) and `GitHub stars: N`. Both measure popularity and can be misleading as indicators of quality.
 
 ## Primary Links
 
 - Homepage: {{ site_url }}
-- GitHub repository: {{ github_repo_url }}
-- Contributing guide: {{ contributing_url }}
+- GitHub repository: https://github.com/vinta/awesome-python
+- Contributing guide: https://github.com/vinta/awesome-python/blob/master/CONTRIBUTING.md
 - Sponsorship: {{ sponsorship_url }}
 - Sitemap: {{ sitemap_url }}
 
 ## Categories
 
 {{ categories_md }}
+{% endautoescape %}

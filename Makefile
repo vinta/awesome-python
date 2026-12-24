@@ -3,6 +3,7 @@ export
 
 install:
 	uv sync --locked
+	uv run playwright install --only-shell chromium
 
 .PHONY: fetch fetch_github_stars fetch_pypi_downloads
 fetch:
@@ -14,8 +15,13 @@ fetch_github_stars:
 fetch_pypi_downloads:
 	uv run python website/fetch_pypi_downloads_via_clickpy.py
 
-test:
-	uv run pytest website/tests/ -v
+test: test-python test-browser
+
+test-python:
+	uv run pytest -v
+
+test-browser:
+	uv run pytest -m browser -v
 
 lint:
 	uv run ruff check .
@@ -24,7 +30,7 @@ format:
 	uv run ruff format .
 
 typecheck:
-	uv run ty check website
+	uv run ty check website tests
 
 build:
 	uv run python website/build.py

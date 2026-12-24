@@ -15,7 +15,7 @@ Repository = "https://github.com/vinta/awesome-python"
 [dependency-groups]
 build = ["httpx2>=2.16.0", "jinja2>=3.1.6", "markdown-it-py>=4.2.0"]
 lint = ["ruff>=0.16.10", "ty>=0.0.85"]
-test = ["pytest>=9.1.1"]
+test = ["pytest>=9.1.1", "pytest-playwright>=0.10.0"]
 preview = ["watchfiles>=1.3.0"]
 dev = [
     { include-group = "build" },
@@ -37,7 +37,7 @@ src = ["website"]
 
 [tool.ty.environment]
 python-version = "3.14"
-root = ["website"]
+root = ["website", ".agents/skills/audit-the-list/scripts", ".agents/skills/scan-github-stars/scripts"]
 
 [tool.ty.terminal]
 error-on-warning = true
@@ -50,5 +50,7 @@ possibly-unresolved-reference = "error"
 unused-ignore-comment = "error"
 
 [tool.pytest.ini_options]
-testpaths = ["website/tests"]
-pythonpath = ["website"]
+testpaths = ["website/tests", "tests"]
+pythonpath = ["website", ".agents/skills/audit-the-list/scripts", ".agents/skills/scan-github-stars/scripts"]
+markers = ["browser: needs a Playwright browser"]
+addopts = "-m 'not browser'"

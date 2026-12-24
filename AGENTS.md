@@ -4,6 +4,8 @@ An opinionated guide to the best Python frameworks, libraries, and tools.
 
 [README.md](README.md) is the source of truth for entries, and `website/data/category_intros/` holds the category page intros; `website/` renders both into [awesome-python.com](https://awesome-python.com/).
 
+Use straight quotes (`"` and `'`) in all text written for this repo: README entries, category intros, templates, docs, and commit messages. Keep a curly quote only where the character itself is the subject, as in an encoding example.
+
 ## Entry Rules
 
 Apply [CONTRIBUTING.md](CONTRIBUTING.md) (admission, entry format, ordering) whenever adding, removing, or rewording an entry, direct commits included.

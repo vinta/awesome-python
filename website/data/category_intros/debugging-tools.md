@@ -1,11 +1,11 @@
-Debug in VS Code through debugpy, or in a terminal with ipdb, or PuDB for a full-screen view. py-spy profiles a running program, and Memray its memory.
+Debug in VS Code through debugpy, or in a terminal with pdb, or PuDB for a full-screen view. py-spy profiles a running program, and Memray its memory.
 
 How to choose:
 
 - Breakpoints in VS Code, or debugging on another machine: debugpy
-- pdb's interface, with IPython's tab completion and highlighting: ipdb
+- A debugger in the terminal: pdb, or ipdb for IPython's tab completion and tracebacks
 - A full-screen debugger in the terminal: PuDB
-- What's slow in a running program, without restarting it: py-spy
+- What's slow in a running program, without restarting it: py-spy, or profiling.sampling on Python 3.15 and later
 - Memory allocations and leaks on Linux or macOS, native code included: Memray
 - Which call ran when, on a timeline: VizTracer
 - Print debugging that labels each value: IceCream
@@ -19,6 +19,10 @@ How to choose:
 
 Pick debugpy to debug from your editor, with breakpoints and stepping in its UI, or to debug a program running on another machine. It's [an implementation of the Debug Adapter Protocol](https://github.com/microsoft/debugpy) for Python. VS Code's Python Debugger extension [debugs with it](https://code.visualstudio.com/docs/python/debugging), and it comes installed with the Python extension. Elsewhere, start your script with `python -m debugpy --listen localhost:5678 --wait-for-client myfile.py`: it [waits for your editor to attach](https://github.com/microsoft/debugpy#debugging-a-script-file) before running your code.
 
+### pdb
+
+Use pdb, in the standard library, to step through code in a terminal with nothing to install. Put [`breakpoint()`](https://docs.python.org/3/library/pdb.html) where you want your code to stop, then run the program as usual. To debug a program that's already running, [attach to it by PID](https://docs.python.org/3/library/pdb.html#cmdoption-pdb-p) with `python -m pdb -p 1234`.
+
 ### ipdb
 
 Pick ipdb if you already know pdb and want IPython's tab completion, syntax highlighting, and tracebacks at the same prompt. It [gives you the IPython debugger](https://github.com/gotcha/ipdb) with the same interface as pdb. Put `import ipdb; ipdb.set_trace()` where you want your code to stop.
@@ -30,6 +34,10 @@ Pick PuDB when you want to see the whole picture while you step through code in 
 ### py-spy
 
 Pick py-spy to find what's slow in a program that's already running, like a production server you can't restart. It's [a sampling profiler that runs outside your program's process](https://github.com/benfred/py-spy), so you don't restart the program or change its code. Its README calls it safe to use against production code. `py-spy record -o profile.svg --pid 12345` [writes a flame graph](https://github.com/benfred/py-spy#record) of the process with that PID.
+
+### profiling.sampling
+
+Use profiling.sampling, in the standard library, instead of py-spy when your program runs on Python 3.15 or later. It also [profiles a running program from outside its process](https://docs.python.org/3/library/profiling.sampling.html), with no restart or code change. `python -m profiling.sampling attach 12345` profiles the process with that PID. The profiler and your program must [run the same Python minor version](https://docs.python.org/3/library/profiling.sampling.html#version-compatibility), so keep py-spy for older ones.
 
 ### Memray
 
@@ -57,7 +65,7 @@ Pick Django Debug Toolbar to see a page's SQL queries, templates, and settings o
 
 ### Silk
 
-Pick Silk to record the requests your Django app serves, with its SQL queries, and inspect them in Silk's own UI. Its middleware [stores requests and responses in your database](https://github.com/jazzband/django-silk#request-inspection), with the time each took and the queries it ran. [Install django-silk and add its middleware, app, and URLs](https://github.com/jazzband/django-silk#installation), then run `migrate`. [By default, anybody can open its UI](https://github.com/jazzband/django-silk#authenticationauthorisation) at `/silk/`, so have it require a login.
+Pick Silk to record the requests your Django app serves, with its SQL queries, and inspect them in Silk's own UI. Its middleware [stores requests and responses in your database](https://github.com/django-commons/django-silk#request-inspection), with the time each took and the queries it ran. [Install django-silk and add its middleware, app, and URLs](https://github.com/django-commons/django-silk#installation), then run `migrate`. [By default, anybody can open its UI](https://github.com/django-commons/django-silk#authenticationauthorisation) at `/silk/`, so have it require a login.
 
 ### Flask-DebugToolbar
 
