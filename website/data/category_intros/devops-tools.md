@@ -10,6 +10,7 @@ How to choose:
 - A new cloud instance, set up on its first boot: cloud-init
 - Servers that respond to events on their own: salt
 - A serverless app on AWS Lambda: chalice
+- App metrics for Prometheus to scrape: prometheus-client
 - Errors and crashes from production, reported to Sentry: sentry-sdk
 - Celery workers and tasks, watched in a browser: flower
 - Process and system stats on any major OS: psutil
@@ -55,6 +56,10 @@ Pick Salt for servers that should react to events on their own: its README descr
 ### Chalice
 
 Pick Chalice to build a serverless Python app on AWS Lambda. You write routes with [decorators](https://aws.github.io/chalice/), and Chalice generates your app's policies by scanning your source code. `chalice new-project` [creates a sample app](https://aws.github.io/chalice/quickstart.html), and `chalice deploy` puts it on Lambda behind API Gateway.
+
+### Prometheus Python Client
+
+Pick the Prometheus Python client when all you need is metrics in Prometheus. It [exposes them on an HTTP endpoint](https://prometheus.io/docs/instrumenting/clientlibs/) for the Prometheus server to scrape. Create a metric, like a `Counter` for requests served, and [serve it](https://prometheus.github.io/client_python/) with `start_http_server()`.
 
 ### Sentry Python SDK
 

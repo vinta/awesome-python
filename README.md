@@ -803,6 +803,7 @@ _Software and libraries for DevOps._
   - [fabric](https://github.com/fabric/fabric) - A simple, Pythonic tool for remote execution and deployment.
   - [chalice](https://github.com/aws/chalice) - A Python serverless microframework for AWS.
 - Monitoring
+  - [prometheus-client](https://github.com/prometheus/client_python) - The official Prometheus client, for exposing metrics from Python applications.
   - [sentry-sdk](https://github.com/getsentry/sentry-python) - Sentry SDK for Python.
   - [flower](https://github.com/mher/flower) - A real-time monitor and web admin for Celery task queues.
 - Processes
