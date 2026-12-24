@@ -802,11 +802,12 @@ _Software and libraries for DevOps._
 - Deployment
   - [fabric](https://github.com/fabric/fabric) - A simple, Pythonic tool for remote execution and deployment.
   - [chalice](https://github.com/aws/chalice) - A Python serverless microframework for AWS.
-- Monitoring and Processes
-  - [psutil](https://github.com/giampaolo/psutil) - A cross-platform process and system utilities module.
+- Monitoring
   - [sentry-sdk](https://github.com/getsentry/sentry-python) - Sentry SDK for Python.
-  - [supervisor](https://github.com/Supervisor/supervisor) - Supervisor process control system for UNIX.
   - [flower](https://github.com/mher/flower) - A real-time monitor and web admin for Celery task queues.
+- Processes
+  - [psutil](https://github.com/giampaolo/psutil) - A cross-platform process and system utilities module.
+  - [supervisor](https://github.com/Supervisor/supervisor) - Supervisor process control system for UNIX.
   - [sh](https://github.com/amoffat/sh) - A full-fledged subprocess replacement for Python.
 - Backup
   - [borgbackup](https://github.com/borgbackup/borg) - A deduplicating archiver with compression and encryption.

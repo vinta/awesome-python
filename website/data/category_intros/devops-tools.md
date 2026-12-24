@@ -10,10 +10,10 @@ How to choose:
 - A new cloud instance, set up on its first boot: cloud-init
 - Servers that respond to events on their own: salt
 - A serverless app on AWS Lambda: chalice
-- Process and system stats on any major OS: psutil
 - Errors and crashes from production, reported to Sentry: sentry-sdk
-- Unix processes kept running, or commands called as functions: supervisor, sh
 - Celery workers and tasks, watched in a browser: flower
+- Process and system stats on any major OS: psutil
+- Unix processes kept running, or commands called as functions: supervisor, sh
 - Encrypted, deduplicated backups, local or over SSH: borgbackup
 
 ### Ansible
@@ -56,13 +56,17 @@ Pick Salt for servers that should react to events on their own: its README descr
 
 Pick Chalice to build a serverless Python app on AWS Lambda. You write routes with [decorators](https://aws.github.io/chalice/), and Chalice generates your app's policies by scanning your source code. `chalice new-project` [creates a sample app](https://aws.github.io/chalice/quickstart.html), and `chalice deploy` puts it on Lambda behind API Gateway.
 
-### psutil
-
-Use psutil to read CPU, memory, disk, network, and process information from Python on Linux, Windows, macOS, and the BSDs. It's [useful mainly for](https://psutil.io/) system monitoring, profiling, limiting process resources, and managing running processes. Its docs call it [fragile](https://psutil.io/alternatives/) to run `ps` or `top` through subprocess and parse their output, since output formats differ across OS versions and locales. psutil reads the same data directly.
-
 ### Sentry Python SDK
 
 Use the Sentry Python SDK to report your app's errors and crashes to Sentry. With a Sentry account and project set up, error monitoring [starts as soon as you call `sentry_sdk.init()`](https://docs.sentry.io/platforms/python/). Call it as early as possible, in your app's entry point.
+
+### Flower
+
+Use Flower to watch your Celery workers and tasks in a browser. It's [a web app for monitoring and managing Celery clusters](https://flower.readthedocs.io/en/latest/), with real-time status of each worker and task, and Celery's docs call it [the recommended monitor](https://docs.celeryq.dev/en/stable/userguide/monitoring.html). [Run it as a Celery subcommand](https://flower.readthedocs.io/en/latest/install.html) pointed at your app, like `celery -A tasks.app flower`.
+
+### psutil
+
+Use psutil to read CPU, memory, disk, network, and process information from Python on Linux, Windows, macOS, and the BSDs. It's [useful mainly for](https://psutil.io/) system monitoring, profiling, limiting process resources, and managing running processes. Its docs call it [fragile](https://psutil.io/alternatives/) to run `ps` or `top` through subprocess and parse their output, since output formats differ across OS versions and locales. psutil reads the same data directly.
 
 ### Supervisor
 
@@ -71,10 +75,6 @@ Use Supervisor to keep a project's processes running. It [works on just about ev
 ### sh
 
 Pick sh to call programs from Python as if they were functions, in place of subprocess calls: after `from sh import git`, `git("status")` runs `git status`. It finds each program by [resolving your `$PATH`](https://sh.readthedocs.io/en/latest/), much like your shell does. sh only works on Unix-like systems, and Windows isn't supported.
-
-### Flower
-
-Use Flower to watch your Celery workers and tasks in a browser. It's [a web app for monitoring and managing Celery clusters](https://flower.readthedocs.io/en/latest/), with real-time status of each worker and task, and Celery's docs call it [the recommended monitor](https://docs.celeryq.dev/en/stable/userguide/monitoring.html). [Run it as a Celery subcommand](https://flower.readthedocs.io/en/latest/install.html) pointed at your app, like `celery -A tasks.app flower`.
 
 ### BorgBackup
 
