@@ -1231,6 +1231,7 @@ _Tools for auditing dependencies against known vulnerabilities and scanning for 
 - Dependency Audits
   - [pip-audit](https://github.com/pypa/pip-audit) - Audits Python environments and dependency trees for known vulnerabilities, using the Python Packaging Advisory Database or OSV.
   - [uv-audit](https://github.com/astral-sh/uv) - (part of uv) uv's [dependency vulnerability scanning](https://docs.astral.sh/uv/reference/cli/#uv-audit) backed by OSV.
+  - [safety](https://github.com/pyupio/safety) - A tool for finding known vulnerabilities in Python dependencies.
 - Secret Scanning
   - [betterleaks](https://github.com/betterleaks/betterleaks) - Finds leaked secrets in git history, directories, and files, from the original author of gitleaks.
 
