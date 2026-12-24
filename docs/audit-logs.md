@@ -11,7 +11,6 @@ awesome-python is audited section by section. Every entry gets re-verified again
 Entries admitted despite the Stable quality requirement, by maintainer decision:
 
 - openviking -- admitted 2026-08-25 (PR #3302) at version 0.4.16, PyPI classifier `Development Status :: 3 - Alpha`, with a README that said "OpenViking is still in its early stages". Admitted as a Data Layer challenger because the adoption is real: 459,446 downloads/month on pypistats (mirror-excluded) on 2026-08-24, and releases every few days. Re-check when 1.0 lands.
-- claude-agent-sdk -- kept 2026-10-01 in the AI and Agents audit at version 0.2.163, PyPI classifier `Development Status :: 3 - Alpha`. Kept as a Vendor Agent SDKs obvious choice because the adoption is real: 30,033,689 downloads/month on ClickPy on 2026-10-01, up from 1.2M in March 2026 on pypistats. Re-check when 1.0 lands.
 - uv-audit -- kept 2026-08-16 as a Supply Chain Security entry, recorded 2026-10-02. uv itself prints "`uv audit` is experimental and may change without warning". Kept because it is part of uv, the obvious package manager. Re-check when uv drops the experimental notice.
 
 ### Challenger Exceptions
@@ -38,7 +37,6 @@ These entries sit past the 12-month activity requirement without an override. Ea
 
 - annoy -- kept 2026-10-02 in the AI & ML audit, last push 2025-10-29. Unlike the others it has a successor, Spotify's own Voyager (2023), but kept by maintainer decision on 911,913 downloads/month on pypistats.
 - blinker -- recorded 2026-10-02 ahead of its activity-line crossing on 2026-11-19 (last push 2025-11-19, last release 1.9.0 on 2024-11-08). Flask requires it.
-- diskcache -- kept 2026-10-02, when its last release was 5.6.3 (2023-08-31), despite an unpatched pickle deserialization advisory, CVE-2025-69872 (GHSA-w8v5-vhqr-4h9v), on 25,526,045 downloads/month on ClickPy. Active again since 5.6.4 (2026-12-15), which doesn't fix the CVE, so the line stays to record that decision.
 - django-rules -- recorded 2026-10-02 ahead of its activity-line crossing on 2026-10-11 (last push 2025-10-11, last release 3.5 on 2024-09-02).
 - factory-boy -- kept 2026-12-23, 25,833,590 downloads/month on ClickPy. Last commit on master 2025-12-14, last release 3.3.3 on 2025-02-03. No single successor: polyfactory supports SQLAlchemy but not Django, and model-bakery supports only Django.
 - gensim -- recorded 2026-10-15 ahead of its activity-line crossing on 2026-11-01 (last push 2025-11-01, last release 4.4.0 on 2025-10-18), on 2,904,015 downloads/month on ClickPy (2026-10-12).
@@ -102,8 +100,6 @@ Projects the maintainer decided not to list, with the evidence at decision time,
 - rueckstiess/mtools -- 2026-12-23, 44,999 downloads/month (ClickPy): MongoDB log and test-server scripts for operators. Last release 1.7.2 on 2022-11-08.
 - simdjson/simdjson -- 2026-12-23, 761,878 downloads/month (ClickPy, package pysimdjson): The Python binding does the job of orjson (227,926,298) with far less demand.
 - valkey-io/valkey -- 2026-12-23, 6,734,630 downloads/month (ClickPy, package valkey): valkey-py is a redis-py fork at about 2% of redis (281,153,324), and Valkey presents valkey-glide (1,433,072) as its official client.
-- mkdocstrings/mkdocstrings -- 2026-12-23, 7,138,245 downloads/month (ClickPy): In maintenance mode. It requires the unmaintained mkdocs, and its author joined Zensical's core team to build API documentation there. Rejudge if mkdocstrings leaves maintenance mode, or when Zensical ships native API documentation.
-- pyutils/line_profiler -- 2026-12-23, 1,917,111 downloads/month (ClickPy, package line-profiler): Profiler is at cap, and it shows no rising trend (2.1M in September 2026, 1.9M in November).
 - rubik/radon -- 2026-12-24, 8,566,258 downloads/month (ClickPy): Past the 12-month activity line, with its last commit on 2024-10-20 and last release 6.0.1 on 2023-03-26. ruff already checks cyclomatic complexity.
 
 ## Last Audited
