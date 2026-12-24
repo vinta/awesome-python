@@ -947,10 +947,11 @@ _Libraries for working with graphical user interface applications._
 
 ### Text Processing
 
-_Libraries for parsing and manipulating plain text._
+_Libraries for parsing and manipulating plain text, and for comparing text or Python objects._
 
 - Diffs
   - [difflib](https://docs.python.org/3/library/difflib.html) - (Python standard library) Helpers for computing deltas.
+  - [deepdiff](https://github.com/qlustered/deepdiff) - Finds differences between nested Python objects, such as dicts and lists.
 - Encoding and Unicode
   - [charset-normalizer](https://github.com/jawah/charset_normalizer) - Universal character encoding detector, and a dependency of requests.
   - [chardet](https://github.com/chardet/chardet) - Python character encoding detector.
