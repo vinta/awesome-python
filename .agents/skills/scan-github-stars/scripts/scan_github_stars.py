@@ -3,10 +3,10 @@
 Drops stars that fail a check needing no judgment: already listed, own repo,
 archived, no push in 12 months, or created under a month ago. These drops are
 recomputed every run, so a repo that becomes active again resurfaces. An
-incremental run also drops stars already judged: model screen-outs and
-maintainer rejections, both in local/starred-scan.tsv. `--full` keeps them and
-shows the earlier verdict in the `prior` column. Ledger rows for repos no
-longer starred are pruned each run.
+incremental run also drops stars already judged: the excluded, rejected and
+listed rows in local/starred-scan.tsv. `--full` keeps them and shows the
+earlier verdict in the `prior` column. Ledger rows for repos no longer starred
+are pruned each run.
 Prints survivors as TSV on stdout, drop and prune counts on stderr.
 """
 
@@ -86,7 +86,7 @@ def prune_ledger(starred: set[str]) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--full", action="store_true", help="rejudge stars already screened out or rejected")
+    parser.add_argument("--full", action="store_true", help="rejudge stars judged before")
     args = parser.parse_args()
 
     now = datetime.now(UTC)
