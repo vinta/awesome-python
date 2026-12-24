@@ -617,6 +617,7 @@ _Libraries for scientific computing. Also see [Python-for-Scientists](https://gi
   - [networkx](https://github.com/networkx/networkx) - High-productivity software for complex networks.
 - Computational Geometry
   - [shapely](https://github.com/shapely/shapely) - Manipulation and analysis of geometric objects in the Cartesian plane.
+  - [trimesh](https://github.com/mikedh/trimesh) - Loads, analyzes, and edits triangular meshes, such as STL files.
 - Other
   - [colour-science](https://github.com/colour-science/colour) - Implementing a comprehensive number of colour theory transformations and algorithms.
   - [manim](https://github.com/ManimCommunity/manim) - An animation engine for explanatory math videos.
