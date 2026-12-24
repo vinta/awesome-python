@@ -1106,6 +1106,7 @@ _Libraries for calling C and C++ code from Python. Also see Cython in [Implement
 
 - [ctypes](https://docs.python.org/3/library/ctypes.html) - (Python standard library) Calls functions in C shared libraries.
 - [cffi](https://github.com/python-cffi/cffi) - Calls C libraries from Python using C-like declarations.
+- [pybind11](https://github.com/pybind/pybind11) - A header-only library for exposing C++ code to Python.
 
 ### Built-in Classes Enhancement
 
