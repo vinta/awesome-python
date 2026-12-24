@@ -103,6 +103,7 @@ An opinionated guide to the best Python frameworks, libraries, and tools.
 **Python Language**
 
 - [Implementations](#implementations)
+- [C and C++ Bindings](#c-and-c-bindings)
 - [Built-in Classes Enhancement](#built-in-classes-enhancement)
 - [Functional Programming](#functional-programming)
 - [Asynchronous Programming](#asynchronous-programming)
@@ -1098,6 +1099,12 @@ _Implementations of Python._
 - [pypy](https://github.com/pypy/pypy) - A very fast and compliant implementation of the Python language.
 - [Cython](https://github.com/cython/cython) - Optimizing static compiler for Python.
 - [pyodide](https://github.com/pyodide/pyodide) - Python distribution for the browser and Node.js based on WebAssembly.
+
+### C and C++ Bindings
+
+_Libraries for calling C and C++ code from Python. Also see Cython in [Implementations](#implementations)._
+
+- [ctypes](https://docs.python.org/3/library/ctypes.html) - (Python standard library) Calls functions in C shared libraries.
 
 ### Built-in Classes Enhancement
 
