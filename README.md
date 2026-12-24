@@ -619,6 +619,7 @@ _Libraries for scientific computing. Also see [Python-for-Scientists](https://gi
   - [shapely](https://github.com/shapely/shapely) - Manipulation and analysis of geometric objects in the Cartesian plane.
   - [trimesh](https://github.com/mikedh/trimesh) - Loads, analyzes, and edits triangular meshes, such as STL files.
   - [cadquery](https://github.com/CadQuery/cadquery) - A parametric CAD scripting framework built on Open Cascade.
+  - [build123d](https://github.com/build123d/build123d) - A Pythonic CAD library derived from CadQuery.
 - Other
   - [colour-science](https://github.com/colour-science/colour) - Implementing a comprehensive number of colour theory transformations and algorithms.
   - [manim](https://github.com/ManimCommunity/manim) - An animation engine for explanatory math videos.
