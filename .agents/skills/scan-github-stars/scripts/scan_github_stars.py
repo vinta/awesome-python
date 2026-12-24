@@ -3,11 +3,10 @@
 Drops stars that fail a check needing no judgment: already listed, own repo,
 archived, no push in 12 months, or created under a month ago. These drops are
 recomputed every run, so a repo that becomes active again resurfaces. An
-incremental run also drops stars already judged: model screen-outs in
-local/starred-scan.tsv and maintainer rejections under docs/audit-logs.md
-"Rejected Additions". `--full` keeps them and shows the earlier verdict in the
-`prior` column. Ledger rows and Rejected Additions lines for repos no longer
-starred are pruned each run.
+incremental run also drops stars already judged: the excluded, rejected and
+listed rows in local/starred-scan.tsv. `--full` keeps them and shows the
+earlier verdict in the `prior` column. Ledger rows for repos no longer starred
+are pruned each run.
 Prints survivors as TSV on stdout, drop and prune counts on stderr.
 """
 
@@ -27,9 +26,7 @@ sys.path.insert(0, str(ROOT / "website"))
 from readme_parser import parse_readme
 
 LEDGER = ROOT / "local" / "starred-scan.tsv"
-REGISTER = ROOT / "docs" / "audit-logs.md"
 GITHUB_REPO_RE = re.compile(r"^https://github\.com/([^/#?]+/[^/#?]+)")
-REJECTED_LINE_RE = re.compile(r"^- (\S+) -- (.+)$")
 
 
 class Owner(TypedDict):
@@ -68,19 +65,12 @@ def ledger_repo(row: str) -> str:
 
 
 def prior_verdicts() -> dict[str, str | None]:
-    """The last ledger row wins; `parked` reopens a repo. An exact registered rejection still wins."""
+    """The last ledger row wins; `parked` reopens a repo."""
     prior: dict[str, str | None] = {}
     if LEDGER.exists():
         for line in LEDGER.read_text().splitlines()[1:]:
             _, date, reason = line.split("\t", 2)
-            prior[ledger_repo(line)] = None if reason == "parked" else f"screened out {date}: {reason}"
-    register = REGISTER.read_text().splitlines()
-    start = register.index("## Rejected Additions")
-    for line in register[start + 1 :]:
-        if line.startswith("## "):
-            break
-        if match := REJECTED_LINE_RE.match(line):
-            prior[match.group(1).lower()] = f"rejected {match.group(2)}"
+            prior[ledger_repo(line)] = None if reason == "parked" else f"{date}: {reason}"
     return prior
 
 
@@ -94,25 +84,9 @@ def prune_ledger(starred: set[str]) -> int:
     return len(rows) - len(kept)
 
 
-def prune_register(starred: set[str]) -> int:
-    """Drop Rejected Additions lines for repos no longer starred; `owner/*` patterns stay."""
-    lines = REGISTER.read_text().splitlines(keepends=True)
-    start = lines.index("## Rejected Additions\n")
-    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
-    kept = []
-    for line in lines[start:end]:
-        match = REJECTED_LINE_RE.match(line)
-        if match and not match.group(1).endswith("/*") and match.group(1).lower() not in starred:
-            continue
-        kept.append(line)
-    if len(kept) < end - start:
-        REGISTER.write_text("".join(lines[:start] + kept + lines[end:]))
-    return end - start - len(kept)
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--full", action="store_true", help="rejudge stars already screened out or rejected")
+    parser.add_argument("--full", action="store_true", help="rejudge stars judged before")
     args = parser.parse_args()
 
     now = datetime.now(UTC)
@@ -123,12 +97,11 @@ def main() -> None:
     stars: list[Star] = [json.loads(line) for line in gh("api", "--paginate", "user/starred?per_page=100", "--jq", ".[]").splitlines()]
     starred = {star["full_name"].lower() for star in stars}
     pruned = prune_ledger(starred)
-    pruned_rejections = prune_register(starred)
     dropped = Counter()
     print("repo\tlanguage\tstars\tpushed\ttopics\tdescription\tprior")
     for star in stars:
         repo = star["full_name"].lower()
-        verdict = prior[repo] if repo in prior else prior.get(f"{star['owner']['login'].lower()}/*")
+        verdict = prior.get(repo)
         if repo in listed:
             dropped["already listed"] += 1
         elif star["owner"]["login"].lower() == login:
@@ -150,8 +123,6 @@ def main() -> None:
         print(f"  dropped {count}: {reason}", file=sys.stderr)
     if pruned:
         print(f"  pruned {pruned} ledger rows for repos no longer starred", file=sys.stderr)
-    if pruned_rejections:
-        print(f"  pruned {pruned_rejections} Rejected Additions lines for repos no longer starred", file=sys.stderr)
 
 
 if __name__ == "__main__":

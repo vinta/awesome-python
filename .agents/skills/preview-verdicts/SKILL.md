@@ -15,8 +15,8 @@ Maintainer review happens through an interactive HTML page: one row per entry wi
    - `downloads` is PyPI last-month as a comma-formatted string; use `—` when no signal exists (e.g. agent skill packs), `stdlib` for standard-library modules, `fetch failed` when the lookup failed.
    - `kind` sets the buttons independently of the seeded `verdict`:
      - `listed`: `keep`, `remove` (taken out of README.md), or `park`.
-     - `candidate`: `add`, `reject` (not added, logged under "Rejected Additions"), or `park`.
-     - `structure`: `restructure` (take the change the reason or group note describes), `park`, or `reject` (logged under "Rejected Additions").
+     - `candidate`: `add`, `reject` (not added), or `park`.
+     - `structure`: `restructure` (take the change the reason or group note describes), `park`, or `reject` (structure stays as it is).
    - Seed `verdict` from the current adjudication or dry-run. `park` defers a decision for a later review; preserve the row's `kind` so its original choices remain available.
    - Show a replacement as two rows: the old entry `listed` / `remove`, the new entry `candidate` / `add`.
    - `reason` is plain language the maintainer reads cold — no invented shorthand. When fresh evidence contradicts the seeded verdict (a big download count on a remove or reject, a dead repo on a keep), say so in that row's reason instead of silently changing the seed.

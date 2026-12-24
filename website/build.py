@@ -58,6 +58,7 @@ SPONSORSHIP_DESCRIPTION = "Sponsorship for Awesome Python: tiers, audience, and 
 # Category intros name projects as their docs do, README entries by their PyPI name
 PICK_ALIASES = {
     "Airflow": "apache-airflow",
+    "ast-grep": "ast-grep-cli",
     "AWS SDK for pandas": "awswrangler",
     "Beautiful Soup": "beautifulsoup4",
     "Cacheops": "django-cacheops",

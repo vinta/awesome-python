@@ -6,17 +6,17 @@ argument-hint: [incremental | full]
 
 # Scan GitHub stars
 
-A star scan turns the maintainer's GitHub stars into proposed additions. Every star the scan sees ends in one place: listed in README.md, screened out in `local/starred-scan.tsv`, rejected under `docs/audit-logs.md` "Rejected Additions", or parked for another review. Judgment belongs to `audit-the-list` and the rules to CONTRIBUTING.md; this skill only sources candidates and records outcomes.
+A star scan turns the maintainer's GitHub stars into proposed additions. Every star the scan sees ends in one place: listed in README.md, excluded or rejected in `local/starred-scan.tsv`, or parked for another review. Judgment belongs to `audit-the-list` and the rules to CONTRIBUTING.md; this skill only sources candidates and records outcomes.
 
 ## 1. Scan
 
-Run `uv run python .agents/skills/scan-github-stars/scripts/scan_github_stars.py`, adding `--full` when the argument is `full`. With no ledger yet, a plain run already covers every star. Print the drop and prune counts from stderr. When it pruned Rejected Additions lines, commit `docs/audit-logs.md` on its own, since unlike the ledger it is tracked. Done when the candidate TSV is in hand.
+Run `uv run python .agents/skills/scan-github-stars/scripts/scan_github_stars.py`, adding `--full` when the argument is `full`. With no ledger yet, a plain run already covers every star. Print the drop and prune counts from stderr. Done when the candidate TSV is in hand.
 
 ## 2. Screen
 
 Judge each candidate from its name, description, topics, and language against CONTRIBUTING Quality Requirement 1 (Serves Python Developers), and name the current use case it would compete in. The screen is loose: drop only what plainly fails, and pass anything uncertain on, since `audit-the-list` is the real judge. In a full scan, read the `prior` column as context and overturn a rejection only on new evidence.
 
-Append each screen-out to `local/starred-scan.tsv` as it is decided, one `https://github.com/owner/repo<TAB>yyyy-mm-dd<TAB>reason` row (create the file with header `url	date	reason`), so an interrupted run keeps its work. Only append rows: the script reads the last row per repo, and it prunes rows for repos the maintainer no longer stars. A survivor no current use case fits is a structure question: carry it to review with its evidence. Done when every candidate is a ledger row, holds a target use case, or is a structure question.
+Append each star you drop to `local/starred-scan.tsv` as it is decided, one `https://github.com/owner/repo<TAB>yyyy-mm-dd<TAB>reason` row (create the file with header `url	date	reason`), so an interrupted run keeps its work. The reason is `excluded: <why>`, or `listed: <entry> (<owner/repo>)` when README.md already lists the star's Python binding or client. Only append rows: the script reads the last row per repo, and it prunes rows for repos the maintainer no longer stars. A survivor no current use case fits is a structure question: carry it to review with its evidence. Done when every candidate is a ledger row, holds a target use case, or is a structure question.
 
 ## 3. Judge
 
@@ -28,8 +28,8 @@ Run `preview-verdicts` over all groups: survivors with kind `candidate` and verd
 
 ## 5. Record
 
-- **Added**: follow `audit-the-list` step 5 for the README change, one commit per entry. When the entry links a different repo than the star (a Python binding or client of a starred engine), also append a ledger row for the star's URL with reason `already listed as <entry> (<owner/repo>)`, since the script only recognizes a star whose own repo is linked.
-- **Rejected**: a candidate with verdict `reject` gets one line under "Rejected Additions": `- owner/repo -- yyyy-mm-dd, <downloads>/month (<source>): <reason>.`, replacing its earlier line. This exact rejection takes precedence over a parked ledger row.
-- **Parked**: leave listed entries in README.md. An unlisted repo with no prior decision needs no record. To reopen one screened out or rejected before, remove its exact "Rejected Additions" line and append `https://github.com/owner/repo<TAB>yyyy-mm-dd<TAB>parked` to the ledger. Its earlier screen-out rows stay as history. The marker also exempts this repo from an `owner/*` rejection; leave that organization line in place for its other repos. A later screen-out or exact rejection excludes the repo again. A new organization-wide rejection must explicitly resolve any parked exceptions it is intended to cover.
+- **Added**: follow `audit-the-list` step 5 for the README change, one commit per entry. When the entry links a different repo than the star (a Python binding or client of a starred engine), also append a ledger row for the star's URL with reason `listed: <entry> (<owner/repo>)`, since the script only recognizes a star whose own repo is linked.
+- **Rejected**: a candidate with verdict `reject` gets a ledger row whose reason starts with `rejected: ` and gives its downloads and their source: `rejected: 8,566,258 downloads/month (ClickPy): <reason>`. A project found in the audit that the maintainer doesn't star gets no row, since the script would prune it: name it in the commit body when the run commits.
+- **Parked**: leave listed entries in README.md. An unlisted repo with no prior decision needs no record. To reopen one excluded or rejected before, append `https://github.com/owner/repo<TAB>yyyy-mm-dd<TAB>parked` to the ledger. Its earlier rows stay as history, and a later `excluded: ` or `rejected: ` row drops the repo again.
 
-Done when every candidate from step 1 is listed in README.md, a ledger row, a Rejected Additions line, or parked by the maintainer.
+Done when every candidate from step 1 is listed in README.md, a ledger row, or parked by the maintainer.
