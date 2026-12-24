@@ -5,7 +5,8 @@ How to choose:
 - Bytes in an unknown encoding: Charset Normalizer
 - Text already decoded with the wrong encoding (mojibake): ftfy
 - Fuzzy matching across many strings, or with words in a different order: RapidFuzz
-- Diffs, or close matches from a short list with no dependency: difflib
+- Text diffs, or close matches from a short list with no dependency: difflib
+- What changed between two nested dicts, lists, or other Python objects: DeepDiff
 - Bytes that may not be text, identified by MIME type: chardet
 - Translating an app, or formatting numbers and dates for a locale: Babel
 - Syntax highlighting for source code: Pygments
@@ -33,7 +34,11 @@ Pick RapidFuzz to fuzzy-match strings in bulk, or when the same words can come i
 
 ### difflib
 
-Use difflib, in the standard library, for diffs and for small fuzzy-matching jobs that shouldn't add a dependency. [`unified_diff()`](https://docs.python.org/3/library/difflib.html#difflib.unified_diff) shows just the lines that changed plus a few lines of context. [`get_close_matches()`](https://docs.python.org/3/library/difflib.html#difflib.get_close_matches) returns the best "good enough" matches for a word from a list.
+Use difflib, in the standard library, for text diffs and for small fuzzy-matching jobs that shouldn't add a dependency. [`unified_diff()`](https://docs.python.org/3/library/difflib.html#difflib.unified_diff) shows just the lines that changed plus a few lines of context. [`get_close_matches()`](https://docs.python.org/3/library/difflib.html#difflib.get_close_matches) returns the best "good enough" matches for a word from a list.
+
+### DeepDiff
+
+Pick DeepDiff to find what changed between two nested Python objects, like two API responses or two versions of a config. Where difflib compares lines of text, [`DeepDiff()`](https://zepworks.com/deepdiff/current/basics.html) walks through dicts and lists, and gives you the path to each value that was added, removed, or changed. To apply those changes to another object, turn the result into [a `Delta`](https://zepworks.com/deepdiff/current/delta.html).
 
 ### Babel
 
