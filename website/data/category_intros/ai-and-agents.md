@@ -15,7 +15,7 @@ How to choose:
 - Serving open models: vllm, or benchmark sglang when requests share long prefixes
 - Generating images and video: diffusers
 - Fine-tuning: peft and trl in code, unsloth for speed and memory, axolotl for multi-GPU runs from YAML
-- Speech: faster-whisper for transcription, gTTS for text to speech through Google Translate
+- Speech: faster-whisper for transcription, gTTS for text to speech through Google Translate, mlx-audio for both on Apple Silicon
 
 ### Pydantic AI
 
@@ -124,3 +124,7 @@ Transcribe with faster-whisper on an NVIDIA GPU. It's [a reimplementation of Ope
 ### gTTS
 
 Pick gTTS for quick text to speech, from Python or its command-line tool. It sends text to [Google Translate's text-to-speech API](https://gtts.readthedocs.io/en/latest/) and writes back MP3 audio. Create a `gTTS` object with your text, then save it.
+
+### MLX-Audio
+
+Pick MLX-Audio to run speech models locally on an Apple Silicon Mac. It does [text to speech, speech to text, and speech to speech](https://neywa-labs.github.io/mlx-audio/), where faster-whisper only transcribes and gTTS only speaks. Load a text-to-speech model with `load_model()`.
