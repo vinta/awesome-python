@@ -666,6 +666,7 @@ _Tools for static analysis, linters and code quality checkers. Also see [awesome
   - [vulture](https://github.com/jendrikseipp/vulture) - A tool for finding and analyzing dead Python code.
   - [deptry](https://github.com/osprey-oss/deptry) - A tool that finds unused, missing, and transitive dependencies in a project.
   - [complexipy](https://github.com/rohaquinlop/complexipy) - Cognitive complexity analysis for Python code, written in Rust.
+  - [repomap](https://github.com/Kevfied/repomap) - One command turns a codebase into a self-contained interactive HTML dependency map: dead code, import cycles, git-churn hotspots, LLM token costs.
 - Git Hooks
   - [pre-commit](https://github.com/pre-commit/pre-commit) - A framework for managing and maintaining multi-language pre-commit hooks.
   - [prek](https://github.com/j178/prek) - A fast Git hook manager that runs existing pre-commit configs, written in Rust.
