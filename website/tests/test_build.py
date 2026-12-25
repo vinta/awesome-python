@@ -267,6 +267,40 @@ class TestBuild:
             "/sponsorship/": "2024-01-01",
         }
 
+    def test_sitemap_lastmod_follows_changes_through_merges(self, tmp_path, monkeypatch):
+        for key in [k for k in os.environ if k.startswith("GIT_")]:
+            monkeypatch.delenv(key)
+
+        def git(day, *args):
+            env = {**os.environ, "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_AUTHOR_DATE": f"{day}T12:00:00Z", "GIT_COMMITTER_DATE": f"{day}T12:00:00Z"}
+            subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=tmp_path, env=env, check=True)
+
+        def edit(day, old, new):
+            readme = (tmp_path / "README.md").read_text(encoding="utf-8")
+            (tmp_path / "README.md").write_text(readme.replace(old, new), encoding="utf-8")
+            git(day, "commit", "-qam", new)
+
+        sections = "".join(f"### {name}\n\n- [{name}](https://example.com/{name}) - A tool.\n\n" for name in ("Alpha", "Beta", "Gamma", "Delta"))
+        (tmp_path / "README.md").write_text(f"# T\n\n## Projects\n\n**Tools**\n\n{sections}## Contributing\n\nHelp!\n", encoding="utf-8")
+        git("2024-01-01", "init", "-q", "-b", "main")
+        git("2024-01-01", "add", "-A")
+        git("2024-01-01", "commit", "-qm", "initial")
+        git("2024-01-01", "switch", "-qc", "topic")
+        edit("2024-02-01", "[Gamma](https://example.com/Gamma) - A tool.", "[Gamma](https://example.com/Gamma) - A branch tool.")
+        same_edit = ("[Beta](https://example.com/Beta) - A tool.", "[Beta](https://example.com/Beta) - The same edit on both sides.")
+        edit("2024-02-10", *same_edit)
+        git("2024-02-10", "switch", "-q", "main")
+        # The added lines move every later section, but only on this side of the merge
+        edit("2024-03-01", "### Alpha\n", "### Alpha\n\nTools that start\nwith the letter\nA.\n")
+        edit("2024-03-10", *same_edit)
+        git("2024-04-01", "merge", "-q", "--no-ff", "--no-commit", "topic")
+        edit("2024-04-01", "[Delta](https://example.com/Delta) - A tool.", "[Delta](https://example.com/Delta) - A merge-only edit.")
+        build(tmp_path)
+
+        sitemap = (tmp_path / "website" / "output" / "sitemap.xml").read_text(encoding="utf-8")
+        lastmod_by_slug = dict(re.findall(r"/categories/(\w+)/</loc>\s*<lastmod>(\S+)</lastmod>", sitemap))
+        assert lastmod_by_slug == {"alpha": "2024-03-01", "beta": "2024-03-10", "gamma": "2024-02-01", "delta": "2024-04-01", "tools": "2024-04-01"}
+
     def test_build_creates_category_pages_with_metadata_and_links(self, tmp_path):
         readme = textwrap.dedent("""\
             # Awesome Python

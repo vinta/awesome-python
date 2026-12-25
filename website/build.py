@@ -6,13 +6,14 @@ import json
 import re
 import shutil
 import subprocess
+import tempfile
 import xml.etree.ElementTree as ET
 from collections import Counter
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TypedDict, cast
+from typing import NamedTuple, TypedDict, cast
 
 from jinja2 import Environment, FileSystemLoader
 from markdown_it import MarkdownIt
@@ -25,6 +26,7 @@ GITHUB_REPO_URL_RE = re.compile(r"^https?://github\.com/([^/]+/[^/]+?)(?:\.git)?
 MARKDOWN_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 BULLET_LINE_RE = re.compile(r"^\s*-\s")
 ANCHOR_LINK_ATTRS_RE = re.compile(r'href="(#[^"]*)" target="_blank" rel="noopener"')
+README_HISTORY_RE = re.compile(rb"^(?:commit (\w+)((?: \w+)*)(?: \(from (\w+)\))?|CommitDate: +(\S+)|@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@.*)$", re.MULTILINE)
 CATEGORY_LINK_RE = re.compile(r'<a href="/categories/[^"]*">.*?</a>')
 SITE_URL = "https://awesome-python.com/"
 SITEMAP_URL = f"{SITE_URL}sitemap.xml"
@@ -132,6 +134,18 @@ class EntryGroup(TypedDict):
     url: str  # links the group heading to its own page, empty when it has none
     lead: str  # the section intro's first paragraph as HTML, shown under the heading on group pages
     entries: list[TemplateEntry]
+
+
+class Hunk(NamedTuple):
+    start: int  # zero-based, end-exclusive lines in the commit's README.md
+    end: int
+    offset: int  # added to the number of any later line to get its number in the parent
+
+
+class ReadmeCommit(NamedTuple):
+    date: str
+    parents: list[bytes]
+    hunks: dict[bytes, list[Hunk]]  # by parent, without the parents whose README.md is the same
 
 
 def detect_source_type(url: str) -> str | None:
@@ -454,12 +468,75 @@ def category_intro_dates(repo_root: Path) -> dict[str, str]:
     return dates
 
 
-def readme_last_change(repo_root: Path, *ranges: tuple[int, int]) -> str:
-    """Convert Markdown source ranges to Git's one-based, inclusive line ranges."""
-    args = []
+def read_readme_history(repo_root: Path) -> bytes:
+    """Return every README.md commit with its diff against each parent, newest first."""
+    # The diff options match what `git log -L` uses, whatever the user's git config says.
+    command = "git log --full-history --parents --root --diff-merges=separate -p -U0 --inter-hunk-context=0 --diff-algorithm=myers --no-indent-heuristic --no-ext-diff --no-textconv --no-color --no-decorate --format=fuller --date=short -- README.md"
+    # Reading megabytes from a pipe while pages render would stall git on Python's global lock.
+    with tempfile.TemporaryFile() as output:
+        subprocess.run(command.split(), cwd=repo_root, stdout=output, stderr=subprocess.DEVNULL, check=False)
+        output.seek(0)
+        return output.read()
+
+
+def parse_readme_history(log: bytes) -> dict[bytes, ReadmeCommit]:
+    commits: dict[bytes, ReadmeCommit] = {}
+    sha = parent = b""
+    parents: list[bytes] = []
+    hunks: list[Hunk] = []
+    for match in README_HISTORY_RE.finditer(log):
+        commit, commit_parents, diff_parent, commit_date, old_count, new_start, new_count = match.groups()
+        if commit:
+            sha, parents, hunks = commit, commit_parents.split(), []
+            parent = diff_parent or (parents[0] if parents else b"")
+        elif commit_date:
+            commits.setdefault(sha, ReadmeCommit(commit_date.decode(), parents, {})).hunks[parent] = hunks
+        else:
+            added = int(new_count or 1)
+            # For a pure deletion, git gives the line before it.
+            start = int(new_start) - 1 if added else int(new_start)
+            hunks.append(Hunk(start, start + added, int(old_count or 1) - added))
+    return commits
+
+
+def map_ranges_to_parent(ranges: Sequence[tuple[int, int]], hunks: Sequence[Hunk]) -> list[tuple[int, int]] | None:
+    """Return where sorted line ranges were in the parent, or None if a hunk changes them."""
+    mapped: list[tuple[int, int]] = []
+    offset = i = 0
     for start, end in ranges:
-        args.extend(("-L", f"{start + 1},{end}:README.md"))
-    return git_last_change_date(repo_root, *args)
+        while i < len(hunks) and hunks[i].start <= start:
+            if hunks[i].end > start:
+                return None
+            offset += hunks[i].offset
+            i += 1
+        if i < len(hunks) and hunks[i].start < end:
+            return None
+        if mapped and mapped[-1][1] == start + offset:
+            mapped[-1] = (mapped[-1][0], end + offset)
+        else:
+            mapped.append((start + offset, end + offset))
+    return mapped
+
+
+def readme_last_change(commits: dict[bytes, ReadmeCommit], *ranges: tuple[int, int]) -> str:
+    """Return the date `git log -1 -L` gives for README.md line ranges, or "" without git history.
+
+    One git process per page takes seconds in total, so this follows the ranges through one shared log by git's own rule:
+    go to the first parent that has them unchanged, and stop at the commit where no parent does.
+    """
+    sha = next(iter(commits), None)
+    # With no hunks, this only joins adjacent ranges.
+    current = map_ranges_to_parent(ranges, []) or []
+    while sha:
+        commit = commits[sha]
+        for parent in commit.parents:
+            mapped = map_ranges_to_parent(current, commit.hunks.get(parent, []))
+            if mapped is not None:
+                sha, current = parent, mapped
+                break
+        else:
+            return commit.date
+    return ""
 
 
 def write_sitemap_xml(path: Path, urls: Sequence[tuple[str, str]]) -> None:
@@ -623,6 +700,15 @@ def build(repo_root: Path) -> None:
     """Main build: parse README, render single-page HTML via Jinja2 templates."""
     website = repo_root / "website"
     readme_text = (repo_root / "README.md").read_text(encoding="utf-8")
+
+    # git reads the history the sitemap needs while the pages render.
+    pool = ThreadPoolExecutor()
+    readme_history = pool.submit(read_readme_history, repo_root)
+    readme_change = pool.submit(git_last_change_date, repo_root, "--", "README.md")
+    # Stdlib entries span sections. Match their primary links, including removed entries.
+    builtin_change = pool.submit(git_last_change_date, repo_root, "-G", r"^ *- \[[^]]+\]\(https?://docs\.python\.org/", "--", "README.md")
+    sponsorship_change = pool.submit(git_last_change_date, repo_root, "--", "SPONSORSHIP.md")
+    intro_changes = pool.submit(category_intro_dates, repo_root)
 
     subtitle = ""
     for line in readme_text.split("\n"):
@@ -869,32 +955,27 @@ def build(repo_root: Path) -> None:
     (site_dir / "robots.txt").write_text(build_robots_txt(), encoding="utf-8")
     # Daily star and download refreshes are not significant changes, so lastmod follows commits to the page's own content.
     build_day = build_date.date().isoformat()
-    readme_date = git_last_change_date(repo_root, "--", "README.md") or build_day
-    intro_dates = category_intro_dates(repo_root)
+    readme_date = readme_change.result() or build_day
+    intro_dates = intro_changes.result()
+    readme_commits = parse_readme_history(readme_history.result())
 
     def category_lastmod(slug: str, content_date: str) -> str:
         return max(content_date, intro_dates.get(slug, "")) or build_day
 
-    # The parent heading sets the breadcrumb and URL. Its guide and sibling lists aren't on this page.
-    use_case_ranges = [((parent["lines"][0], parent["lines"][0] + 1), parent["subcategory_lines"][use_case["name"]]) for parent, use_case in use_cases]
-    # Each lookup is a separate git process walking README.md's history, too slow to run one by one.
-    with ThreadPoolExecutor() as pool:
-        section_changes = pool.map(lambda c: readme_last_change(repo_root, c["lines"]), categories)
-        use_case_changes = pool.map(lambda ranges: readme_last_change(repo_root, *ranges), use_case_ranges)
-
-    section_dates = {c["slug"]: category_lastmod(c["slug"], changed) for c, changed in zip(categories, section_changes, strict=True)}
+    section_dates = {c["slug"]: category_lastmod(c["slug"], readme_last_change(readme_commits, c["lines"])) for c in categories}
     sitemap_urls = [(SITE_URL, readme_date)]
     sitemap_urls.extend((public_url(category_path(c["slug"])), section_dates[c["slug"]]) for c in categories)
     for group in parsed_groups:
         latest_section = max(section_dates[c["slug"]] for c in group["categories"])
         sitemap_urls.append((public_url(category_path(group["slug"])), category_lastmod(group["slug"], latest_section)))
     if builtin_entries:
-        # Stdlib entries span sections. Match their primary links, including removed entries.
-        builtin_date = git_last_change_date(repo_root, "-G", r"^ *- \[[^]]+\]\(https?://docs\.python\.org/", "--", "README.md")
-        sitemap_urls.append((public_url(category_path(BUILTIN_SLUG)), category_lastmod(BUILTIN_SLUG, builtin_date)))
-    for (parent, use_case), entries_date in zip(use_cases, use_case_changes, strict=True):
+        sitemap_urls.append((public_url(category_path(BUILTIN_SLUG)), category_lastmod(BUILTIN_SLUG, builtin_change.result())))
+    for parent, use_case in use_cases:
+        # The parent heading sets the breadcrumb and URL. Its guide and sibling lists aren't on this page.
+        heading = parent["lines"][0]
+        entries_date = readme_last_change(readme_commits, (heading, heading + 1), parent["subcategory_lines"][use_case["name"]])
         sitemap_urls.append((public_url(use_case["url"]), category_lastmod(f"{parent['slug']}/{use_case['slug']}", entries_date)))
-    sitemap_urls.append((SPONSORSHIP_PUBLIC_URL, git_last_change_date(repo_root, "--", "SPONSORSHIP.md") or build_day))
+    sitemap_urls.append((SPONSORSHIP_PUBLIC_URL, sponsorship_change.result() or build_day))
     write_sitemap_xml(site_dir / "sitemap.xml", sitemap_urls)
     (site_dir / "llms.txt").write_text(llms_txt.rstrip() + "\n", encoding="utf-8")
 
