@@ -30,43 +30,18 @@ touch the cache.
 Usage: python fetch_pypi_downloads_via_clickpy.py
 """
 
-import json
-import re
 from datetime import UTC, datetime
 from pathlib import Path
 
+import httpx2
+
+from pypi_names import PYPI_NAME_RE, load_overrides, normalize
 from readme_parser import parse_readme
 
 DATA_DIR = Path(__file__).parent / "data"
 OUT_FILE = DATA_DIR / "pypi_downloads.tsv"
-OVERRIDES_FILE = DATA_DIR / "pypi_name_overrides.json"
 README_PATH = Path(__file__).parent.parent / "README.md"
 CLICKPY_URL = "https://sql-clickhouse.clickhouse.com/?user=demo"
-
-# PyPI normalizes names to lowercase with runs of -, _, . collapsed to -.
-PYPI_NAME_RE = re.compile(r"^[a-z0-9]([a-z0-9-]*[a-z0-9])?$")
-
-
-def normalize(name: str) -> str:
-    return re.sub(r"[-_.]+", "-", name.lower())
-
-
-def load_overrides() -> dict[str, str | None]:
-    """Load curated overrides: normalized README name -> PyPI package to measure (None = never query).
-
-    Each file entry is {"package": str | null, "reason": str | null} plus an
-    optional "badge" the website renders in place of a download count; the
-    reason is documentation only — required for null packages, optional for
-    remaps.
-    """
-    raw = json.loads(OVERRIDES_FILE.read_text())
-    return {name: entry["package"] for name, entry in raw.items()}
-
-
-def resolve(name: str) -> str | None:
-    """Map a README display name to the PyPI package to measure. None = not pip-installable."""
-    normalized = normalize(name)
-    return load_overrides().get(normalized, normalized)
 
 
 def collect_names(readme_text: str) -> list[str]:
@@ -91,9 +66,6 @@ def fetch_clickpy(names: list[str]) -> dict[str, int]:
         GROUP BY project
         FORMAT JSON
     """
-    # build.py imports this module but never fetches, and httpx2 is slow to import.
-    import httpx2
-
     resp = httpx2.post(CLICKPY_URL, content=query, timeout=60)
     resp.raise_for_status()
     return {row["project"]: int(row["downloads"]) for row in resp.json()["data"]}

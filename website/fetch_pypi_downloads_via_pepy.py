@@ -24,7 +24,7 @@ from pathlib import Path
 
 import httpx2
 
-from fetch_pypi_downloads_via_clickpy import resolve
+from pypi_names import resolve
 
 ENV_FILE = Path(__file__).parent.parent / ".env"
 PEPY_URL = "https://api.pepy.tech/api/v2/projects/{name}"
