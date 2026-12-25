@@ -39,4 +39,4 @@ preview: build
 	uv run watchfiles \
 		'uv run python website/build.py' \
 		README.md website/templates website/static website/data & \
-	python -m http.server -b 127.0.0.1 -d website/output/ 8000
+	uv run python -m http.server -b 127.0.0.1 -d website/output/ 8000
