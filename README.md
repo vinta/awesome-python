@@ -230,6 +230,7 @@ _Libraries for machine learning. Also see [awesome-machine-learning](https://git
   - [hyperopt](https://github.com/hyperopt/hyperopt) - Distributed asynchronous hyperparameter optimization with Tree-structured Parzen Estimators.
 - Experiment Tracking
   - [mlflow](https://github.com/mlflow/mlflow) - An open-source platform for tracking experiments, managing models, and evaluating LLM apps.
+  - [tensorboard](https://github.com/tensorflow/tensorboard) - A visualization toolkit for tracking and comparing ML experiment metrics.
 
 ### Natural Language Processing
 
