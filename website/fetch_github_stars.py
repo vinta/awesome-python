@@ -111,12 +111,14 @@ def main() -> None:
     # A repo the API can't return right now keeps its last known stars
     stars = {repo: entry for repo, entry in load_stars(CACHE_FILE).items() if repo in current_repos}
     fetched_count = 0
+    batches = list(batched(sorted(current_repos), BATCH_SIZE))
     with httpx2.Client(
         headers={"Authorization": f"bearer {token}", "Content-Type": "application/json"},
         transport=httpx2.HTTPTransport(retries=2, proxy=os.environ.get("HTTPS_PROXY") or None),
         timeout=30,
     ) as client:
-        for batch in batched(sorted(current_repos), BATCH_SIZE):
+        for batch_num, batch in enumerate(batches, start=1):
+            print(f"Fetching batch {batch_num}/{len(batches)} ({len(batch)} repos)...")
             try:
                 results = fetch_batch(batch, client)
             except (httpx2.HTTPError, GraphQLQueryError) as e:
