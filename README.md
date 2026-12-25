@@ -1275,6 +1275,7 @@ _Libraries for programming with hardware._
 - [pynput](https://github.com/moses-palmer/pynput) - A library to control and monitor input devices.
 - [bleak](https://github.com/hbldh/bleak) - A cross-platform Bluetooth Low Energy client for Python using asyncio.
 - [jumpstarter](https://github.com/jumpstarter-dev/jumpstarter) - A hardware-in-the-loop testing framework with a Python client library for automated testing on real and virtual hardware.
+- [kamio](https://github.com/Peim0n/kamio) - A declarative asyncio framework for hardware automation over MQTT.
 
 ### Microsoft Windows
 
