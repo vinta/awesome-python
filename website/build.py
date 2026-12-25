@@ -9,6 +9,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 from collections import Counter
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TypedDict, cast
@@ -874,7 +875,14 @@ def build(repo_root: Path) -> None:
     def category_lastmod(slug: str, content_date: str) -> str:
         return max(content_date, intro_dates.get(slug, "")) or build_day
 
-    section_dates = {c["slug"]: category_lastmod(c["slug"], readme_last_change(repo_root, c["lines"])) for c in categories}
+    # The parent heading sets the breadcrumb and URL. Its guide and sibling lists aren't on this page.
+    use_case_ranges = [((parent["lines"][0], parent["lines"][0] + 1), parent["subcategory_lines"][use_case["name"]]) for parent, use_case in use_cases]
+    # Each lookup is a separate git process walking README.md's history, too slow to run one by one.
+    with ThreadPoolExecutor() as pool:
+        section_changes = pool.map(lambda c: readme_last_change(repo_root, c["lines"]), categories)
+        use_case_changes = pool.map(lambda ranges: readme_last_change(repo_root, *ranges), use_case_ranges)
+
+    section_dates = {c["slug"]: category_lastmod(c["slug"], changed) for c, changed in zip(categories, section_changes, strict=True)}
     sitemap_urls = [(SITE_URL, readme_date)]
     sitemap_urls.extend((public_url(category_path(c["slug"])), section_dates[c["slug"]]) for c in categories)
     for group in parsed_groups:
@@ -884,10 +892,7 @@ def build(repo_root: Path) -> None:
         # Stdlib entries span sections. Match their primary links, including removed entries.
         builtin_date = git_last_change_date(repo_root, "-G", r"^ *- \[[^]]+\]\(https?://docs\.python\.org/", "--", "README.md")
         sitemap_urls.append((public_url(category_path(BUILTIN_SLUG)), category_lastmod(BUILTIN_SLUG, builtin_date)))
-    for parent, use_case in use_cases:
-        # The parent heading sets the breadcrumb and URL. Its guide and sibling lists aren't on this page.
-        heading = parent["lines"][0]
-        entries_date = readme_last_change(repo_root, (heading, heading + 1), parent["subcategory_lines"][use_case["name"]])
+    for (parent, use_case), entries_date in zip(use_cases, use_case_changes, strict=True):
         sitemap_urls.append((public_url(use_case["url"]), category_lastmod(f"{parent['slug']}/{use_case['slug']}", entries_date)))
     sitemap_urls.append((SPONSORSHIP_PUBLIC_URL, git_last_change_date(repo_root, "--", "SPONSORSHIP.md") or build_day))
     write_sitemap_xml(site_dir / "sitemap.xml", sitemap_urls)
