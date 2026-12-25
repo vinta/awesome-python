@@ -9,13 +9,12 @@ import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 from collections import Counter
-from collections.abc import Sequence
-from concurrent.futures import ThreadPoolExecutor
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import NamedTuple, TypedDict, cast
 
-from jinja2 import Environment, FileSystemLoader
+from jinja2 import Environment, FileSystemBytecodeCache, FileSystemLoader
 from markdown_it import MarkdownIt
 from markdown_it.tree import SyntaxTreeNode
 
@@ -26,11 +25,14 @@ GITHUB_REPO_URL_RE = re.compile(r"^https?://github\.com/([^/]+/[^/]+?)(?:\.git)?
 MARKDOWN_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 BULLET_LINE_RE = re.compile(r"^\s*-\s")
 ANCHOR_LINK_ATTRS_RE = re.compile(r'href="(#[^"]*)" target="_blank" rel="noopener"')
-README_HISTORY_RE = re.compile(rb"^(?:commit (\w+)((?: \w+)*)(?: \(from (\w+)\))?|CommitDate: +(\S+)|@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@.*)$", re.MULTILINE)
+# Starting at "\n" instead of using "^" makes the scan several times faster.
+README_HISTORY_RE = re.compile(rb"\n(?:commit (\w+)((?: \w+)*)(?: \(from (\w+)\))?|CommitDate: +(\S+)|@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@)")
+INTRO_MARKDOWN = MarkdownIt("commonmark", {"html": False})
 CATEGORY_LINK_RE = re.compile(r'<a href="/categories/[^"]*">.*?</a>')
 SITE_URL = "https://awesome-python.com/"
 SITEMAP_URL = f"{SITE_URL}sitemap.xml"
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
+INTROS_PATH = "website/data/category_intros/"
 PLURAL_NOUNS = {
     "APIs",
     "Agents",
@@ -377,15 +379,16 @@ def load_category_intro(path: Path, entry_names: Sequence[str] = ()) -> tuple[st
     """
     if not path.exists():
         return "", "", "", ""
-    md = MarkdownIt("commonmark", {"html": False})
+    md = INTRO_MARKDOWN
     tokens = md.parse(link_intro_picks(path.read_text(encoding="utf-8"), entry_names))
     for token in tokens:
         for child in token.children or []:
             if child.type == "link_open" and not str(child.attrGet("href")).startswith("#"):
                 child.attrSet("target", "_blank")
                 child.attrSet("rel", "noopener")
-    lead = next(node for node in SyntaxTreeNode(tokens).children if node.type == "paragraph")
     split_at = next(j for j, token in enumerate(tokens) if token.type == "paragraph_close" and token.level == 0) + 1
+    # A paragraph is always three tokens: open, inline, close
+    lead_tokens = tokens[split_at - 3 : split_at]
     for i, token in enumerate(tokens):
         if token.type == "inline" and token.level == 1 and token.content == "How to choose:" and i + 2 < len(tokens) and tokens[i + 2].type == "bullet_list_open":
             split_at = next(j for j in range(i + 3, len(tokens)) if tokens[j].type == "bullet_list_close" and tokens[j].level == 0) + 1
@@ -394,8 +397,8 @@ def load_category_intro(path: Path, entry_names: Sequence[str] = ()) -> tuple[st
     return (
         render(tokens[:split_at], md.options, {}),
         render(tokens[split_at:], md.options, {}),
-        render_inline_text(lead.children[0].children),
-        render(lead.to_tokens(), md.options, {}),
+        render_inline_text(SyntaxTreeNode(lead_tokens).children[0].children[0].children),
+        render(lead_tokens, md.options, {}),
     )
 
 
@@ -410,7 +413,7 @@ def group_section_entries(section: ParsedSection, entries_by_key: dict[tuple[str
     return list(groups.values())
 
 
-def group_entries_by_section(sections: Sequence[ParsedSection], entries_by_key: dict[tuple[str, str], TemplateEntry], intros_dir: Path) -> list[EntryGroup]:
+def group_entries_by_section(sections: Sequence[ParsedSection], entries_by_key: dict[tuple[str, str], TemplateEntry], leads: dict[str, str]) -> list[EntryGroup]:
     """Group a thematic group's entries by section, both in README order, listing each entry once."""
     placed: set[tuple[str, str]] = set()
     groups: list[EntryGroup] = []
@@ -421,7 +424,7 @@ def group_entries_by_section(sections: Sequence[ParsedSection], entries_by_key: 
             if key not in placed:
                 placed.add(key)
                 entries.append(entries_by_key[key])
-        groups.append(EntryGroup(name=section["name"], slug=section["slug"], url=category_path(section["slug"]), lead=load_category_intro(intros_dir / f"{section['slug']}.md")[3], entries=entries))
+        groups.append(EntryGroup(name=section["name"], slug=section["slug"], url=category_path(section["slug"]), lead=leads[category_path(section["slug"])], entries=entries))
     return groups
 
 
@@ -448,35 +451,40 @@ def public_url(path: str) -> str:
     return SITE_URL + path.lstrip("/")
 
 
-def git_last_change_date(repo_root: Path, *log_args: str) -> str:
-    """Return the date of the last commit matching `git log` args, or "" without git history."""
-    result = subprocess.run(["git", "log", "-1", "--format=%cs", "--no-patch", *log_args], cwd=repo_root, capture_output=True, text=True, check=False)
-    return result.stdout.strip()
+def start_git_log(repo_root: Path, *args: str) -> Callable[[], bytes]:
+    """Start `git log` in the background and return a function that waits for its output, empty without git history."""
+    # git would stall on a full pipe, since nothing reads it until the pages are rendered.
+    output = tempfile.TemporaryFile()  # noqa: SIM115 open-file-with-context-handler
+    process = subprocess.Popen(["git", "log", *args], cwd=repo_root, stdout=output, stderr=subprocess.DEVNULL)
+
+    def read() -> bytes:
+        process.wait()
+        with output:
+            output.seek(0)
+            return output.read()
+
+    return read
 
 
-def category_intro_dates(repo_root: Path) -> dict[str, str]:
-    """Read the latest change to each intro, including deletions, in one pass."""
-    directory = "website/data/category_intros/"
-    result = subprocess.run(["git", "log", "--format=%cs", "--name-only", "--", directory], cwd=repo_root, capture_output=True, text=True, check=False)
+def start_readme_history(repo_root: Path) -> list[Callable[[], bytes]]:
+    """Start reading every README.md commit with its diff against each parent, newest first."""
+    # The diff options match what `git log -L` uses, whatever the user's git config says.
+    options = "--full-history --parents --root --diff-merges=separate -p -U0 --inter-hunk-context=0 --diff-algorithm=myers --no-indent-heuristic --no-ext-diff --no-textconv --no-color --no-decorate --format=fuller --date=short"
+    # Diffing is the slow part, so each process takes a slice of the commits and the last one takes the rest.
+    slices = [["--skip=0", "--max-count=500"], ["--skip=500", "--max-count=500"], ["--skip=1000", "--max-count=500"], ["--skip=1500"]]
+    return [start_git_log(repo_root, *options.split(), *commit_slice, "--", "README.md") for commit_slice in slices]
+
+
+def parse_intro_dates(log: str) -> dict[str, str]:
+    """Map each intro to its latest change, including deletions."""
     dates: dict[str, str] = {}
     day = ""
-    for line in result.stdout.splitlines():
-        if line.startswith(directory):
-            dates.setdefault(line.removeprefix(directory).removesuffix(".md"), day)
+    for line in log.splitlines():
+        if line.startswith(INTROS_PATH):
+            dates.setdefault(line.removeprefix(INTROS_PATH).removesuffix(".md"), day)
         elif line:
             day = line
     return dates
-
-
-def read_readme_history(repo_root: Path) -> bytes:
-    """Return every README.md commit with its diff against each parent, newest first."""
-    # The diff options match what `git log -L` uses, whatever the user's git config says.
-    command = "git log --full-history --parents --root --diff-merges=separate -p -U0 --inter-hunk-context=0 --diff-algorithm=myers --no-indent-heuristic --no-ext-diff --no-textconv --no-color --no-decorate --format=fuller --date=short -- README.md"
-    # Reading megabytes from a pipe while pages render would stall git on Python's global lock.
-    with tempfile.TemporaryFile() as output:
-        subprocess.run(command.split(), cwd=repo_root, stdout=output, stderr=subprocess.DEVNULL, check=False)
-        output.seek(0)
-        return output.read()
 
 
 def parse_readme_history(log: bytes) -> dict[bytes, ReadmeCommit]:
@@ -484,7 +492,7 @@ def parse_readme_history(log: bytes) -> dict[bytes, ReadmeCommit]:
     sha = parent = b""
     parents: list[bytes] = []
     hunks: list[Hunk] = []
-    for match in README_HISTORY_RE.finditer(log):
+    for match in README_HISTORY_RE.finditer(b"\n" + log):
         commit, commit_parents, diff_parent, commit_date, old_count, new_start, new_count = match.groups()
         if commit:
             sha, parents, hunks = commit, commit_parents.split(), []
@@ -702,13 +710,13 @@ def build(repo_root: Path) -> None:
     readme_text = (repo_root / "README.md").read_text(encoding="utf-8")
 
     # git reads the history the sitemap needs while the pages render.
-    pool = ThreadPoolExecutor()
-    readme_history = pool.submit(read_readme_history, repo_root)
-    readme_change = pool.submit(git_last_change_date, repo_root, "--", "README.md")
+    last_change = ("-1", "--format=%cs", "--no-patch")
+    readme_history = start_readme_history(repo_root)
+    readme_change = start_git_log(repo_root, *last_change, "--", "README.md")
     # Stdlib entries span sections. Match their primary links, including removed entries.
-    builtin_change = pool.submit(git_last_change_date, repo_root, "-G", r"^ *- \[[^]]+\]\(https?://docs\.python\.org/", "--", "README.md")
-    sponsorship_change = pool.submit(git_last_change_date, repo_root, "--", "SPONSORSHIP.md")
-    intro_changes = pool.submit(category_intro_dates, repo_root)
+    builtin_change = start_git_log(repo_root, *last_change, "-G", r"^ *- \[[^]]+\]\(https?://docs\.python\.org/", "--", "README.md")
+    sponsorship_change = start_git_log(repo_root, *last_change, "--", "SPONSORSHIP.md")
+    intro_changes = start_git_log(repo_root, "--format=%cs", "--name-only", "--", INTROS_PATH)
 
     subtitle = ""
     for line in readme_text.split("\n"):
@@ -765,23 +773,22 @@ def build(repo_root: Path) -> None:
     category_urls = {section["name"]: category_path(section["slug"]) for section in [*categories, *parsed_groups]}
     builtin_entries = [e for e in entries if e.get("source_type") == BUILTIN_FILTER]
 
+    template_cache = website / "__pycache__"
+    template_cache.mkdir(exist_ok=True)
     env = Environment(
         loader=FileSystemLoader(website / "templates"),
+        bytecode_cache=FileSystemBytecodeCache(str(template_cache)),
         autoescape=True,
         trim_blocks=True,
         lstrip_blocks=True,
     )
     env.filters["slugify"] = slugify
     site_dir = website / "output"
-    if site_dir.exists():
-        shutil.rmtree(site_dir)
-    site_dir.mkdir(parents=True)
-
-    static_dir = site_dir / "static"
-    shutil.copytree(website / "static", static_dir)
+    # Pages render into memory first, while rm deletes the last build's hundreds of files.
+    clearing = subprocess.Popen(["rm", "-rf", site_dir])
 
     def asset_url(filename: str) -> str:
-        version = hashlib.sha256((static_dir / filename).read_bytes()).hexdigest()[:12]
+        version = hashlib.sha256((website / "static" / filename).read_bytes()).hexdigest()[:12]
         return f"/static/{filename}?v={version}"
 
     # Jinja's inferred globals type only includes its built-in functions.
@@ -795,23 +802,21 @@ def build(repo_root: Path) -> None:
         "from AI and agents to data science and web development."
     )
 
-    tpl_index = env.get_template("index.html")
-    (site_dir / "index.html").write_text(
-        tpl_index.render(
-            categories=categories,
-            subtitle=subtitle,
-            entries=entries,
-            total_categories=len(categories),
-            repo_stars=repo_stars,
-            sponsors=sponsors,
-            category_urls=category_urls,
-            homepage_description=homepage_description,
-            json_ld=build_json_ld("CollectionPage", name="Awesome Python", url=SITE_URL, description=homepage_description, entries=entries),
-        ),
-        encoding="utf-8",
+    pages: dict[str, str] = {}  # HTML by URL path
+    pages["/"] = env.get_template("index.html").render(
+        categories=categories,
+        subtitle=subtitle,
+        entries=entries,
+        total_categories=len(categories),
+        repo_stars=repo_stars,
+        sponsors=sponsors,
+        category_urls=category_urls,
+        homepage_description=homepage_description,
+        json_ld=build_json_ld("CollectionPage", name="Awesome Python", url=SITE_URL, description=homepage_description, entries=entries),
     )
 
     tpl_category = env.get_template("category.html")
+    leads: dict[str, str] = {}  # by page path, filled as pages render
 
     def render_category(
         name: str,
@@ -825,12 +830,11 @@ def build(repo_root: Path) -> None:
         entry_groups: Sequence[EntryGroup] = (),
     ) -> None:
         category_url = public_url(path)
-        page_dir = site_dir / path.strip("/")
-        page_dir.mkdir(parents=True, exist_ok=True)
         parent_name = parent_category["name"] if parent_category else None
         category_title = category_meta_title(name, parent_name)
         page_entries = [entry for group in entry_groups for entry in group["entries"]] if entry_groups else entries
-        intro_html, guide_html, intro_lead, _ = load_category_intro(website / "data" / "category_intros" / f"{path.removeprefix('/categories/').strip('/')}.md", [e["name"] for e in page_entries])
+        intro_path = repo_root / INTROS_PATH / f"{path.removeprefix('/categories/').strip('/')}.md"
+        intro_html, guide_html, intro_lead, leads[path] = load_category_intro(intro_path, [e["name"] for e in page_entries])
         if intro_lead:
             category_description = intro_lead
         elif parent_name:
@@ -841,28 +845,25 @@ def build(repo_root: Path) -> None:
         if parent_category:
             breadcrumbs.append((parent_category["name"], public_url(category_path(parent_category["slug"]))))
         breadcrumbs.append((name, category_url))
-        (page_dir / "index.html").write_text(
-            tpl_category.render(
-                category_name=name,
-                description_html=description_html,
-                category_title=category_title,
-                category_url=category_url,
-                category_description=category_description,
-                intro_html=intro_html,
-                guide_html=guide_html,
-                related_html=", ".join(CATEGORY_LINK_RE.findall(description_html)),
-                entries=entries,
-                entry_groups=entry_groups,
-                category_urls=category_urls,
-                current_path=path,
-                parent_category=parent_category,
-                group_categories=group_categories,
-                json_ld=build_json_ld(
-                    "CollectionPage", name=category_title.removesuffix(" - Awesome Python"), url=category_url, description=category_description, entries=page_entries, breadcrumbs=breadcrumbs
-                ),
-                sponsors=sponsors,
+        pages[path] = tpl_category.render(
+            category_name=name,
+            description_html=description_html,
+            category_title=category_title,
+            category_url=category_url,
+            category_description=category_description,
+            intro_html=intro_html,
+            guide_html=guide_html,
+            related_html=", ".join(CATEGORY_LINK_RE.findall(description_html)),
+            entries=entries,
+            entry_groups=entry_groups,
+            category_urls=category_urls,
+            current_path=path,
+            parent_category=parent_category,
+            group_categories=group_categories,
+            json_ld=build_json_ld(
+                "CollectionPage", name=category_title.removesuffix(" - Awesome Python"), url=category_url, description=category_description, entries=page_entries, breadcrumbs=breadcrumbs
             ),
-            encoding="utf-8",
+            sponsors=sponsors,
         )
 
     entries_by_key = {(e["url"], e["name"]): e for e in entries}
@@ -877,13 +878,14 @@ def build(repo_root: Path) -> None:
             entry_groups=section_groups[category["name"]],
         )
 
+    # Group pages show their categories' leads, so they render after them.
     for group in parsed_groups:
         render_category(
             group["name"],
             path=category_path(group["slug"]),
             entries=[e for e in entries if group["name"] in e["groups"]],
             group_categories=group["categories"],
-            entry_groups=group_entries_by_section(group["categories"], entries_by_key, website / "data" / "category_intros"),
+            entry_groups=group_entries_by_section(group["categories"], entries_by_key, leads),
         )
 
     if builtin_entries:
@@ -892,33 +894,6 @@ def build(repo_root: Path) -> None:
             path=category_path(BUILTIN_SLUG),
             entries=builtin_entries,
         )
-
-    sponsorship_dir = site_dir / "sponsorship"
-    sponsorship_dir.mkdir(parents=True, exist_ok=True)
-    tpl_sponsorship = env.get_template("sponsorship.html")
-    (sponsorship_dir / "index.html").write_text(
-        tpl_sponsorship.render(
-            repo_stars=repo_stars,
-            sponsorship_description=SPONSORSHIP_DESCRIPTION,
-            json_ld=build_json_ld(
-                "WebPage",
-                name="Sponsor Awesome Python",
-                url=SPONSORSHIP_PUBLIC_URL,
-                description=SPONSORSHIP_DESCRIPTION,
-                breadcrumbs=[("Awesome Python", SITE_URL), ("Sponsorship", SPONSORSHIP_PUBLIC_URL)],
-            ),
-        ),
-        encoding="utf-8",
-    )
-
-    # GitHub Pages serves a root 404.html for every missing URL.
-    (site_dir / "404.html").write_text(
-        env.get_template("404.html").render(
-            categories=categories,
-            category_urls=category_urls,
-        ),
-        encoding="utf-8",
-    )
 
     use_cases = [(category, group) for category in categories for group in section_groups[category["name"]] if group["name"]]
     for category, use_case in use_cases:
@@ -929,6 +904,34 @@ def build(repo_root: Path) -> None:
             parent_category=category,
             entry_groups=[EntryGroup(name="", slug="", url="", lead="", entries=use_case["entries"])],
         )
+
+    pages["/sponsorship/"] = env.get_template("sponsorship.html").render(
+        repo_stars=repo_stars,
+        sponsorship_description=SPONSORSHIP_DESCRIPTION,
+        json_ld=build_json_ld(
+            "WebPage",
+            name="Sponsor Awesome Python",
+            url=SPONSORSHIP_PUBLIC_URL,
+            description=SPONSORSHIP_DESCRIPTION,
+            breadcrumbs=[("Awesome Python", SITE_URL), ("Sponsorship", SPONSORSHIP_PUBLIC_URL)],
+        ),
+    )
+
+    clearing.wait()
+    shutil.copytree(website / "static", site_dir / "static")
+    for path, html in pages.items():
+        page_dir = site_dir / path.strip("/")
+        page_dir.mkdir(parents=True, exist_ok=True)
+        (page_dir / "index.html").write_text(html, encoding="utf-8")
+
+    # GitHub Pages serves a root 404.html for every missing URL.
+    (site_dir / "404.html").write_text(
+        env.get_template("404.html").render(
+            categories=categories,
+            category_urls=category_urls,
+        ),
+        encoding="utf-8",
+    )
 
     redirects_file = website / "data" / "redirects.json"
     redirects = json.loads(redirects_file.read_text(encoding="utf-8")) if redirects_file.exists() else {}
@@ -955,9 +958,9 @@ def build(repo_root: Path) -> None:
     (site_dir / "robots.txt").write_text(build_robots_txt(), encoding="utf-8")
     # Daily star and download refreshes are not significant changes, so lastmod follows commits to the page's own content.
     build_day = build_date.date().isoformat()
-    readme_date = readme_change.result() or build_day
-    intro_dates = intro_changes.result()
-    readme_commits = parse_readme_history(readme_history.result())
+    readme_date = readme_change().decode().strip() or build_day
+    intro_dates = parse_intro_dates(intro_changes().decode())
+    readme_commits = parse_readme_history(b"\n".join(read() for read in readme_history))
 
     def category_lastmod(slug: str, content_date: str) -> str:
         return max(content_date, intro_dates.get(slug, "")) or build_day
@@ -969,13 +972,13 @@ def build(repo_root: Path) -> None:
         latest_section = max(section_dates[c["slug"]] for c in group["categories"])
         sitemap_urls.append((public_url(category_path(group["slug"])), category_lastmod(group["slug"], latest_section)))
     if builtin_entries:
-        sitemap_urls.append((public_url(category_path(BUILTIN_SLUG)), category_lastmod(BUILTIN_SLUG, builtin_change.result())))
+        sitemap_urls.append((public_url(category_path(BUILTIN_SLUG)), category_lastmod(BUILTIN_SLUG, builtin_change().decode().strip())))
     for parent, use_case in use_cases:
         # The parent heading sets the breadcrumb and URL. Its guide and sibling lists aren't on this page.
         heading = parent["lines"][0]
         entries_date = readme_last_change(readme_commits, (heading, heading + 1), parent["subcategory_lines"][use_case["name"]])
         sitemap_urls.append((public_url(use_case["url"]), category_lastmod(f"{parent['slug']}/{use_case['slug']}", entries_date)))
-    sitemap_urls.append((SPONSORSHIP_PUBLIC_URL, sponsorship_change.result() or build_day))
+    sitemap_urls.append((SPONSORSHIP_PUBLIC_URL, sponsorship_change().decode().strip() or build_day))
     write_sitemap_xml(site_dir / "sitemap.xml", sitemap_urls)
     (site_dir / "llms.txt").write_text(llms_txt.rstrip() + "\n", encoding="utf-8")
 

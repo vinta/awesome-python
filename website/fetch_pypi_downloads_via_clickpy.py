@@ -35,8 +35,6 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-import httpx2
-
 from readme_parser import parse_readme
 
 DATA_DIR = Path(__file__).parent / "data"
@@ -93,6 +91,9 @@ def fetch_clickpy(names: list[str]) -> dict[str, int]:
         GROUP BY project
         FORMAT JSON
     """
+    # build.py imports this module but never fetches, and httpx2 is slow to import.
+    import httpx2
+
     resp = httpx2.post(CLICKPY_URL, content=query, timeout=60)
     resp.raise_for_status()
     return {row["project"]: int(row["downloads"]) for row in resp.json()["data"]}

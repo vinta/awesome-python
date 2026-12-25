@@ -12,6 +12,7 @@ into llms.txt; the build's "Total entries" figure counts sub-items
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from typing import TypedDict
 
 from markdown_it import MarkdownIt
@@ -342,6 +343,11 @@ def _parse_grouped_sections(
     return groups
 
 
+@lru_cache(maxsize=1)
+def _parse_nodes(text: str) -> list[SyntaxTreeNode]:
+    return SyntaxTreeNode(MarkdownIt("commonmark").parse(text)).children
+
+
 def parse_sponsors(text: str) -> list[ParsedEntry]:
     """Parse the `Sponsors` section of README.md, whose bullets use the entry format.
 
@@ -349,7 +355,7 @@ def parse_sponsors(text: str) -> list[ParsedEntry]:
     """
     sponsors: list[ParsedEntry] = []
     in_sponsors = False
-    for node in SyntaxTreeNode(MarkdownIt("commonmark").parse(text)).children:
+    for node in _parse_nodes(text):
         if _heading_level(node) in (1, 2):
             in_sponsors = _heading_text(node).lower() == "sponsors"
         elif in_sponsors and node.type == "bullet_list":
@@ -364,10 +370,7 @@ def parse_readme(text: str) -> list[ParsedGroup]:
     Content between the Projects heading and Resources or Contributing is parsed
     as categories grouped by bold markers (**Group Name**).
     """
-    md = MarkdownIt("commonmark")
-    tokens = md.parse(text)
-    root = SyntaxTreeNode(tokens)
-    children = root.children
+    children = _parse_nodes(text)
 
     projects_idx = None
     cat_end_idx = None
