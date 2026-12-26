@@ -5,7 +5,7 @@ description: Use when a prune sweep, batch entry edit, or restructure needs main
 
 # Verdict preview
 
-Maintainer review happens through an interactive HTML page: one row per entry with your seeded verdict and reason, plus verdict buttons and a reason field for the maintainer. Generate the page, wait for the pasted feedback, then apply it. README.md changes only after that review, on the maintainer's go.
+The maintainer reviews your seeded verdicts on an HTML page, then pastes their feedback back. README.md changes only after that review, on their go.
 
 ## Generate the preview
 
@@ -25,6 +25,6 @@ Maintainer review happens through an interactive HTML page: one row per entry wi
 
 ## Process the pasted feedback
 
-**Copy feedback** exports only the rows the maintainer flipped or commented, each as `{section, subcategory, entry, kind, my_verdict, your_verdict, reason}`, with kinds and verdicts as defined above; every other row keeps your seeded verdict. When nothing changed, the page copies a `(no changes — all verdicts accepted as-is: …)` note instead, which accepts every seeded verdict. The maintainer's verdict is final — apply it, never re-argue it. An empty reason means the verdict stands unexplained; that is enough.
+**Copy feedback** exports only the rows the maintainer flipped or commented, each as `{section, subcategory, entry, kind, my_verdict, your_verdict, reason}`; every other row keeps your seeded verdict. When nothing changed, the page copies a `(no changes — all verdicts accepted as-is: …)` note instead, which accepts every seeded verdict. The maintainer's verdict is final, with or without a reason: apply it, never re-argue it.
 
 Before executing, surface anything the verdicts imply that the maintainer has not decided: a use case pushed past its cap, an entry left homeless by a proposed split, an added or kept row whose tier (obvious choice or challenger) is undecided, a request that is already satisfied (a no-op). Ask about those and wait for their go. When nothing is undecided, the pasted feedback is the go. Apply an audit's verdicts by `audit-the-list` step 5, and a star scan's by `scan-github-stars` step 5. Done when every pasted row is either applied or surfaced back — none silently dropped.
