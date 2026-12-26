@@ -1,6 +1,6 @@
 ---
 name: preview-verdicts
-description: Use when a prune sweep, batch entry edit, or restructure needs maintainer review before README.md changes, or when the maintainer pastes back the review page's feedback JSON. Generates the interactive keep/remove/add/reject verdict preview (an HTML page with per-row feedback controls) and applies the verdicts that come back.
+description: Use when a prune sweep, batch entry edit, or restructure needs maintainer review before README.md changes, or when the maintainer pastes back the review page's feedback JSON or its "(no changes" note. Builds an HTML page of seeded verdicts with per-row feedback controls and applies what comes back. Not for deciding the verdicts themselves (`audit-the-list`).
 ---
 
 # Verdict preview
