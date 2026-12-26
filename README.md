@@ -501,6 +501,7 @@ _Libraries for caching data._
   - [dogpile.cache](https://github.com/sqlalchemy/dogpile.cache) - A caching API for Redis, Memcached, and others, with coordinated value regeneration.
 - HTTP Responses
   - [hishel](https://github.com/karpetrosyan/hishel) - RFC 9111-compliant HTTP caching for clients like httpx and requests and servers like FastAPI, with sync and async support.
+  - [requests-cache](https://github.com/requests-cache/requests-cache) - A persistent HTTP cache for requests with multiple storage backends.
 - Django
   - [django-redis](https://github.com/jazzband/django-redis) - Full-featured Redis cache backend for Django.
   - [django-cacheops](https://github.com/Suor/django-cacheops) - A slick ORM cache with automatic granular event-driven invalidation.
