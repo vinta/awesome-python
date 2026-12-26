@@ -77,7 +77,8 @@ try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
 const CHOICES = { listed: ["keep", "remove", "park"], candidate: ["add", "reject", "park"], structure: ["restructure", "park", "reject"] };
 const cap = v => v[0].toUpperCase() + v.slice(1);
 
-function rowId(section, name) { return section + "::" + name; }
+// An entry re-homed within a section has a row in both subcategories.
+function rowId(section, subcat, name) { return [section, subcat.split(" — ")[0], name].join("::"); }
 // Each owner/repo in a Source cell links to its GitHub repo.
 function linkRepos(text) {
   return (text || "").replace(/(^|[\s(,;])([A-Za-z0-9][\w.-]*\/[\w.-]*[\w])(?=$|[\s),;])/g,
@@ -94,7 +95,7 @@ function render() {
     html += `<h3>${parts[0]}${parts[1] ? ` <span class="note">— ${parts[1]}</span>` : ""}</h3>`;
     html += `<table><tr><th>Entry</th>${hasSource ? "<th>Source</th>" : ""}<th style="text-align:right">Downloads/mo</th><th>My verdict</th><th>My reason</th><th>Yours</th><th>Your reason (optional)</th></tr>`;
     for (const [name, url, dl, kind, mine, reason, source] of rows) {
-      const id = rowId(section, name);
+      const id = rowId(section, subcat, name);
       const s = state[id] || {};
       const yours = s.verdict || mine;
       const changed = yours !== mine || (s.feedback || "").trim() !== "";
@@ -122,14 +123,13 @@ function esc(id) { return id.replace(/'/g, "\\'"); }
 function setV(id, v) { state[id] = state[id] || {}; state[id].verdict = v; save(); render(); }
 function setF(id, f) {
   state[id] = state[id] || {}; state[id].feedback = f; save();
-  const [section, name] = id.split("::");
-  const mine = findMine(section, name);
+  const mine = findMine(id);
   const yours = state[id].verdict || mine;
   document.getElementById(cssId(id)).className = (yours !== mine || f.trim() !== "") ? "changed" : "";
   updateCounts();
 }
-function findMine(section, name) {
-  for (const [s, , rows] of DATA) if (s === section) for (const r of rows) if (r[0] === name) return r[4];
+function findMine(id) {
+  for (const [section, subcat, rows] of DATA) for (const r of rows) if (rowId(section, subcat, r[0]) === id) return r[4];
 }
 function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
 
@@ -137,7 +137,7 @@ function collect() {
   const out = [];
   for (const [section, subcat, rows] of DATA) {
     for (const [name, , , kind, mine] of rows) {
-      const id = rowId(section, name);
+      const id = rowId(section, subcat, name);
       const s = state[id] || {};
       const yours = s.verdict || mine;
       const fb = (s.feedback || "").trim();
@@ -150,8 +150,8 @@ function collect() {
 function updateCounts() {
   const tally = {};
   let changed = 0;
-  for (const [section, , rows] of DATA) for (const [name, , , , mine] of rows) {
-    const s = state[rowId(section, name)] || {};
+  for (const [section, subcat, rows] of DATA) for (const [name, , , , mine] of rows) {
+    const s = state[rowId(section, subcat, name)] || {};
     const yours = s.verdict || mine;
     tally[yours] = (tally[yours] || 0) + 1;
     if (yours !== mine) changed++;

@@ -18,6 +18,13 @@ CHANGED = re.compile(r"\bchanged\b")
 SELECTED = re.compile(r"\bon\b")
 
 
+def load(page: Page, data: list) -> None:
+    html = TEMPLATE.read_text(encoding="utf-8").replace("__DATA__", json.dumps(data))
+    page.route("**/*", lambda route: route.fulfill(body=html, content_type="text/html"))
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=ORIGIN)
+    page.goto(ORIGIN)
+
+
 @pytest.fixture
 def open_preview(page: Page) -> Callable[..., Locator]:
     """Open a review page holding one entry and return the entry's table row."""
@@ -26,11 +33,7 @@ def open_preview(page: Page) -> Callable[..., Locator]:
         row = ["entry", "https://github.com/owner/entry", "1,000", kind, verdict, "Review reason"]
         if source is not None:
             row.append(source)
-        data = [["Section", "Use case — review note", [row]]]
-        html = TEMPLATE.read_text(encoding="utf-8").replace("__DATA__", json.dumps(data))
-        page.route("**/*", lambda route: route.fulfill(body=html, content_type="text/html"))
-        page.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=ORIGIN)
-        page.goto(ORIGIN)
+        load(page, [["Section", "Use case — review note", [row]]])
         return page.locator("tr", has=page.get_by_role("link", name="entry"))
 
     return open_preview
@@ -118,3 +121,20 @@ def test_source_column_shows_when_a_row_has_a_source(page: Page, open_preview: C
     row = open_preview("candidate", "add", source="Starred engine")
     expect(page.get_by_role("columnheader", name="Source")).to_be_visible()
     expect(row.get_by_role("cell", name="Starred engine")).to_be_visible()
+
+
+def test_a_rehomed_entry_keeps_a_separate_verdict_in_each_subcategory(page: Page) -> None:
+    old = ["entry", "", "1,000", "listed", "remove", "Moves to New"]
+    new = ["entry", "", "1,000", "candidate", "add", "Moved from Old"]
+    load(page, [["Section", "Old — split", [old]], ["Section", "New", [new]]])
+    old_row = page.locator("tr", has_text="Moves to New")
+    new_row = page.locator("tr", has_text="Moved from Old")
+
+    new_row.get_by_role("button", name="reject").click()
+    new_row.get_by_role("textbox").fill("Stay in Old")
+
+    expect(old_row.get_by_role("button", name="remove")).to_have_class(SELECTED)
+    expect(old_row).not_to_have_class(CHANGED)
+    expect(new_row).to_have_class(CHANGED)
+    expect(page.locator("#counts")).to_contain_text("1 verdicts flipped")
+    assert copy_feedback(page) == [{"section": "Section", "subcategory": "New", "entry": "entry", "kind": "candidate", "my_verdict": "add", "your_verdict": "reject", "reason": "Stay in Old"}]
