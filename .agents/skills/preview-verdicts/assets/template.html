@@ -91,8 +91,8 @@ function render() {
   const hasSource = DATA.some(g => g[2].some(r => r.length > 6));
   for (const [section, subcat, rows] of DATA) {
     if (section !== lastSection) { html += `<h2>${section}</h2>`; lastSection = section; }
-    const parts = subcat.split(" — ");
-    html += `<h3>${parts[0]}${parts[1] ? ` <span class="note">— ${parts[1]}</span>` : ""}</h3>`;
+    const [useCase, ...note] = subcat.split(" — ");
+    html += `<h3>${useCase}${note.length ? ` <span class="note">— ${note.join(" — ")}</span>` : ""}</h3>`;
     html += `<table><tr><th>Entry</th>${hasSource ? "<th>Source</th>" : ""}<th style="text-align:right">Downloads/mo</th><th>My verdict</th><th>My reason</th><th>Yours</th><th>Your reason (optional)</th></tr>`;
     for (const [name, url, dl, kind, mine, reason, source] of rows) {
       const id = rowId(section, subcat, name);

@@ -138,3 +138,8 @@ def test_a_rehomed_entry_keeps_a_separate_verdict_in_each_subcategory(page: Page
     expect(new_row).to_have_class(CHANGED)
     expect(page.locator("#counts")).to_contain_text("1 verdicts flipped")
     assert copy_feedback(page) == [{"section": "Section", "subcategory": "New", "entry": "entry", "kind": "candidate", "my_verdict": "add", "your_verdict": "reject", "reason": "Stay in Old"}]
+
+
+def test_a_group_note_may_contain_its_own_dash(page: Page) -> None:
+    load(page, [["Section", "Use case — split — or keep", [["entry", "", "—", "listed", "keep", "Reason"]]]])
+    expect(page.get_by_role("heading", level=3)).to_have_text("Use case — split — or keep")
