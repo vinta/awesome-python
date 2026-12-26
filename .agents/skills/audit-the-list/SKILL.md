@@ -6,13 +6,13 @@ argument-hint: "[all, specific sections, or none for a recommendation]"
 
 # Audit the list
 
-Read CONTRIBUTING.md first: it holds the rules (Admission, Evidence, Entry Ordering), and this skill is the process that applies them.
+Read CONTRIBUTING.md first: it holds the rules (Admission, Evidence, Entry Ordering), and this skill is the process that applies them. Ask the maintainer through `AskUserQuestion` in Claude Code or `request_user_input` in Codex.
 
 ## 1. Scope
 
-Resolve the scope from the arguments. Named sections mean exactly those, whether or not they were audited before (a re-run is how a past verdict gets rechecked). `all` is ambiguous — `AskUserQuestion` whether it means every section or only never-audited ones. Batch the work one Thematic Group per sitting.
+Resolve the scope from the arguments. Named sections mean exactly those, whether or not they were audited before (a re-run is how a past verdict gets rechecked). `all` is ambiguous — ask whether it means every section or only never-audited ones. Batch the work one Thematic Group per sitting.
 
-With no arguments, or to see which sections were never audited, run `uv run python .agents/skills/audit-the-list/scripts/audit_priority.py` and print its ranking, then AskUserQuestion with the top four sections as options, the first marked Recommended, each description carrying its changed entries or its last-audit date. A renamed section loses its audit history and ranks as never audited; the script lists the orphaned subjects, so say so when that happens.
+With no arguments, or to see which sections were never audited, run `uv run python .agents/skills/audit-the-list/scripts/audit_priority.py` and print its ranking, then ask with the top four sections as options, the first marked Recommended, each description carrying its changed entries or its last-audit date. A renamed section loses its audit history and ranks as never audited; the script lists the orphaned subjects, so say so when that happens.
 
 ## 2. Evidence
 
@@ -36,8 +36,8 @@ Then fetch live evidence for every entry and candidate before judging anything:
 - **Status notice**: read the README and docs home page of every entry and proposed addition for a maintenance-mode, end-of-life, or successor notice. mkdocstrings passed every other check here while its docs home page said it was in maintenance mode.
 - **Who names it**, for every candidate and every tier call: find people outside the project who chose it for this job. Search results and their summaries only lead to a page; open it and cite what it says, with its author and date.
   - **Projects that depend on it**: the `required` importers from `import_counts.py`. Leave out ones by the same author (Flask-SocketIO requires python-socketio, and Miguel Grinberg writes both), and count `optional` ones as weak evidence.
-  - **Other projects' official docs**: WebSearch with `allowed_domains` set to the frameworks and services the job involves. socket.io's own docs list python-socketio as the Python server. Official pages can lag, so check that they are current.
-  - **Developers' own experience**: WebSearch, plus Hacker News comments at `https://hn.algolia.com/api/v1/search?query=<name>&tags=comment`. Search for people leaving it ("moved away from <name>") as well as adopting it. These are often scarce, so write "none found" rather than count silence against it.
+  - **Other projects' official docs**: web search limited to the domains of the frameworks and services the job involves. socket.io's own docs list python-socketio as the Python server. Official pages can lag, so check that they are current.
+  - **Developers' own experience**: web search, plus Hacker News comments at `https://hn.algolia.com/api/v1/search?query=<name>&tags=comment`. Search for people leaving it ("moved away from <name>") as well as adopting it. These are often scarce, so write "none found" rather than count silence against it.
   - **Not evidence**: a vendor's comparison or an unsigned "best tools" page, since vendors tend to rank themselves first.
 - **PyPI metadata** (`https://pypi.org/pypi/{name}/json`) wherever a name might not be the canonical package — ownership collisions and wrong display names surface here. Wrong-package cache rows are common: the sweep looks up README display names, so when the display name differs from the canonical package, the row silently measures an unrelated squatter or a dead predecessor. When a famous entry shows a count that looks off (too small, or absurdly round), verify identity before citing it. When the row measures the wrong package, map the README name to the canonical package in `website/data/pypi_name_overrides.json` with a reason and re-run the sweep, so the fix outlasts this audit and every compared count still comes from ClickPy. A name already mapped there is kept on purpose, so don't propose renaming it.
 
