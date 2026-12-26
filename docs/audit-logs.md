@@ -1,6 +1,6 @@
 # Audit Log
 
-awesome-python is audited section by section. Every entry gets re-verified against live data, and every removal lands in a commit whose body carries the reason. Git history is the archive. This file keeps only what an audit would otherwise get wrong: entries and use cases kept despite a rule, and audits that left no commit. Additions, removals, and rejections don't belong here.
+awesome-python is audited section by section. Every entry gets re-verified against live data, and every removal lands in a commit whose body carries the reason. Git history is the archive. This file keeps only what an audit would otherwise get wrong: entries and use cases kept despite a rule, and audits that left no sweep commit. Additions, removals, and rejections don't belong here.
 
 ## Overrides
 
@@ -49,7 +49,7 @@ These entries sit past the 12-month activity requirement without an override. Ea
 
 ## Last Audited
 
-An audit that changes nothing in a section leaves no commit, so its date is recorded here, one line per section, replaced on each re-audit.
+An audit that changes nothing in a section, or only adds entries, leaves no sweep commit, so its date is recorded here, one line per section, replaced on each re-audit.
 
 - Asynchronous Programming -- 2026-10-15, no changes.
 - CLI Tools -- 2026-10-15, no changes.
