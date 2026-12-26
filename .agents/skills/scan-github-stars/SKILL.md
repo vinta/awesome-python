@@ -24,7 +24,7 @@ Group survivors by target use case. Per group, invoke `audit-the-list` with: "Ju
 
 ## 4. Review
 
-Run `preview-verdicts` over all groups: survivors with kind `candidate` and verdict `add` or `reject`, displaced entries with kind `listed` and verdict `remove`, and structure questions with kind `structure` and verdict `park` or `restructure`. Quote any `prior` verdict in the reason. Seed `park` on any row whose verdict rests on a judgment call, except an add where only the tier is in doubt; preserve its kind. Done when the maintainer's feedback is processed and they gave the go, as that skill defines it.
+Run `preview-verdicts` over all groups: survivors with kind `candidate` and verdict `add` or `reject`, displaced entries with kind `listed` and verdict `remove`, and structure questions with kind `structure` and verdict `park` or `restructure`. Quote any `prior` verdict in the reason. Seed `park` instead when a fact the verdict depends on could not be verified, such as after a failed lookup, except on an add where only the tier is in doubt; preserve its kind. Done when the maintainer's feedback is processed and they gave the go, as that skill defines it.
 
 ## 5. Record
 
