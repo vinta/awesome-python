@@ -72,7 +72,7 @@ A candidate that passes all four is an add when it also fits CONTRIBUTING.md's d
 
 ## 4. Review and go
 
-Run the `preview-verdicts` skill for the maintainer's review. Change README.md only on their explicit go.
+Run the `preview-verdicts` skill for the maintainer's review. Change README.md only on their go, as that skill defines it.
 
 ## 5. Execute
 
