@@ -146,10 +146,11 @@ def test_a_group_note_may_contain_its_own_dash(page: Page) -> None:
 
 
 def test_fields_show_as_plain_text(page: Page) -> None:
-    load(page, [["<b>Section</b>", "<b>Use case</b> — <b>note</b>", [["<b>entry</b>", "", "—", "candidate", "add", "Needs a <section> name &amp; a link", "<b>source</b>"]]]])
+    load(page, [["<b>Section</b>", "<b>Use case</b> — <b>note</b>", [["<b>entry</b>", "", "<b>1,000</b>", "candidate", "add", "Needs a <section> name &amp; a link", "<b>source</b>"]]]])
     expect(page.get_by_role("heading", level=2)).to_have_text("<b>Section</b>")
     expect(page.get_by_role("heading", level=3)).to_have_text("<b>Use case</b> — <b>note</b>")
     expect(page.locator("td.name")).to_have_text("<b>entry</b>")
+    expect(page.locator("td.dl")).to_have_text("<b>1,000</b>")
     expect(page.locator("td.reason")).to_have_text("Needs a <section> name &amp; a link")
     expect(page.locator("td.source")).to_have_text("<b>source</b>")
 

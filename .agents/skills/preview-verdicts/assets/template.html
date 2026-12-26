@@ -104,7 +104,7 @@ function render() {
       html += `<tr id="${cssId(id)}" class="${changed ? "changed" : ""}">
         <td class="name">${url ? `<a href="${url}" target="_blank" rel="noopener">${text(name)}</a>` : text(name)}</td>
         ${hasSource ? `<td class="source">${linkSource(source)}</td>` : ""}
-        <td class="dl">${dl}</td>
+        <td class="dl">${text(dl)}</td>
         <td class="mine"><span class="badge ${mine}">${mine.toUpperCase()}</span></td>
         <td class="reason">${text(reason)}</td>
         <td class="yours"><span class="seg">
