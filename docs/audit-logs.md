@@ -1,6 +1,6 @@
 # Audit Log
 
-awesome-python is audited section by section. Every entry gets re-verified against live data, and every removal lands in a commit whose body carries the reason. Git history is the archive. This file keeps only what an audit would otherwise get wrong: entries and use cases kept despite a rule, and audits that left no commit. Additions, removals, and rejections don't belong here.
+awesome-python is audited section by section. Every entry gets re-verified against live data, and every removal lands in a commit whose body carries the reason. Git history is the archive. This file keeps only what an audit would otherwise get wrong: entries and use cases kept despite a rule, and audits that left no sweep commit. Additions, removals, and rejections don't belong here.
 
 ## Overrides
 
@@ -35,11 +35,11 @@ Use cases holding more than 5 entries, or more than 3 obvious choices, by mainta
 
 These entries sit past the 12-month activity requirement without an override. Each one is kept by editorial judgment: mature, stable, and no successor exists.
 
-- annoy -- kept 2026-10-02 in the AI & ML audit, last push 2025-10-29. Unlike the others it has a successor, Spotify's own Voyager (2023), but kept by maintainer decision on 911,913 downloads/month on pypistats.
-- blinker -- recorded 2026-10-02 ahead of its activity-line crossing on 2026-11-19 (last push 2025-11-19, last release 1.9.0 on 2024-11-08). Flask requires it.
-- django-rules -- recorded 2026-10-02 ahead of its activity-line crossing on 2026-10-11 (last push 2025-10-11, last release 3.5 on 2024-09-02).
+- annoy -- kept 2026-10-02 in the AI & ML audit, last commit 2025-10-29. Unlike the others it has a successor, Spotify's own Voyager (2023), but kept by maintainer decision on 911,913 downloads/month on pypistats.
+- blinker -- recorded 2026-10-02. Last commit 2025-06-14, last release 1.9.0 on 2024-11-08. Flask requires it.
+- django-rules -- recorded 2026-10-02 ahead of its activity-line crossing on 2026-10-11 (last commit 2025-10-11, last release 3.5 on 2024-09-02).
 - factory-boy -- kept 2026-12-23, 25,833,590 downloads/month on ClickPy. Last commit on master 2025-12-14, last release 3.3.3 on 2025-02-03. No single successor: polyfactory supports SQLAlchemy but not Django, and model-bakery supports only Django.
-- gensim -- recorded 2026-10-15 ahead of its activity-line crossing on 2026-11-01 (last push 2025-11-01, last release 4.4.0 on 2025-10-18), on 2,904,015 downloads/month on ClickPy (2026-10-12).
+- gensim -- recorded 2026-10-15 ahead of its activity-line crossing on 2026-10-16 (last commit 2025-10-16, last release 4.4.0 on 2025-10-18), on 2,904,015 downloads/month on ClickPy (2026-10-12).
 - httpie -- kept 2026-08-16, recorded 2026-10-02. Last commit 2024-12-17, last release 3.2.4 on 2024-11-01.
 - itsdangerous -- kept 2026-08-16, recorded 2026-11-08. Last commit 2025-06-14, last release 2.2.0 on 2024-04-16. Flask requires it, so most of its 240,311,557 downloads/month on ClickPy are Flask's 207,244,698.
 - jieba -- re-added 2026-04-19 (ba96331) after its 2026-03-26 removal, by maintainer decision: still useful and works on Python 3.13. Recorded 2026-11-08. Last commit 2020-02-15, last release 0.42.1 on 2020-01-20, 6,036,440 downloads/month on ClickPy. Of the segmenters claimed more accurate, pkuseg (last release 2020) and THULAC (2022) are inactive, and HanLP, a full NLP toolkit, has 15,140 downloads/month.
@@ -49,7 +49,7 @@ These entries sit past the 12-month activity requirement without an override. Ea
 
 ## Last Audited
 
-An audit that changes nothing in a section leaves no commit, so its date is recorded here, one line per section, replaced on each re-audit.
+An audit that changes nothing in a section, or only adds entries, leaves no sweep commit, so its date is recorded here, one line per section, replaced on each re-audit.
 
 - Asynchronous Programming -- 2026-10-15, no changes.
 - CLI Tools -- 2026-10-15, no changes.

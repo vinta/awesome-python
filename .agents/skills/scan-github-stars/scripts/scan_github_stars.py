@@ -1,7 +1,7 @@
 """List the maintainer's GitHub stars that could be README.md candidates.
 
 Drops stars that fail a check needing no judgment: already listed, own repo,
-archived, no push in 12 months, or created under a month ago. These drops are
+archived, no commit in 12 months, or created under a month ago. These drops are
 recomputed every run, so a repo that becomes active again resurfaces. An
 incremental run also drops stars already judged: the excluded, rejected and
 listed rows in local/starred-scan.tsv. `--full` keeps them and shows the
@@ -17,12 +17,14 @@ import subprocess
 import sys
 from collections import Counter
 from datetime import UTC, datetime, timedelta
+from itertools import batched
 from pathlib import Path
 from typing import TypedDict
 
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "website"))
 
+from fetch_github_stars import BATCH_SIZE, build_graphql_query, parse_graphql_response
 from readme_parser import parse_readme
 
 LEDGER = ROOT / "local" / "starred-scan.tsv"
@@ -37,7 +39,6 @@ class Star(TypedDict):
     full_name: str
     owner: Owner
     archived: bool
-    pushed_at: str
     created_at: str
     language: str | None
     stargazers_count: int
@@ -47,6 +48,16 @@ class Star(TypedDict):
 
 def gh(*args: str) -> str:
     return subprocess.run(["gh", *args], capture_output=True, text=True, check=True).stdout
+
+
+def last_commits(repos: list[str]) -> dict[str, str]:
+    """When each repo's default branch last got a commit. Pushes to other branches, such as a bot's, don't count."""
+    found = {}
+    for batch in batched(repos, BATCH_SIZE):
+        # gh exits 1 when it can't find one of the repos, but still prints the others.
+        response = subprocess.run(["gh", "api", "graphql", "-f", f"query={build_graphql_query(batch)}"], capture_output=True, text=True, check=False).stdout
+        found |= parse_graphql_response(json.loads(response)["data"], batch)
+    return {repo: node["last_commit_at"] for repo, node in found.items()}
 
 
 def listed_repos() -> set[str]:
@@ -98,7 +109,7 @@ def main() -> None:
     starred = {star["full_name"].lower() for star in stars}
     pruned = prune_ledger(starred)
     dropped = Counter()
-    print("repo\tlanguage\tstars\tpushed\ttopics\tdescription\tprior")
+    candidates = []
     for star in stars:
         repo = star["full_name"].lower()
         verdict = prior.get(repo)
@@ -108,15 +119,23 @@ def main() -> None:
             dropped["own repo"] += 1
         elif star["archived"]:
             dropped["archived"] += 1
-        elif datetime.fromisoformat(star["pushed_at"]) < now - timedelta(days=365):
-            dropped["no push in 12 months"] += 1
         elif datetime.fromisoformat(star["created_at"]) > now - timedelta(days=30):
             dropped["created under a month ago"] += 1
         elif verdict and not args.full:
             dropped["judged before"] += 1
         else:
-            description = " ".join((star["description"] or "").split())
-            print("\t".join([star["full_name"], star["language"] or "-", str(star["stargazers_count"]), star["pushed_at"][:10], ",".join(star["topics"]), description, verdict or ""]))
+            candidates.append((star, verdict))
+
+    commits = last_commits([star["full_name"] for star, _ in candidates])
+    year_ago = (now - timedelta(days=365)).isoformat()
+    print("repo\tlanguage\tstars\tlast_commit\ttopics\tdescription\tprior")
+    for star, verdict in candidates:
+        last_commit = commits.get(star["full_name"], "")
+        if last_commit < year_ago:
+            dropped["no commit in 12 months"] += 1
+            continue
+        description = " ".join((star["description"] or "").split())
+        print("\t".join([star["full_name"], star["language"] or "-", str(star["stargazers_count"]), last_commit[:10], ",".join(star["topics"]), description, verdict or ""]))
 
     print(f"{len(stars)} stars; {len(stars) - dropped.total()} candidates", file=sys.stderr)
     for reason, count in dropped.most_common():

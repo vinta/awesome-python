@@ -15,7 +15,7 @@ def scan(tmp_path, monkeypatch, capsys):
         "full_name": "Example/Project",
         "owner": {"login": "Example"},
         "archived": False,
-        "pushed_at": now.isoformat(),
+        "last_commit": now.isoformat(),
         "created_at": (now - timedelta(days=100)).isoformat(),
         "language": "Python",
         "stargazers_count": 100,
@@ -26,6 +26,7 @@ def scan(tmp_path, monkeypatch, capsys):
     def run(*args, stars=None):
         monkeypatch.setattr(module.sys, "argv", ["scan_github_stars.py", *args])
         monkeypatch.setattr(module, "gh", lambda *args: "maintainer" if args[1] == "user" else "\n".join(json.dumps(s) for s in (stars or [star])))
+        monkeypatch.setattr(module, "last_commits", lambda repos: {s["full_name"]: s["last_commit"] for s in (stars or [star])})
         module.main()
         return capsys.readouterr()
 
@@ -86,10 +87,25 @@ def test_parking_keeps_other_exclusions(scan):
         {"full_name": "example/listed"},
         {"owner": {"login": "maintainer"}},
         {"archived": True},
-        {"pushed_at": (now - timedelta(days=400)).isoformat()},
+        {"last_commit": (now - timedelta(days=400)).isoformat()},
         {"created_at": now.isoformat()},
     ]
     for change in changes:
         candidate = star | change
         module.LEDGER.write_text(f"repo\tdate\treason\n{candidate['full_name']}\t2026-10-16\tparked\n")
         assert candidate["full_name"] not in run(stars=[candidate]).out
+
+
+def test_a_missing_repo_keeps_the_other_commit_dates(monkeypatch):
+    data = {"repo_0": {"defaultBranchRef": {"target": {"committedDate": "2026-10-16T00:00:00Z"}}}, "repo_1": None}
+    # As gh does when one repo of a query is gone: exit 1, with the others on stdout.
+    result = module.subprocess.CompletedProcess([], 1, stdout=json.dumps({"data": data, "errors": [{"type": "NOT_FOUND"}]}))
+
+    def run(*args, check=False, **kwargs):
+        if check:
+            result.check_returncode()
+        return result
+
+    monkeypatch.setattr(module.subprocess, "run", run)
+
+    assert module.last_commits(["example/project", "example/gone"]) == {"example/project": "2026-10-16T00:00:00Z"}
