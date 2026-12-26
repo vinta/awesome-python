@@ -22,11 +22,11 @@ Append each star you drop to `local/starred-scan.tsv` as it is decided, one `htt
 
 ## 3. Judge
 
-Group survivors by target use case. Per group, invoke `audit-the-list` with: "Judge proposed entries <names, each with its GitHub repo> for the <section — subcategory> use case. Evidence and Verdicts steps only; report the verdicts back. No preview page, no README changes, no commits." A reject whose reason names an unlisted project as the better pick turns that project into a candidate too: judge it in the same group and mark its source as found in the audit, not starred. Done when every survivor holds an add or reject verdict with a reason, and each add at cap names the entry it displaces.
+Invoke `audit-the-list` once for all survivors, since each invocation loads the whole skill again: "Judge these proposed entries: <for each `section — subcategory` use case, its names, each with its GitHub repo>. Evidence and Verdicts steps only; report the verdicts back. No preview page, no README changes, no commits." A reject whose reason names an unlisted project as the better pick turns that project into a candidate too: judge it for the same use case and mark its source as found in the audit, not starred. Done when every survivor holds an add or reject verdict with a reason, and each add at cap names the entry it displaces.
 
 ## 4. Review
 
-Run `preview-verdicts` over all groups: survivors with kind `candidate` and verdict `add` or `reject`, displaced entries with kind `listed` and verdict `remove`, and structure questions with kind `structure` and verdict `park` or `restructure`. Quote any `prior` verdict in the reason. Seed `park` instead when a fact the verdict depends on could not be verified, such as after a failed lookup, except on an add where only the tier is in doubt; preserve its kind. Done when the maintainer's feedback is processed and they gave the go, as that skill defines it.
+Run `preview-verdicts` over all use cases: survivors with kind `candidate` and verdict `add` or `reject`, displaced entries with kind `listed` and verdict `remove`, and structure questions with kind `structure` and verdict `park` or `restructure`. Quote any `prior` verdict in the reason. Seed `park` instead when a fact the verdict depends on could not be verified, such as after a failed lookup, except on an add where only the tier is in doubt; preserve its kind. Done when the maintainer's feedback is processed and they gave the go, as that skill defines it.
 
 ## 5. Record
 
