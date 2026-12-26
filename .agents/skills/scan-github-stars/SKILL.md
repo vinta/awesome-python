@@ -1,7 +1,7 @@
 ---
 name: scan-github-stars
 description: Scan the maintainer's GitHub stars for README.md addition candidates; incremental by default, `full` rejudges stars judged before.
-argument-hint: [incremental | full]
+argument-hint: "[incremental | full]"
 ---
 
 # Scan GitHub stars
