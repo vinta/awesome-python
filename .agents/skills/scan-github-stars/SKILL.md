@@ -28,7 +28,9 @@ Run `preview-verdicts` over all groups: survivors with kind `candidate` and verd
 
 ## 5. Record
 
-- **Added**: follow `audit-the-list` step 5 for the README change, one commit per entry. When the entry links a different repo than the star (a Python binding or client of a starred engine), also append a ledger row for the star's URL with reason `listed: <entry> (<owner/repo>)`, since the script only recognizes a star whose own repo is linked.
+A scan judges single entries, not whole sections, so it makes no sweep commit and no Last Audited line: either would date a section as audited that wasn't. Follow the rest of `audit-the-list` step 5, with one commit per change: `refactor: split <Section> into ...` for a restructure, then `audit: remove <entry> from <Section>` for a displaced entry, then `feat: add <entry> to <Section>`. A removal's body carries what step 5 asks of a sweep commit's.
+
+- **Added**: when the entry links a different repo than the star (a Python binding or client of a starred engine), also append a ledger row for the star's URL with reason `listed: <entry> (<owner/repo>)`, since the script only recognizes a star whose own repo is linked.
 - **Rejected**: a candidate with verdict `reject` gets a ledger row whose reason starts with `rejected: ` and gives its downloads and their source: `rejected: 8,566,258 downloads/month (ClickPy): <reason>`. A project found in the audit that the maintainer doesn't star gets no row, since the script would prune it: name it in the commit body when the run commits.
 - **Parked**: leave listed entries in README.md. An unlisted repo with no prior decision needs no record. To reopen one excluded or rejected before, append `https://github.com/owner/repo<TAB>yyyy-mm-dd<TAB>parked` to the ledger. Its earlier rows stay as history, and a later `excluded: ` or `rejected: ` row drops the repo again.
 
