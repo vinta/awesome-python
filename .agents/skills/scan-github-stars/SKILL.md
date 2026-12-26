@@ -8,6 +8,8 @@ argument-hint: [incremental | full]
 
 A star scan turns the maintainer's GitHub stars into proposed additions. Every star the scan sees ends in one place: listed in README.md, excluded or rejected in `local/starred-scan.tsv`, or parked for another review. Judgment belongs to `audit-the-list` and the rules to CONTRIBUTING.md; this skill only sources candidates and records outcomes.
 
+Work in the main checkout, not a git worktree. The ledger, `local/starred-scan.tsv`, is git-ignored, so a worktree starts without it: every star judged before comes back, and new rows are lost when the worktree is removed.
+
 ## 1. Scan
 
 Run `uv run python .agents/skills/scan-github-stars/scripts/scan_github_stars.py`, adding `--full` when the argument is `full`. With no ledger yet, a plain run already covers every star. Print the drop and prune counts from stderr. Done when the candidate TSV is in hand.
