@@ -152,3 +152,19 @@ def test_fields_show_as_plain_text(page: Page) -> None:
     expect(page.locator("td.name")).to_have_text("<b>entry</b>")
     expect(page.locator("td.reason")).to_have_text("Needs a <section> name &amp; a link")
     expect(page.locator("td.source")).to_have_text("<b>source</b>")
+
+
+@pytest.mark.parametrize(
+    ("source", "links"),
+    [
+        ("https://docs.example.com/guide/start", ["https://docs.example.com/guide/start"]),
+        ("starred: owner/repo.py, other/repo", ["https://github.com/owner/repo.py", "https://github.com/other/repo"]),
+        ("Named by https://example.com/?a=1&b=2, https://example.com/start.", ["https://example.com/?a=1&b=2", "https://example.com/start"]),
+        ("docs.example.com/guide", []),
+    ],
+)
+def test_sources_link_to_pages_and_repos(page: Page, open_preview: Callable[..., Locator], source: str, links: list[str]) -> None:
+    open_preview("candidate", "add", source=source)
+    cell = page.locator("td.source")
+    expect(cell).to_have_text(source)
+    assert cell.get_by_role("link").evaluate_all("links => links.map(link => link.href)") == links

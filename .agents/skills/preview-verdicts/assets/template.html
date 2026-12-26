@@ -80,10 +80,11 @@ const cap = v => v[0].toUpperCase() + v.slice(1);
 // An entry re-homed within a section has a row in both subcategories.
 function rowId(section, subcat, name) { return [section, subcat.split(" — ")[0], name].join("::"); }
 function text(value) { return value.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
-// Each owner/repo in a Source cell links to its GitHub repo.
-function linkRepos(source) {
-  return text(source || "").replace(/(^|[\s(,;])([A-Za-z0-9][\w.-]*\/[\w.-]*[\w])(?=$|[\s),;])/g,
-    (_, pre, repo) => `${pre}<a href="https://github.com/${repo}" target="_blank" rel="noopener">${repo}</a>`);
+// Each URL in a Source cell links to its page, and each owner/repo to its GitHub repo. An owner name has no dots, unlike a domain.
+function linkSource(source) {
+  const link = (url, label) => `<a href="${url}" target="_blank" rel="noopener">${label}</a>`;
+  return text(source || "").replace(/(^|[\s(,;])(?:(https?:\/\/[^\s"]*[^\s".,;)])|([A-Za-z0-9][A-Za-z0-9-]*\/[\w.-]*\w)(?=$|[\s),;]))/g,
+    (_, pre, url, repo) => pre + (url ? link(url, url) : link(`https://github.com/${repo}`, repo)));
 }
 
 function render() {
@@ -102,7 +103,7 @@ function render() {
       const changed = yours !== mine || (s.feedback || "").trim() !== "";
       html += `<tr id="${cssId(id)}" class="${changed ? "changed" : ""}">
         <td class="name">${url ? `<a href="${url}" target="_blank" rel="noopener">${text(name)}</a>` : text(name)}</td>
-        ${hasSource ? `<td class="source">${linkRepos(source)}</td>` : ""}
+        ${hasSource ? `<td class="source">${linkSource(source)}</td>` : ""}
         <td class="dl">${dl}</td>
         <td class="mine"><span class="badge ${mine}">${mine.toUpperCase()}</span></td>
         <td class="reason">${text(reason)}</td>
