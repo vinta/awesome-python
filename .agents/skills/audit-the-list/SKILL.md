@@ -85,7 +85,7 @@ When the run opens a branch, name it `audit/<section-slug>`, such as `audit/docu
 - A line under Overrides in `docs/audit-logs.md` stands only while the entry still breaks the rule it covers: delete it in this commit once the entry meets that rule, since git keeps the history.
 - A restructure that renames or dissolves a category or subcategory adds `"old path": "new path"` to `website/data/redirects.json` in this commit, so the old URL keeps its search ranking. The build fails on a redirect whose target no longer exists, so also update entries pointing at the renamed path.
 
-**Added entries**: one `feat: add <entry> to <Section>` commit each, after the sweep commit.
+**Added entries**: one `feat: add <entry> to <Section>` commit each, after the sweep commit. Commit both on a branch and land it with `git merge --no-ff`, since the script reads adds after the sweep as part of the audit only when a merge commit holds them all.
 
 **No sweep commit**: when an audit of a whole section needed none, commit a line under Last Audited in `docs/audit-logs.md` (`- <Section> -- <yyyy-mm-dd>, no changes.`, or `additions only.`), replacing its earlier line, with any rejected candidates in the body. Commit it after the adds, since the script counts later ones as changes since the audit.
 
