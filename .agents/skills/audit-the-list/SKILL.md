@@ -1,6 +1,6 @@
 ---
 name: audit-the-list
-description: Use when the maintainer asks to audit, sweep, prune, re-check, or maintain README.md sections, or asks whether a listed or proposed entry deserves its slot or what a section is missing. Re-verifies every entry against the shortlist rules with live data, promotes or demotes challengers, restructures oversized use cases, prunes, and finds and judges additions.
+description: Use when the maintainer asks to audit, sweep, prune, or re-check README.md sections, whether a listed or proposed entry deserves its slot, or what a section is missing. Judges entries and candidates against live data, then commits what the maintainer approves. Not for finding candidates in GitHub stars (`scan-github-stars`) or applying pasted review feedback (`preview-verdicts`).
 argument-hint: "[all, specific sections, or none for a recommendation]"
 ---
 
