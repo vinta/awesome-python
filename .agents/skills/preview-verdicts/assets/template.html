@@ -79,9 +79,10 @@ const cap = v => v[0].toUpperCase() + v.slice(1);
 
 // An entry re-homed within a section has a row in both subcategories.
 function rowId(section, subcat, name) { return [section, subcat.split(" — ")[0], name].join("::"); }
+function text(value) { return value.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 // Each owner/repo in a Source cell links to its GitHub repo.
-function linkRepos(text) {
-  return (text || "").replace(/(^|[\s(,;])([A-Za-z0-9][\w.-]*\/[\w.-]*[\w])(?=$|[\s),;])/g,
+function linkRepos(source) {
+  return text(source || "").replace(/(^|[\s(,;])([A-Za-z0-9][\w.-]*\/[\w.-]*[\w])(?=$|[\s),;])/g,
     (_, pre, repo) => `${pre}<a href="https://github.com/${repo}" target="_blank" rel="noopener">${repo}</a>`);
 }
 
@@ -90,9 +91,9 @@ function render() {
   let html = "", lastSection = "";
   const hasSource = DATA.some(g => g[2].some(r => r.length > 6));
   for (const [section, subcat, rows] of DATA) {
-    if (section !== lastSection) { html += `<h2>${section}</h2>`; lastSection = section; }
+    if (section !== lastSection) { html += `<h2>${text(section)}</h2>`; lastSection = section; }
     const [useCase, ...note] = subcat.split(" — ");
-    html += `<h3>${useCase}${note.length ? ` <span class="note">— ${note.join(" — ")}</span>` : ""}</h3>`;
+    html += `<h3>${text(useCase)}${note.length ? ` <span class="note">— ${text(note.join(" — "))}</span>` : ""}</h3>`;
     html += `<table><tr><th>Entry</th>${hasSource ? "<th>Source</th>" : ""}<th style="text-align:right">Downloads/mo</th><th>My verdict</th><th>My reason</th><th>Yours</th><th>Your reason (optional)</th></tr>`;
     for (const [name, url, dl, kind, mine, reason, source] of rows) {
       const id = rowId(section, subcat, name);
@@ -100,11 +101,11 @@ function render() {
       const yours = s.verdict || mine;
       const changed = yours !== mine || (s.feedback || "").trim() !== "";
       html += `<tr id="${cssId(id)}" class="${changed ? "changed" : ""}">
-        <td class="name">${url ? `<a href="${url}" target="_blank" rel="noopener">${name}</a>` : name}</td>
+        <td class="name">${url ? `<a href="${url}" target="_blank" rel="noopener">${text(name)}</a>` : text(name)}</td>
         ${hasSource ? `<td class="source">${linkRepos(source)}</td>` : ""}
         <td class="dl">${dl}</td>
         <td class="mine"><span class="badge ${mine}">${mine.toUpperCase()}</span></td>
-        <td class="reason">${reason}</td>
+        <td class="reason">${text(reason)}</td>
         <td class="yours"><span class="seg">
           ${CHOICES[kind].map(v => `<button class="${v} ${yours === v ? "on" : ""}" onclick="setV('${esc(id)}','${v}')">${cap(v)}</button>`).join("")}
         </span></td>
