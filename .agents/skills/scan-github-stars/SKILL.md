@@ -1,6 +1,6 @@
 ---
 name: scan-github-stars
-description: Scan the maintainer's GitHub stars for README.md addition candidates; incremental by default, `full` rejudges stars judged before.
+description: Use when the maintainer asks to scan their GitHub stars for README.md candidates, or to rejudge starred repos judged before. Has `audit-the-list` judge the candidates and records every outcome. Not for finding what a section is missing without the stars (`audit-the-list`).
 argument-hint: "[incremental | full]"
 ---
 
