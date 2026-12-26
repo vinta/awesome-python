@@ -6,7 +6,7 @@ argument-hint: "[all, specific sections, or none for a recommendation]"
 
 # Audit the list
 
-The list answers one question: "I want to do X in Python, which tool should I use?" An Audit checks that each section of README.md still answers it: every entry re-verified against current data, missing answers looked for, tiers reassessed, structure reconsidered, then the maintainer adjudicates and the result is committed. The rules live in CONTRIBUTING.md (Admission, Evidence, Entry Ordering) — this skill is the process that applies them, not a second copy of them.
+Read CONTRIBUTING.md first: it holds the rules (Admission, Evidence, Entry Ordering), and this skill is the process that applies them.
 
 ## 1. Scope
 
@@ -24,7 +24,7 @@ With no arguments, or to see which sections were never audited, run `uv run pyth
 
 An unlisted tool that does the job and could hold a slot becomes a `candidate` row whose `source` is the page that named it (row kinds are the `preview-verdicts` skill's). A common job in the section that no use case covers becomes a `structure` row seeded `park`, unless the maintainer already declined that use case (`git log -i --grep=<topic>`). Skip this search when the run only judges named proposals.
 
-Then fetch live evidence for every entry and candidate before judging anything (AGENTS.md verification rule):
+Then fetch live evidence for every entry and candidate before judging anything:
 
 - **Downloads/month**: the ClickPy sweep, `make fetch_pypi_downloads` from the repo root — free keyless ClickPy sweep of the full README, sole writer of `data/pypi_downloads.tsv`, every row stamped with its `fetched_at` date. A cache whose `fetched_at` is within the last 7 days is current enough for verdicts — skip the sweep; older than that, re-run it (costs ~1s). Cross-checks print to stdout, take explicit names, and never touch the cache: `uv run python website/fetch_pypi_downloads_via_pepy.py <name> ...` (needs `PEPY_TECH_API_KEY` in repo-root `.env`, throttled to 5 requests/minute), or `https://pypistats.org/api/packages/{name}/recent` paced 8s or slower. pypistats excludes mirror/CI traffic; ClickPy and pepy include it — never mix sources within one comparison. Compare trends only between figures from September 2026 on: ClickPy and pypistats both fell in one step on 2026-08-25 (the median listed package by 30%, sphinx by 79%), so a drop from an earlier figure doesn't show lost demand. The sweep covers only README names, so for a candidate, or a monthly trend, query the same table (last 30 days, then calendar months, the current one partial):
 
@@ -45,7 +45,7 @@ Done when every use case has been searched for candidates, or the run judges onl
 
 ## 3. Verdicts
 
-Draft a verdict and reason for every entry, restructure before cap: decide Splits, mints, and re-homes first — cutting before restructuring destroys entries — then apply the cap tier by tier, including promotions and demotions between obvious choice and challenger. Ground every reason in the fetched evidence; label anything unverifiable as a judgment call. Where fresh evidence contradicts the standing verdict, say so in the reason instead of silently keeping the seed. A candidate rejected before, in an earlier audit commit (`git log -i --grep=<name>`), seeds as reject from that record unless there is new evidence. Judge a proposal from a PR from scratch when only a commit records its rejection. Check every description in scope against CONTRIBUTING.md Description Style, since taglines copied verbatim often break it; put each fix in its row's reason as old and new text, so the maintainer reviews it with the verdict.
+Draft a verdict and reason for every entry, restructure before cap: decide Splits, mints, and re-homes first — cutting before restructuring destroys entries — then apply the cap tier by tier, including promotions and demotions between obvious choice and challenger. Where fresh evidence contradicts the standing verdict, say so in the reason instead of silently keeping the seed. A candidate rejected before, in an earlier audit commit (`git log -i --grep=<name>`), seeds as reject from that record unless there is new evidence. Judge a proposal from a PR from scratch when only a commit records its rejection. Check every description in scope against CONTRIBUTING.md Description Style, since taglines copied verbatim often break it; put each fix in its row's reason as old and new text, so the maintainer reviews it with the verdict.
 
 Judge each candidate by these questions in order, and seed reject at the first "no". The last two and the at-cap advice below are guidance for seeding, not admission rules: the maintainer often keeps what they would drop, so when only one of those decides a reject, say so in the reason along with the best case for adding.
 
