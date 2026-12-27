@@ -317,6 +317,7 @@ _ASGI and WSGI compatible web servers._
   - [uvicorn](https://github.com/Kludex/uvicorn) - A lightning-fast ASGI server implementation.
   - [granian](https://github.com/emmett-framework/granian) - A Rust HTTP server for Python apps built on Hyper and Tokio, supporting WSGI/ASGI/RSGI.
   - [hypercorn](https://github.com/pgjones/hypercorn) - An ASGI and WSGI server based on Hyper libraries and inspired by Gunicorn.
+  - [oxi](https://github.com/sandy98/oxi) - Polyglot ASGI/WSGI server (C++23, Julia, Python) and zero-dependency framework.
 - WSGI
   - [gunicorn](https://github.com/benoitc/gunicorn) - A pre-fork WSGI server with a native ASGI worker, ported from Ruby's Unicorn project.
   - [waitress](https://github.com/Pylons/waitress) - Multi-threaded, powers Pyramid.
