@@ -11,7 +11,8 @@ if (window.matchMedia("(max-width: 680px)").matches) {
   searchInput.placeholder = searchInput.dataset.shortPlaceholder;
 }
 const noResults = document.querySelector(".no-results");
-const rows = document.querySelectorAll(".table tbody tr.row");
+// Keep the project rows in display order so searches can number them without rescanning the table.
+const rows = Array.from(document.querySelectorAll(".table tbody tr.row"));
 const tbody = document.querySelector(".table tbody");
 const groupRows = document.querySelectorAll(".table tbody tr.group-row");
 
@@ -83,9 +84,8 @@ function setRowOpen(row, open) {
 }
 
 function collapseAll() {
-  const openRows = tbody.querySelectorAll('tr.row[aria-expanded="true"]');
-  openRows.forEach(function (row) {
-    setRowOpen(row, false);
+  rows.forEach(function (row) {
+    if (row.getAttribute("aria-expanded") === "true") setRowOpen(row, false);
   });
 }
 
@@ -131,8 +131,7 @@ function filterRows(queryWords) {
   const descRowsVisible = !isIndexDocument;
   let visibleCount = 0;
 
-  // Number rows in their sorted DOM order, not the load order `rows` keeps
-  tbody.querySelectorAll("tr.row").forEach(function (row) {
+  rows.forEach(function (row) {
     let show = true;
 
     if (queryWords.length) {
@@ -239,16 +238,15 @@ function getSortValue(row, col) {
 }
 
 function sortRows() {
-  const arr = Array.prototype.slice.call(rows);
   const col = activeSort.col;
   const order = activeSort.order;
 
   // Cache sort values once to avoid DOM queries per comparison
-  arr.forEach(function (row) {
+  rows.forEach(function (row) {
     row._sortVal = getSortValue(row, col);
   });
 
-  arr.sort(function (a, b) {
+  rows.sort(function (a, b) {
     const aVal = a._sortVal;
     const bVal = b._sortVal;
     if (col === "name") {
@@ -266,7 +264,7 @@ function sortRows() {
 
   const frag = document.createDocumentFragment();
   let lastGroupRow = null;
-  arr.forEach(function (row) {
+  rows.forEach(function (row) {
     if (col === "editorial" && row._groupRow && row._groupRow !== lastGroupRow) {
       frag.appendChild(row._groupRow);
       lastGroupRow = row._groupRow;
