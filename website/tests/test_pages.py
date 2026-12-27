@@ -190,6 +190,13 @@ def test_sorted_rows_are_numbered_from_one(page: Page) -> None:
     expect(rows.first).to_contain_text("mocker")
     assert rows.locator(".col-num").all_inner_texts() == [str(n) for n in range(1, 32)]
 
+    page.get_by_role("button", name="Project Name").click()
+    page.locator(".search").fill("runner1")
+    page.clock.run_for(DEBOUNCE_MS)
+    visible = page.locator("tr.row:visible")
+    expect(visible.first).to_contain_text("runner19")
+    assert visible.locator(".col-num").all_inner_texts() == [str(n) for n in range(1, 11)]
+
 
 def test_commit_dates_are_relative(page: Page) -> None:
     page.clock.set_fixed_time("2026-01-10T00:00:00Z")
