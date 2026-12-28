@@ -28,12 +28,12 @@ $99/month for solo founders, from $200/month for companies. Slots are open now. 
 
 ### Featured Sponsor - $200/month or $500/quarter
 
-- Small logo and a text entry (`[Name](URL) - Description.`, max 120 characters) at the top of the README, right below Headline sponsors
+- Small logo and a text entry (max 120 characters) at the top of the README, right below Headline sponsors
 - Logo and text link in the sponsor section of [awesome-python.com](https://awesome-python.com/)
 
 ### Indie Dev Sponsor - $99/month, $249/quarter, or $891/year
 
-- Text entry (`[Name](URL) - Description.`, max 120 characters) in the README, right below Featured sponsors
+- Text entry (max 120 characters) in the README, right below Featured sponsors
 - The same text entry in the sponsor section of [awesome-python.com](https://awesome-python.com/)
 
 Indie Dev is only for solo founders running a one-person company. If you're a funded startup, an agency, a recruiter, or a larger company, or if you have an enterprise sales team, use Featured or Headline instead.
@@ -48,7 +48,7 @@ Email [sponsorship@awesome-python.com](mailto:sponsorship@awesome-python.com?sub
 - **Start date:** any day you like, with your time zone
 - **Payment method:** PayPal, US bank transfer (ACH/wire), or card via [Open Collective](https://opencollective.com/awesome-python)
 
-Pay once upfront. Setup takes less than 24 hours. Your term starts on the agreed date.
+Pay once upfront. Setup takes less than 24 hours.
 
 Your link has UTM tags by default, with `awesome-python / sponsorship` as the source and medium. In your analytics, `utm_content=readme` means visitors from GitHub, and `utm_content=website` means visitors from the website.
 
@@ -60,6 +60,6 @@ Your link has UTM tags by default, with `awesome-python / sponsorship` as the so
 
 ## Editorial Independence
 
-Sponsorship only gets you a spot in the Sponsors section, in the README and on the website. It does not influence which projects are listed. Projects are listed on merit, through the normal [contribution process](CONTRIBUTING.md).
+Sponsorship does not influence which projects are listed. Projects are listed on merit, through the normal [contribution process](CONTRIBUTING.md).
 
 We may ask you to change text, logos, or links that are misleading or off-topic, or that break the README formatting.
