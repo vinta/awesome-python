@@ -1145,9 +1145,7 @@ class TestBuild:
         parser.feed(html)
 
         assert parser.title.strip() == "Sponsor Awesome Python"
-        assert parser.meta_by_name["description"] == (
-            "Sponsor Awesome Python from $99 a month. Reach Python developers in the GitHub README, on the homepage, and on every category page."
-        )
+        assert parser.meta_by_name["description"] == ("Sponsor Awesome Python from $99 a month. Reach Python developers in the GitHub README, on the homepage, and on every category page.")
         assert parser.links_by_rel["canonical"] == "https://awesome-python.com/sponsorship/"
         assert '<a href="/sponsorship/" class="hero-topbar-link hero-topbar-link-strong">Sponsorship</a>' in html
 
