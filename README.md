@@ -880,6 +880,7 @@ _Tools and libraries for packet manipulation and network device automation._
 - [scapy](https://github.com/secdev/scapy) - A brilliant packet manipulation library.
 - [netmiko](https://github.com/ktbyers/netmiko) - Multi-vendor library to simplify CLI connections to network devices.
 - [napalm](https://github.com/napalm-automation/napalm) - Cross-vendor API to manipulate network devices.
+- [trishul-smi](https://github.com/tosumitdhaka/trishul-smi) - Permissive SMIv1/SMIv2 MIB compiler to JSON IR and SARIF 2.1.0 linter.
 
 **CLI & GUI**
 
