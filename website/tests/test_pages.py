@@ -258,6 +258,15 @@ def test_sort_by_number_or_date(page: Page, column: str, names: list[str]) -> No
     assert page.locator("tr.row .col-name a").all_inner_texts() == names
 
 
+def test_homepage_is_built_in_downloads_order(page: Page) -> None:
+    page.goto("/")
+    names = page.locator("tr.row .col-name a")
+    built = names.all_inner_texts()
+    # main.js skips sorting in the default order, but an explicit sort in the URL always runs
+    page.goto("/?sort=downloads&order=desc")
+    assert names.all_inner_texts() == built
+
+
 def test_enter_on_link_in_row_follows_link(page: Page, base_url: str) -> None:
     page.goto("/")
     page.locator("tr.row", has_text="scrapy").get_by_role("link", name="Web Scraping").press("Enter")
