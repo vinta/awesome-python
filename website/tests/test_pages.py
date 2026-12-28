@@ -165,6 +165,17 @@ def test_project_search(page: Page, query: str, names: list[str]) -> None:
     expect(page.get_by_text("No projects match your search.")).to_be_visible(visible=not names)
 
 
+def test_search_url_preserves_default_order_and_supports_explicit_sort(page: Page) -> None:
+    page.goto("/")
+    rows = page.locator("tr.row:visible .col-name a")
+    expected = [name for name in rows.all_inner_texts() if name.startswith("widget")]
+    assert len(expected) > 1
+    page.goto("/?q=widget")
+    assert rows.all_inner_texts() == expected
+    page.goto("/?q=widget&sort=name&order=desc")
+    assert rows.all_inner_texts() == sorted(expected, reverse=True)
+
+
 @pytest.mark.only_browser("chromium")
 def test_search_waits_for_composition_to_end(page: Page) -> None:
     page.goto("/")

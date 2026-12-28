@@ -452,9 +452,10 @@ backToTop.addEventListener("click", function () {
     (order === "desc" || order === "asc")
   ) {
     activeSort = { col: sort, order: order };
-  }
-  if (q || sort) {
     sortRows();
+  } else if (q || sort) {
+    // The page already renders rows in the default order.
+    applyFilters();
   }
   updateSortIndicators();
   // Filtering can collapse entries and hide group headings.
