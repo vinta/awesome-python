@@ -262,18 +262,19 @@ function sortRows() {
     return order === "desc" ? -cmp : cmp;
   });
 
-  const frag = document.createDocumentFragment();
+  // Detach the body once so each row move stays out of the live table.
+  tbody.remove();
   let lastGroupRow = null;
   rows.forEach(function (row) {
     if (col === "editorial" && row._groupRow && row._groupRow !== lastGroupRow) {
-      frag.appendChild(row._groupRow);
+      tbody.appendChild(row._groupRow);
       lastGroupRow = row._groupRow;
     }
-    frag.appendChild(row);
-    if (row._descRow) frag.appendChild(row._descRow);
-    if (row._expandRow) frag.appendChild(row._expandRow);
+    tbody.appendChild(row);
+    if (row._descRow) tbody.appendChild(row._descRow);
+    if (row._expandRow) tbody.appendChild(row._expandRow);
   });
-  tbody.appendChild(frag);
+  table.appendChild(tbody);
   applyFilters();
 }
 
