@@ -58,7 +58,7 @@ BUILTIN_FILTER = "Stdlib"
 BUILTIN_SLUG = "built-in"
 
 SPONSORSHIP_PUBLIC_URL = f"{SITE_URL}sponsorship/"
-SPONSORSHIP_DESCRIPTION = "Sponsorship for Awesome Python: tiers, audience, and how to get your product in front of professional Python developers evaluating tools for production use."
+SPONSORSHIP_DESCRIPTION = "Sponsor Awesome Python from $99 a month. Reach Python developers in the GitHub README, on the homepage, and on every category page."
 
 # Category intros name projects as their docs do, README entries by their PyPI name
 PICK_ALIASES = {
@@ -907,6 +907,7 @@ def build(repo_root: Path) -> None:
 
     pages["/sponsorship/"] = env.get_template("sponsorship.html").render(
         repo_stars=repo_stars,
+        sponsors=sponsors,
         sponsorship_description=SPONSORSHIP_DESCRIPTION,
         json_ld=build_json_ld(
             "WebPage",
