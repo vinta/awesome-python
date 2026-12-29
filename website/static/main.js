@@ -179,9 +179,13 @@ function filterRows(queryWords) {
 
 let searchTimer;
 
-function applyFilters() {
+function cancelPendingSearch() {
   clearTimeout(searchTimer);
   searchTimer = undefined;
+}
+
+function applyFilters() {
+  cancelPendingSearch();
   collapseAll();
   const visibleCount = filterProjects(searchInput.value.trim());
 
@@ -398,10 +402,12 @@ document.addEventListener("click", function (e) {
 function scheduleFilters(e) {
   // An input method sends input events for text the user is still composing
   if (e.isComposing) return;
-  clearTimeout(searchTimer);
+  cancelPendingSearch();
   searchTimer = setTimeout(applyFilters, 150);
 }
 searchInput.addEventListener("input", scheduleFilters);
+// A timer from the previous keystroke would read the unfinished text
+searchInput.addEventListener("compositionstart", cancelPendingSearch);
 // Chrome sends its last input event before the composition ends
 searchInput.addEventListener("compositionend", scheduleFilters);
 

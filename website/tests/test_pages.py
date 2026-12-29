@@ -177,19 +177,23 @@ def test_search_url_preserves_default_order_and_supports_explicit_sort(page: Pag
 
 
 @pytest.mark.only_browser("chromium")
-def test_search_waits_for_composition_to_end(page: Page) -> None:
+def test_search_waits_for_composition_to_end(page: Page, base_url: str) -> None:
     page.goto("/")
-    page.locator(".search").focus()
+    page.clock.pause_at(60_000)
+    # Start composing while the previous keystroke still has a pending search
+    page.locator(".search").press("d")
     rows = page.locator("tr.row:visible")
     total = rows.count()
     # Playwright has no input method API, and only Chromium speaks CDP
     cdp = page.context.new_cdp_session(page)
-    cdp.send("Input.imeSetComposition", {"text": "django", "selectionStart": 6, "selectionEnd": 6})
+    cdp.send("Input.imeSetComposition", {"text": "jango", "selectionStart": 5, "selectionEnd": 5})
     expect(page.locator(".search")).to_have_value("django")
     page.clock.run_for(DEBOUNCE_MS)
     assert rows.count() == total
-    cdp.send("Input.insertText", {"text": "django"})
+    assert page.url == f"{base_url}/"
+    cdp.send("Input.insertText", {"text": "jango"})
     page.clock.run_for(DEBOUNCE_MS)
+    assert page.url == f"{base_url}/?q=django"
     assert rows.locator(".col-name a").all_inner_texts() == ["django"]
 
 
