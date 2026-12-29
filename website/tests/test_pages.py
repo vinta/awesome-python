@@ -476,6 +476,10 @@ class TestGroupHeading:
         jump_link.click()
         expect(heading).to_be_in_viewport()
         expect(header).not_to_have_attribute("aria-sort", "ascending")
+        mocker = page.locator("tr.group-row:has(#mocks) + tr.row")
+        expect(mocker).to_contain_text("mocker")
+        mocker.click()
+        expect(mocker).to_have_attribute("aria-expanded", "true")
 
     def test_jump_link_in_new_tab_keeps_sort(self, page: Page, jump_link: Locator) -> None:
         header = self.sort_by_name(page)
