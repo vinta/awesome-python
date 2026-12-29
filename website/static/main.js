@@ -106,35 +106,43 @@ function filterProjects(query) {
     .replace(/^python /, "")
     .replace(/ frameworks?$/, "");
   if (topic === "cli" || topic === "command line interface") {
-    return filterRows(["cli", "development"]);
+    return filterRows(["cli development"]);
   }
-  if (topic === "gui") return filterRows(["gui", "development"]);
+  if (topic === "gui") return filterRows(["gui development"]);
   if (["tui", "cli ui", "terminal ui", "terminal gui"].includes(topic)) {
-    return filterRows(["tui", "frameworks"]);
+    return filterRows(["tui frameworks"]);
   }
 
   // Prefer full phrases like "Python Language" before trying the topic alone.
-  const count = filterRows(words);
+  const count = filterRows([words.join(" ")]);
   if (count) return count;
 
   // Keep package names like "python-docx" and category names like "Web Frameworks".
   const fallback = words.slice();
   if (/^python\s/i.test(query)) fallback.shift();
   if (librarySuffix && fallback.length > 1) fallback.pop();
-  return fallback.length === words.length ? 0 : filterRows(fallback);
+  if (fallback.length < words.length) {
+    const fallbackCount = filterRows([fallback.join(" ")]);
+    if (fallbackCount) return fallbackCount;
+  }
+
+  // Match the words separately only now: "web frameworks" would also find scrapers.
+  // Few rows mention Python, so requiring it would hide good matches.
+  const topicWords = fallback.filter(function (word) {
+    return word !== "python";
+  });
+  return topicWords.length < 2 ? 0 : filterRows(topicWords);
 }
 
-function filterRows(queryWords) {
-  // The leading space pins the query to the start of a word: "ai" must not match "toolchain"
-  const queryPhrase = " " + queryWords.join(" ");
-  const queryCompact = queryWords.join("");
+// Shows the rows that match every phrase
+function filterRows(phrases) {
   const descRowsVisible = !isIndexDocument;
   let visibleCount = 0;
 
   rows.forEach(function (row) {
     let show = true;
 
-    if (queryWords.length) {
+    if (phrases.length) {
       if (row._searchPhrase === undefined) {
         const name = row.querySelector(".col-name a").textContent;
         // Name, labels, description, and related projects: counts, dates, and URLs are not searched
@@ -151,10 +159,13 @@ function filterRows(queryWords) {
         row._searchPhrase = " " + searchWords(texts.join(" ")).join(" ");
         row._searchName = searchWords(name).join("");
       }
-      show =
-        row._searchPhrase.includes(queryPhrase) ||
+      show = phrases.every(function (phrase) {
+        // The leading space pins the phrase to the start of a word: "ai" must not match "toolchain"
+        if (row._searchPhrase.includes(" " + phrase)) return true;
         // A project name also matches mid-word, so "torch" finds pytorch
-        (queryCompact.length >= 3 && row._searchName.includes(queryCompact));
+        const compact = phrase.replaceAll(" ", "");
+        return compact.length >= 3 && row._searchName.includes(compact);
+      });
     }
 
     if (row.hidden !== !show) row.hidden = !show;

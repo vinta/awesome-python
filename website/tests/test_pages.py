@@ -147,6 +147,14 @@ def page(page: Page, base_url: str) -> Page:
         ("python client library", ["jumpstarter"]),
         ("python cli library", ["click"]),
         ("python-scrapy", []),
+        # Words in any order, with others between them
+        ("requests httpx", ["httpx"]),
+        ("python redis client library", ["redis"]),
+        ("requests httpx python", ["httpx"]),
+        # Every word has to match the same project
+        ("scrapy requests", []),
+        # "stale" has the same words apart, but a phrase match comes first
+        ("has a day", ["fresh"]),
         ("python web scraping library?", ["scrapy"]),
         # Every project's URL has "example"
         ("example", []),
