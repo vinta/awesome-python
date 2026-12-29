@@ -235,6 +235,7 @@ kbd {
   color: var(--hero-muted);
 }
 
+.hero-brand-mini:hover,
 .hero-topbar-link:hover {
   color: var(--hero-text);
 }

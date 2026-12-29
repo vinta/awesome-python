@@ -205,6 +205,13 @@ def test_search_waits_for_composition_to_end(page: Page, base_url: str) -> None:
     assert rows.locator(".col-name a").all_inner_texts() == ["django"]
 
 
+def test_topbar_brand_resets_the_homepage(page: Page, base_url: str) -> None:
+    page.goto("/?q=widget")
+    page.get_by_role("navigation", name="Site").get_by_role("link", name="Awesome Python").click()
+    expect(page).to_have_url(f"{base_url}/")
+    expect(page.locator(".search")).to_have_value("")
+
+
 def test_sorted_rows_are_numbered_from_one(page: Page) -> None:
     page.goto("/categories/testing/")
     page.get_by_role("button", name="Project Name").click()
