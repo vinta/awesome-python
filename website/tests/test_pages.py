@@ -147,6 +147,14 @@ def page(page: Page, base_url: str) -> Page:
         ("python client library", ["jumpstarter"]),
         ("python cli library", ["click"]),
         ("python-scrapy", []),
+        # Words in any order, with others between them
+        ("requests httpx", ["httpx"]),
+        ("python redis client library", ["redis"]),
+        ("requests httpx python", ["httpx"]),
+        # Every word has to match the same project
+        ("scrapy requests", []),
+        # "stale" has the same words apart, but a phrase match comes first
+        ("has a day", ["fresh"]),
         ("python web scraping library?", ["scrapy"]),
         # Every project's URL has "example"
         ("example", []),
@@ -195,6 +203,13 @@ def test_search_waits_for_composition_to_end(page: Page, base_url: str) -> None:
     page.clock.run_for(DEBOUNCE_MS)
     assert page.url == f"{base_url}/?q=django"
     assert rows.locator(".col-name a").all_inner_texts() == ["django"]
+
+
+def test_topbar_brand_resets_the_homepage(page: Page, base_url: str) -> None:
+    page.goto("/?q=widget")
+    page.get_by_role("navigation", name="Site").get_by_role("link", name="Awesome Python").click()
+    expect(page).to_have_url(f"{base_url}/")
+    expect(page.locator(".search")).to_have_value("")
 
 
 def test_sorted_rows_are_numbered_from_one(page: Page) -> None:
