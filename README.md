@@ -837,7 +837,7 @@ _Frameworks and libraries for distributed computing._
 _Libraries for working with task queues. Also see [Job Schedulers](#job-schedulers)._
 
 - [celery](https://github.com/celery/celery) - An asynchronous task queue/job queue based on distributed message passing.
-- [rq](https://github.com/rq/rq) - Simple job queues for Python.
+- [rq](https://github.com/rq/rq) - Simple job queues for Python, backed by Redis or Valkey.
 - [dramatiq](https://github.com/Bogdanp/dramatiq) - A fast and reliable background task processing library for Python 3.
 - [huey](https://github.com/coleifer/huey) - A little task queue with multi-process, multi-thread, or greenlet workers.
 - [taskiq](https://github.com/taskiq-python/taskiq) - Distributed task queue with native asyncio support and pluggable brokers.
