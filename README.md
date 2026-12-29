@@ -319,7 +319,7 @@ _ASGI and WSGI compatible web servers._
   - [hypercorn](https://github.com/pgjones/hypercorn) - An ASGI and WSGI server based on Hyper libraries and inspired by Gunicorn.
 - WSGI
   - [gunicorn](https://github.com/benoitc/gunicorn) - A pre-fork WSGI server with a native ASGI worker, ported from Ruby's Unicorn project.
-  - [waitress](https://github.com/Pylons/waitress) - Multi-threaded, powers Pyramid.
+  - [waitress](https://github.com/Pylons/waitress) - Production-quality, pure-Python WSGI server that powers Pyramid.
 
 ### WebSocket
 
@@ -1327,4 +1327,4 @@ Your contributions are always welcome! Please take a look at the [contribution g
 
 ---
 
-If you have any question about this opinionated list, do not hesitate to contact [@vinta](https://x.com/vinta) on X (Twitter).
+If you have any questions about this opinionated list, do not hesitate to contact [@vinta](https://x.com/vinta) on X (Twitter).
