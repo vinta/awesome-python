@@ -1730,6 +1730,20 @@ class TestAnnotateEntriesWithStats:
         markdown = "- [foo](https://github.com/owner/foo) - A foo.\n"
         assert annotate_entries_with_stats(markdown, {}, {}) == markdown
 
+    def test_dependency_stars_do_not_fill_a_missing_project_count(self):
+        markdown = (
+            "- [ptpython](https://github.com/prompt-toolkit/ptpython) - "
+            "Built on [prompt_toolkit](https://github.com/prompt-toolkit/python-prompt-toolkit).\n"
+        )
+        stars = {"prompt-toolkit/python-prompt-toolkit": {"stars": 99}}
+        annotated = annotate_entries_with_stats(markdown, stars, {"ptpython": 20})
+        assert annotated == markdown.rstrip("\n") + " (PyPI downloads/month: 20)\n"
+
+    def test_subcategory_line_uses_the_awesome_list_link(self):
+        markdown = "- [MySQL](https://awesome-python.com/categories/database-drivers/mysql/) - [awesome-mysql](https://github.com/owner/awesome-mysql)\n"
+        stars = {"owner/awesome-mysql": {"stars": 99}}
+        assert annotate_entries_with_stats(markdown, stars, {}) == markdown.rstrip("\n") + " (GitHub stars: 99)\n"
+
     def test_skips_non_github_links_for_stars(self):
         markdown = "- [foo](https://example.com) - A foo.\n"
         stars = {"owner/foo": {"stars": 1, "owner": "owner"}}

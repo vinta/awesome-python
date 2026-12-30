@@ -617,8 +617,9 @@ def annotate_entries_with_stats(
 ) -> str:
     """Append download and star counts to bullet entry lines.
 
-    Downloads are looked up by the first link's display name (the same key the
-    TSV cache uses); stars by the first GitHub link with known star data.
+    Both come from the first link that leaves this site: downloads by its display
+    name (the same key the TSV cache uses), stars by its repository. Links in the
+    description can point to other projects.
     """
     lines = markdown.splitlines(keepends=True)
     out: list[str] = []
@@ -626,24 +627,20 @@ def annotate_entries_with_stats(
         if not BULLET_LINE_RE.match(line):
             out.append(line)
             continue
-        links = MARKDOWN_LINK_RE.findall(line)
+        # Category and subcategory names link into the site itself, so they carry no counts.
+        links = [(name, url) for name, url in MARKDOWN_LINK_RE.findall(line) if not url.startswith((SITE_URL, "#"))]
         parts: list[str] = []
         if links:
             name, url = links[0]
-            # Category-index bullets link into the site itself, and stdlib entries
-            # would hit same-named PyPI backports (e.g. logging) — no counts for either.
-            if not url.startswith((SITE_URL, "#")) and detect_source_type(url) != BUILTIN_FILTER:
+            # Stdlib entries would hit same-named PyPI backports (e.g. logging).
+            if detect_source_type(url) != BUILTIN_FILTER:
                 downloads = downloads_data.get(normalize(name))
                 if downloads is not None:
                     parts.append(f"PyPI downloads/month: {downloads}")
-        for _, url in links:
             repo_key = extract_github_repo(url)
-            if not repo_key:
-                continue
-            entry = stars_data.get(repo_key)
+            entry = stars_data.get(repo_key) if repo_key else None
             if entry and "stars" in entry:
                 parts.append(f"GitHub stars: {entry['stars']}")
-                break
         if not parts:
             out.append(line)
             continue
