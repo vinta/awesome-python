@@ -617,8 +617,8 @@ def annotate_entries_with_stats(
 ) -> str:
     """Append download and star counts to bullet entry lines.
 
-    Downloads are looked up by the first link's display name (the same key the
-    TSV cache uses); stars by that link's repository. Links in the
+    Both come from the first link that leaves this site: downloads by its display
+    name (the same key the TSV cache uses), stars by its repository. Links in the
     description can point to other projects.
     """
     lines = markdown.splitlines(keepends=True)
@@ -627,13 +627,13 @@ def annotate_entries_with_stats(
         if not BULLET_LINE_RE.match(line):
             out.append(line)
             continue
-        link = MARKDOWN_LINK_RE.search(line)
+        # Category and subcategory names link into the site itself, so they carry no counts.
+        links = [(name, url) for name, url in MARKDOWN_LINK_RE.findall(line) if not url.startswith((SITE_URL, "#"))]
         parts: list[str] = []
-        if link:
-            name, url = link.groups()
-            # Category-index bullets link into the site itself, and stdlib entries
-            # would hit same-named PyPI backports (e.g. logging) — no counts for either.
-            if not url.startswith((SITE_URL, "#")) and detect_source_type(url) != BUILTIN_FILTER:
+        if links:
+            name, url = links[0]
+            # Stdlib entries would hit same-named PyPI backports (e.g. logging).
+            if detect_source_type(url) != BUILTIN_FILTER:
                 downloads = downloads_data.get(normalize(name))
                 if downloads is not None:
                     parts.append(f"PyPI downloads/month: {downloads}")
