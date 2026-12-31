@@ -164,7 +164,7 @@ def detect_source_type(url: str) -> str | None:
 
 def extract_github_repo(url: str) -> str | None:
     """Extract owner/repo from a GitHub repo URL. Returns None for non-GitHub URLs."""
-    m = GITHUB_REPO_URL_RE.match(url)
+    m = GITHUB_REPO_URL_RE.match(url.partition("#")[0].rstrip("/"))
     return m.group(1) if m else None
 
 

@@ -36,7 +36,7 @@ def extract_github_repos(text: str) -> set[str]:
     """Extract unique owner/repo pairs from GitHub URLs in markdown text."""
     repos = set()
     for url in re.findall(r"https?://github\.com/[^\s)\]]+", text):
-        repo = extract_github_repo(url.split("#")[0].rstrip("/"))
+        repo = extract_github_repo(url)
         if repo:
             repos.add(repo)
     return repos

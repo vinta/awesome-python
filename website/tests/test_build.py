@@ -1744,6 +1744,11 @@ class TestAnnotateEntriesWithStats:
         stars = {"owner/awesome-mysql": {"stars": 99}}
         assert annotate_entries_with_stats(markdown, stars, {}) == markdown.rstrip("\n") + " (GitHub stars: 99)\n"
 
+    def test_section_link_keeps_its_fragment_and_gets_repo_stars(self):
+        markdown = "- [foo](https://github.com/owner/foo#usage) - A foo.\n"
+        stars = {"owner/foo": {"stars": 42}}
+        assert annotate_entries_with_stats(markdown, stars, {}) == "- [foo](https://github.com/owner/foo#usage) - A foo. (GitHub stars: 42)\n"
+
     def test_skips_non_github_links_for_stars(self):
         markdown = "- [foo](https://example.com) - A foo.\n"
         stars = {"owner/foo": {"stars": 1, "owner": "owner"}}
