@@ -37,7 +37,7 @@ Pick MongoEngine for MongoDB from synchronous code, and Beanie for asyncio code.
 
 ### Beanie
 
-Pick Beanie for MongoDB from asyncio code. It's [an asynchronous object-document mapper](https://beanie-odm.dev/) whose models are Pydantic classes, with data and schema migrations built in. Subclass `beanie.Document` instead of `pydantic.BaseModel`, then call [`init_beanie()`](https://beanie-odm.dev/getting-started/#initialization) with your database and the list of models.
+Pick Beanie for MongoDB from asyncio code. It's [an asynchronous object-document mapper](https://docs.beanie.one/) whose models are Pydantic classes, with data and schema migrations built in. Subclass `beanie.Document` instead of `pydantic.BaseModel`, then call [`init_beanie()`](https://docs.beanie.one/latest/odm/quickstart/#connect) with your database and the list of models.
 
 ### Django MongoDB Backend
 
