@@ -59,7 +59,7 @@ Draft a verdict and reason for every entry and candidate.
 - Restructure before applying the cap: decide splits, mints, and re-homes first, since cutting first destroys entries a split would have kept. Then apply the cap tier by tier, including promotions and demotions between obvious choice and challenger.
 - Where fresh evidence contradicts the standing verdict, say so in the reason instead of silently keeping the seed.
 - A candidate rejected in an earlier audit commit (`git log -i --grep=<name>`) seeds as reject from that record unless there is new evidence. Judge a proposal from a PR from scratch when only a commit records its rejection.
-- Check every description in scope against CONTRIBUTING.md Description Style, since taglines copied verbatim often break it. Put each fix in its row's reason as old and new text, so the maintainer reviews it with the verdict.
+- Check every description in scope against the project's current README and docs, and against CONTRIBUTING.md Description Length and Description Style. Fix one that is wrong, outdated, or breaks those rules; leave one that is accurate but worded differently from the project's tagline. Put each fix in its row's reason as old and new text, so the maintainer reviews it with the verdict.
 
 Judge each candidate by these questions in order, and seed reject at the first "no". The last two and the at-cap advice below are guidance for seeding, not admission rules: the maintainer often keeps what they would drop, so when only one of those decides a reject, say so in the reason along with the best case for adding.
 
@@ -78,16 +78,18 @@ Run the `preview-verdicts` skill for the maintainer's review. Change README.md o
 
 When the run opens a branch, name it `audit/<section-slug>`, such as `audit/documentation`. Run `make test-python` before every commit.
 
-**Sweep commit**: one per section, holding its removals, restructures, tier moves, reorders, and description fixes. Tell any commit helper so, since helpers tend to split it by subcategory; squash it back if one does.
+**Sweep commit**: one per section, holding its removals, restructures, tier moves, and reorders. Tell any commit helper so, since helpers tend to split it by subcategory; squash it back if one does.
 
 - `scripts/audit_priority.py` dates an audit only from a commit subject starting `audit: sweep`, `prune: sweep`, or `style: audit`, or from a Last Audited line. Use `audit: sweep <Section>`, or `style: audit <Section>` when only format changed.
 - The body lists each removal with its reason and downloads figure, naming the figure's source and fetch date so a later audit can tell whether a trend compares like with like. It also lists each rejected candidate with its reason, since `docs/audit-logs.md` doesn't record rejections, and each demotion into the Second Tier as `Second Tier: <entry>`, since nothing in README.md marks it and later work reads it from these bodies.
 - A line under Overrides in `docs/audit-logs.md` stands only while the entry still breaks the rule it covers: delete it in this commit once the entry meets that rule, since git keeps the history.
 - A restructure that renames or dissolves a category or subcategory adds `"old path": "new path"` to `website/data/redirects.json` in this commit, so the old URL keeps its search ranking. The build fails on a redirect whose target no longer exists, so also update entries pointing at the renamed path.
 
+**Description fixes**: one `docs: fix <Section> descriptions` commit per section, after its sweep commit, so a wording fix can be reverted without restoring removed entries.
+
 **Added entries**: one `feat: add <entry> to <Section>` commit each, after the sweep commit. Commit both on a branch and land it with `git merge --no-ff`, since the script reads adds after the sweep as part of the audit only when a merge commit holds them all.
 
-**No sweep commit**: when an audit of a whole section needed none, commit a line under Last Audited in `docs/audit-logs.md` (`- <Section> -- <yyyy-mm-dd>, no changes.`, or `additions only.`), replacing its earlier line, with any rejected candidates in the body. Commit it after the adds, since the script counts later ones as changes since the audit.
+**No sweep commit**: when an audit of a whole section needed none, commit a line under Last Audited in `docs/audit-logs.md` (`- <Section> -- <yyyy-mm-dd>, no changes.`, `additions only.`, or `description fixes only.`), replacing its earlier line, with any rejected candidates in the body. Commit it after the adds, since the script counts later ones as changes since the audit.
 
 After the last add or rename, re-run the ClickPy sweep, since new names have no cache row and the build would count them without downloads. After a rename, also follow [references/rename-checks.md](references/rename-checks.md) to confirm the sweep measures the right package; read it too before proposing an automatic check for that. Then run `make build`.
 

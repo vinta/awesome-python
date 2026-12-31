@@ -49,7 +49,7 @@ These entries sit past the 12-month activity requirement without an override. Ea
 
 ## Last Audited
 
-An audit that changes nothing in a section, or only adds entries, leaves no sweep commit, so its date is recorded here, one line per section, replaced on each re-audit.
+An audit that changes nothing in a section, or only adds entries or fixes descriptions, leaves no sweep commit, so its date is recorded here, one line per section, replaced on each re-audit.
 
 - Asynchronous Programming -- 2026-10-15, no changes.
 - CLI Tools -- 2026-10-15, no changes.
