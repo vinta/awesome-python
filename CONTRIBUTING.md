@@ -112,6 +112,17 @@ Adding sections or subcategories is maintainer-only (see Admission). For maintai
 
 A subcategory never repeats its section's name: one named like its section competes with the section page in search results. Name the section's catch-all or main use case General instead.
 
+## Website Changes
+
+Fixes for dead links, wrong facts, and bugs a visitor can see on [awesome-python.com](https://awesome-python.com/) are welcome. In the PR, say what a visitor sees before and after, and how to reproduce it.
+
+PRs will be closed if they:
+
+- Fix a case that no current entry or page triggers
+- Improve speed by an amount nobody would notice
+- Add support for building the site on Windows
+- Refactor code or add tests without fixing a visible bug
+
 ## Review Process
 
 PRs are reviewed by automated tools and maintainers:
