@@ -897,11 +897,25 @@ kbd {
   background: var(--thead-bg);
 }
 
-/* rtl puts the sort arrow left of the label, so the label ends where the numbers do */
 .table thead .col-downloads,
 .table thead .col-stars {
-  direction: rtl;
   text-align: right;
+}
+
+/* The sort arrow hangs past the label, so the label ends where the numbers do */
+.table thead .col-downloads::after,
+.table thead .col-stars::after {
+  position: absolute;
+  margin-left: 0.2rem;
+}
+
+/* Each header's background would cover an arrow hanging over from the one before */
+.table thead .col-downloads {
+  z-index: 14;
+}
+
+.table thead .col-stars {
+  z-index: 13;
 }
 
 .table tbody td {
