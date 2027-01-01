@@ -897,6 +897,13 @@ kbd {
   background: var(--thead-bg);
 }
 
+/* rtl puts the sort arrow left of the label, so the label ends where the numbers do */
+.table thead .col-downloads,
+.table thead .col-stars {
+  direction: rtl;
+  text-align: right;
+}
+
 .table tbody td {
   padding-top: 1rem;
   padding-bottom: 1rem;
