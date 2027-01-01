@@ -623,6 +623,40 @@ class TestBuild:
 
         assert not (tmp_path / "website" / "output" / "categories" / "stale").exists()
 
+    def test_build_cleans_stale_output_without_rm_binary(self, tmp_path, monkeypatch):
+        real_popen = subprocess.Popen
+
+        def fake_popen(args, *a, **kw):
+            if isinstance(args, (list, tuple)) and args and args[0] == "rm":
+                raise FileNotFoundError("rm")
+            return real_popen(args, *a, **kw)
+
+        monkeypatch.setattr(subprocess, "Popen", fake_popen)
+
+        readme = textwrap.dedent("""\
+            # T
+
+            ## Projects
+
+            ## Only
+
+            - [x](https://x.com) - X.
+
+            # Contributing
+
+            Done.
+        """)
+        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
+
+        stale = tmp_path / "website" / "output" / "categories" / "stale"
+        stale.mkdir(parents=True)
+        (stale / "index.html").write_text("old", encoding="utf-8")
+
+        build(tmp_path)
+
+        assert not stale.exists()
+        assert (tmp_path / "website" / "output" / "index.html").exists()
+
     def test_build_with_stars_sorts_by_stars(self, tmp_path):
         readme = textwrap.dedent("""\
             # T

@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import threading
 import xml.etree.ElementTree as ET
 from collections import Counter
 from collections.abc import Callable, Sequence
@@ -451,6 +452,29 @@ def public_url(path: str) -> str:
     return SITE_URL + path.lstrip("/")
 
 
+def start_clear_dir(path: Path) -> Callable[[], None]:
+    """Remove path in a background thread and return a waiter that re-raises any error."""
+    error: OSError | None = None
+
+    def run() -> None:
+        nonlocal error
+        try:
+            if path.exists():
+                shutil.rmtree(path)
+        except OSError as exc:
+            error = exc
+
+    thread = threading.Thread(target=run)
+    thread.start()
+
+    def wait() -> None:
+        thread.join()
+        if error is not None:
+            raise error
+
+    return wait
+
+
 def start_git_log(repo_root: Path, *args: str) -> Callable[[], bytes]:
     """Start `git log` in the background and return a function that waits for its output, empty without git history."""
     # git would stall on a full pipe, since nothing reads it until the pages are rendered.
@@ -781,8 +805,8 @@ def build(repo_root: Path) -> None:
     )
     env.filters["slugify"] = slugify
     site_dir = website / "output"
-    # Pages render into memory first, while rm deletes the last build's hundreds of files.
-    clearing = subprocess.Popen(["rm", "-rf", site_dir])
+    # Pages render into memory first, while a background thread deletes the last build's hundreds of files.
+    wait_clearing = start_clear_dir(site_dir)
 
     def asset_url(filename: str) -> str:
         version = hashlib.sha256((website / "static" / filename).read_bytes()).hexdigest()[:12]
@@ -915,7 +939,7 @@ def build(repo_root: Path) -> None:
         ),
     )
 
-    clearing.wait()
+    wait_clearing()
     shutil.copytree(website / "static", site_dir / "static")
     for path, html in pages.items():
         page_dir = site_dir / path.strip("/")
