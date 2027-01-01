@@ -45,7 +45,7 @@ README = textwrap.dedent("""\
 
     ### Agent Orchestration Frameworks
 
-    - Long-Running Stateful Workflows
+    - Stateful Workflows
         - [langgraph](https://example.com/langgraph) - Runs graphs.
 
     **Tools**
@@ -309,7 +309,7 @@ def test_back_to_top_shows_while_the_table_header_is_stuck(page: Page) -> None:
     expect(button).to_be_hidden()
 
 
-@pytest.mark.parametrize("width", [744, 1000, 1280, 1440])
+@pytest.mark.parametrize("width", [690, 1000, 1280, 1440])
 def test_homepage_tags_stay_on_one_line(page: Page, width: int) -> None:
     page.set_viewport_size({"width": width, "height": 800})
     page.goto("/")
