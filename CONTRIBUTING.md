@@ -28,7 +28,7 @@ A **use case** is one distinct job a reader needs done. Use cases are defined by
 Each use case lists at most:
 
 - **Up to 3 obvious choices** — tools an experienced Python developer would name when asked "what do I use for this?"
-- **Up to 2 challengers** — tools that are not yet the obvious choice but are credible successors to one. Admission as a challenger requires adoption-trajectory evidence, not popularity alone.
+- **Up to 2 challengers** — tools that are not yet the obvious choice but are credible successors to one. Admission as a challenger requires adoption-trajectory evidence, not popularity alone. Show PyPI downloads per month for the last 6 months, or independent production use if the project isn't on PyPI. A single month, GitHub stars, or an open slot is not enough.
 
 Hard maximum: 5 entries per use case. This is a qualitative bar first and a numeric backstop second — most use cases should carry fewer.
 
@@ -126,6 +126,7 @@ An entry PR will be **closed** if:
 
 - It adds multiple projects
 - The use case is at its cap and the PR makes no Displacement argument
+- It's not an obvious choice, and the PR has no adoption-trajectory evidence
 - It creates a new section or subcategory and fills it (structure changes are maintainer-only)
 - It is coordinated multi-entry self-promotion: multiple related projects from the same organization or author, across one or several PRs
 - It duplicates an existing entry or a recently closed PR

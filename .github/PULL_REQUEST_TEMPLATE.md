@@ -17,7 +17,7 @@
 Pick one:
 
 - [ ] **Obvious choice** - a tool an experienced Python developer would name when asked "what do I use for this?"
-- [ ] **Challenger** - not yet the obvious choice, but a credible successor to one. Give adoption-trajectory evidence, not popularity alone.
+- [ ] **Challenger** - not yet the obvious choice, but a credible successor to one. Show PyPI downloads per month for the last 6 months, not popularity alone.
 
 Explain:
 
