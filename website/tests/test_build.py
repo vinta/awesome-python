@@ -656,7 +656,7 @@ class TestBuild:
         assert "5,000" in html
         assert "100" in html
 
-    def test_build_with_downloads_renders_column(self, tmp_path):
+    def test_build_with_downloads_renders_column(self, tmp_path, monkeypatch):
         readme = textwrap.dedent("""\
             # T
 
@@ -664,7 +664,7 @@ class TestBuild:
 
             ## Stuff
 
-            - [betterleaks](https://example.com/none) - Listed with no PyPI package.
+            - [no-pypi](https://example.com/none) - Listed with no PyPI package.
             - [requests](https://github.com/psf/requests) - Missing from the restored cache.
             - [unmeasured](https://example.com/unmeasured) - No downloads found in the measurement window.
             - [asyncio](https://docs.python.org/3/library/asyncio.html) - Stdlib.
@@ -684,6 +684,9 @@ class TestBuild:
             "name\tpackage\tdownloads\tfetched_at\nasyncio\tasyncio\t26305454\t2026-08-16\nmy-lib\tmy-lib\t1234567\t2026-08-16\nunmeasured\tunmeasured\tNOT_FOUND\t2026-08-16\n",
             encoding="utf-8",
         )
+        overrides_file = data_dir / "pypi_name_overrides.json"
+        overrides_file.write_text(json.dumps({"no-pypi": {"package": None, "reason": "not published on PyPI"}}), encoding="utf-8")
+        monkeypatch.setattr("build.OVERRIDES_FILE", overrides_file)
 
         build(tmp_path)
 
