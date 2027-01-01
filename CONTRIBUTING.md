@@ -1,8 +1,15 @@
 # Contributing
 
-awesome-python is a shortlist, not a catalog. Each use case lists only its obvious choices, and most rejections mean "the use case is full", not "your project is bad". Read this whole page before opening a PR.
+awesome-python is a shortlist, not a catalog. Each use case lists only its obvious choices, and most rejections mean "the use case is full", not "your project is bad".
 
-## Quality Requirements
+Before opening a PR, read the part that matches it:
+
+- [List Entries](#list-entries): add a project, or edit an existing entry
+- [Website Changes](#website-changes): fix something on [awesome-python.com](https://awesome-python.com/)
+
+## List Entries
+
+### Quality Requirements
 
 All submissions must satisfy **ALL** of these:
 
@@ -12,7 +19,7 @@ All submissions must satisfy **ALL** of these:
 4. **Documented**: Clear README with examples and use cases
 5. **Established**: Repository at least 1 month old
 
-## Admission
+### Admission
 
 A **use case** is one distinct job a reader needs done. Use cases are defined by the list's structure: each subcategory is a use case, and a section without subcategories is a single use case. Structure changes — new sections, new subcategories, splitting an oversized use case into finer ones — are made only by the maintainer; an entry PR can never create the subcategory it needs.
 
@@ -39,35 +46,35 @@ Hard maximum: 5 entries per use case. This is a qualitative bar first and a nume
 
 Looking for an exhaustive catalog instead? Follow the awesome-\* lists linked under individual entries (for example awesome-python-testing) — they exist precisely so this list doesn't have to be one.
 
-## Entry Format Reference
+### Entry Format Reference
 
 **Use GitHub repository URLs** whenever possible. [awesome-python.com](https://awesome-python.com/) shows stars and last-commit dates only for GitHub repos, and ranks entries without PyPI downloads by stars.
 
-### Naming Convention
+#### Naming Convention
 
 Use the **PyPI package name** as the display name so developers can copy it directly to `pip install`. Check the canonical name at `https://pypi.org/pypi/{package}/json`. If the project is not on PyPI, use the GitHub repository name instead.
 
-### Standard Entry
+#### Standard Entry
 
 ```markdown
 - [pypi-name](https://github.com/owner/repo) - Description ending with period.
 ```
 
-### Description Length
+#### Description Length
 
-Aim for a rendered line of 100 characters or fewer: the name, ` - `, and the description, not counting the URL. Lines that long fit on one line in the GitHub README, which starts wrapping them around 105. This is a soft cap. When a draft lands near 105, cut filler words to get under it; when the content needs more room, let the line wrap rather than drop meaning.
+Aim for a rendered line of 100 characters or fewer: the name, `-`, and the description, not counting the URL. Lines that long fit on one line in the GitHub README, which starts wrapping them around 105. This is a soft cap. When a draft lands near 105, cut filler words to get under it; when the content needs more room, let the line wrap rather than drop meaning.
 
-### Description Style
+#### Description Style
 
 Write descriptions in sentence case with correct grammar. Proper nouns keep their capitals, and compound modifiers before a noun take hyphens: "A cross-platform Bluetooth Low Energy client", not "A cross platform Bluetooth Low Energy Client". A project's own tagline is no exception: when it breaks these rules, fix it instead of copying it.
 
-### Standard Library Module
+#### Standard Library Module
 
 ```markdown
 - [module](https://docs.python.org/3/library/module.html) - (Python standard library) Description.
 ```
 
-### Bundled Feature
+#### Bundled Feature
 
 A feature that ships inside a larger library, framework, or tool rather than as its own PyPI package. The `(part of X)` prefix is parsed by the website, which renders a "Bundled" badge in place of a download count, so write it exactly in that form and name the parent as developers say it.
 
@@ -75,13 +82,13 @@ A feature that ships inside a larger library, framework, or tool rather than as 
 - [name](url) - (part of Parent) Description ending with period.
 ```
 
-### Fork of Another Project
+#### Fork of Another Project
 
 ```markdown
 - [new-name](https://github.com/owner/new-name) - Description ([original-name](original-url) fork).
 ```
 
-### Entry with Related Awesome List
+#### Entry with Related Awesome List
 
 ```markdown
 - [project](https://github.com/owner/project) - Description.
@@ -90,18 +97,45 @@ A feature that ships inside a larger library, framework, or tool rather than as 
 
 Only awesome-\* lists go here, placed by the maintainer. A sub-item holds no slot, does not count against the cap, and moves or goes away with its parent. A companion project either earns its own entry or is not listed.
 
-### Subcategory Format
+#### Subcategory Format
 
 ```markdown
 - Subcategory Name
   - [project](url) - Description.
 ```
 
-### Entry Ordering
+#### Entry Ordering
 
 Within a use case, the obvious choices are listed first, ordered by PyPI downloads per month from high to low; challengers follow, in the same order. Standard-library modules sort first in the use case — built-ins lead, before everything else — alphabetically when there are several. (This never conflicts with tier order: a standard-library module is only listed where it is itself the obvious choice, so it always belongs to the first tier.) Other entries without a download signal (agent skill packs, projects distributed outside PyPI) sort last within their tier, alphabetically. There is no marker in the entry text — position is the marker, so the last entries of a use case may be its challengers.
 
-## Changing the Structure
+### Review Process
+
+PRs are reviewed by automated tools and maintainers:
+
+1. **Format Check**: Entry follows the correct format
+2. **Category Check**: Placed in the appropriate use case
+3. **Duplicate Check**: Not already listed or previously rejected
+4. **Activity Check**: Project shows recent activity
+5. **Admission Check**: Meets the Admission rules above, including Displacement when the use case is at its cap
+
+Search previous Pull Requests and Issues before submitting, as yours may be a duplicate.
+
+### Automatic Rejection
+
+PRs will be **closed** if:
+
+- Adding multiple projects in one PR
+- The use case is at its cap and the PR makes no Displacement argument
+- The PR creates a new section or subcategory and fills it (structure changes are maintainer-only)
+- Coordinated multi-entry self-promotion: multiple related projects from the same organization or author, across one or several PRs
+- Duplicate of existing entry or recently-closed PR
+- Empty or placeholder PR descriptions
+- Placed under an inappropriate category
+- Project is archived or abandoned (no commits in 12+ months)
+- No documentation or unclear use case
+- Repository less than 1 month old
+
+### Changing the Structure
 
 Adding sections or subcategories is maintainer-only (see Admission). For maintainer reference:
 
@@ -122,30 +156,3 @@ PRs will be closed if they:
 - Improve speed by an amount nobody would notice
 - Add support for building the site on Windows
 - Refactor code or add tests without fixing a visible bug
-
-## Review Process
-
-PRs are reviewed by automated tools and maintainers:
-
-1. **Format Check**: Entry follows the correct format
-2. **Category Check**: Placed in the appropriate use case
-3. **Duplicate Check**: Not already listed or previously rejected
-4. **Activity Check**: Project shows recent activity
-5. **Admission Check**: Meets the Admission rules above, including Displacement when the use case is at its cap
-
-Search previous Pull Requests and Issues before submitting, as yours may be a duplicate.
-
-## Automatic Rejection
-
-PRs will be **closed** if:
-
-- Adding multiple projects in one PR
-- The use case is at its cap and the PR makes no Displacement argument
-- The PR creates a new section or subcategory and fills it (structure changes are maintainer-only)
-- Coordinated multi-entry self-promotion: multiple related projects from the same organization or author, across one or several PRs
-- Duplicate of existing entry or recently-closed PR
-- Empty or placeholder PR descriptions
-- Placed under an inappropriate category
-- Project is archived or abandoned (no commits in 12+ months)
-- No documentation or unclear use case
-- Repository less than 1 month old
