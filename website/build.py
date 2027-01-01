@@ -181,12 +181,12 @@ def load_stars(path: Path) -> dict[str, dict]:
 def load_pypi_badges() -> dict[str, str]:
     """Load the badge each entry shows in place of a download count.
 
-    Keyed by normalized README name. Only entries whose missing count needs
-    explaining beyond "Not on PyPI" carry one, e.g. the SDK monorepos that do
-    ship on PyPI, just as many per-service packages.
+    Keyed by normalized README name. A null package override means no single
+    package tracks this entry. SDK monorepos can supply a more specific badge,
+    e.g. "Multiple on PyPI".
     """
     raw = json.loads(OVERRIDES_FILE.read_text())
-    return {name: entry["badge"] for name, entry in raw.items() if entry.get("badge")}
+    return {name: entry.get("badge") or "Not on PyPI" for name, entry in raw.items() if entry.get("badge") or entry["package"] is None}
 
 
 def load_downloads(path: Path) -> dict[str, int]:
@@ -764,7 +764,7 @@ def build(repo_root: Path) -> None:
             entry["badge"] = BUILTIN_FILTER
         else:
             entry["downloads"] = downloads_data.get(normalize(entry["name"]))
-            entry["badge"] = entry["badge"] or pypi_badges.get(normalize(entry["name"]), "Not on PyPI")
+            entry["badge"] = entry["badge"] or pypi_badges.get(normalize(entry["name"]), "No data")
 
     entries = sort_entries(entries)
     category_urls = {section["name"]: category_path(section["slug"]) for section in [*categories, *parsed_groups]}
