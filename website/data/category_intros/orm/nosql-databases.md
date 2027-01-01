@@ -17,7 +17,7 @@ Pick MongoEngine for synchronous MongoDB queries with [Django-like syntax](https
 
 ### Beanie
 
-Use Beanie for async MongoDB queries with [Pydantic models](https://beanie-odm.dev/tutorial/defining-a-document/). Loop over `Order.find(Order.customer_id == 42)` with [`async for`](https://beanie-odm.dev/tutorial/finding-documents/).
+Use Beanie for async MongoDB queries with [Pydantic models](https://docs.beanie.one/odm/defining-a-document/). Loop over `Order.find(Order.customer_id == 42)` with [`async for`](https://docs.beanie.one/odm/find/).
 
 ### Django MongoDB Backend
 
