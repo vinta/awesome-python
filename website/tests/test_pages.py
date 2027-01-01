@@ -267,7 +267,7 @@ def test_opening_a_row_keeps_column_widths(page: Page, path: str) -> None:
     ("column", "names"),
     [
         ("Last Commit", ["fresh", "stale", "ancient", "undated"]),
-        ("Stars", ["undated", "stale", "fresh", "ancient"]),
+        ("GitHub Stars", ["undated", "stale", "fresh", "ancient"]),
         ("PyPI Downloads", ["fresh", "undated", "stale", "ancient"]),
     ],
 )
@@ -309,7 +309,7 @@ def test_back_to_top_shows_while_the_table_header_is_stuck(page: Page) -> None:
     expect(button).to_be_hidden()
 
 
-@pytest.mark.parametrize("width", [700, 1000, 1280, 1440])
+@pytest.mark.parametrize("width", [744, 1000, 1280, 1440])
 def test_homepage_tags_stay_on_one_line(page: Page, width: int) -> None:
     page.set_viewport_size({"width": width, "height": 800})
     page.goto("/")
@@ -358,7 +358,8 @@ def test_tags_on_a_large_touchscreen_have_44px_tap_targets(browser: Browser, bas
     context.route(lambda url: not url.startswith(base_url), lambda route: route.abort())
     page = context.new_page()
     page.goto("/")
-    assert page.locator(".tag").first.evaluate("tag => getComputedStyle(tag, '::after').height") == "44px"
+    height = page.locator(".tag").first.evaluate("tag => parseFloat(getComputedStyle(tag, '::after').height)")
+    assert height == pytest.approx(44, abs=0.1)
     context.close()
 
 

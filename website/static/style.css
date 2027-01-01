@@ -74,7 +74,7 @@
   --cta-bg: oklch(94% 0.025 72);
   --sponsor-bg: oklch(91% 0.04 68);
 
-  --text-xs: 0.8rem;
+  --text-xs: 0.875rem;
   --text-sm: 0.95rem;
   --text-base: 1rem;
   --text-lg: 1.125rem;
@@ -1820,6 +1820,11 @@ th[data-sort][aria-sort="ascending"]::after {
 }
 
 @media (max-width: 680px) {
+  /* At the full size, the downloads header leaves too little room for project names */
+  :root {
+    --text-xs: 0.8rem;
+  }
+
   .proof-stat {
     display: block;
   }
@@ -1956,9 +1961,9 @@ th[data-sort][aria-sort="ascending"]::after {
   }
 }
 
-/* Wider than the shell, so every tag fits beside the other columns even at a 14px minimum font size.
-   At 90rem the row numbers hang outside the shell and the names line up with its edge. */
-@media (min-width: 85rem) and (pointer: fine) {
+/* Wider than the shell, so every tag fits beside the other columns. At 90rem the row numbers
+   hang outside the shell and the names line up with its edge. */
+@media (min-width: 90rem) and (pointer: fine) {
   .table-home {
     --table-gutter: max(1.5rem, calc(50vw - 45rem));
   }
@@ -1974,13 +1979,18 @@ th[data-sort][aria-sort="ascending"]::after {
     width: auto;
   }
 
+  /* Room for the sort arrow of the downloads header */
+  .table-home .col-stars {
+    padding-left: 1rem;
+  }
+
   .table-home .col-commit {
     padding-left: 0.8rem;
   }
 }
 
 /* Otherwise the tags get their own line under the name */
-@media (min-width: 681px) and (width < 85rem), (min-width: 681px) and (pointer: coarse) {
+@media (min-width: 681px) and (width < 90rem), (min-width: 681px) and (pointer: coarse) {
   .table-home {
     --cell-pad: 0.9rem;
     --tag-line: 2.7rem;
