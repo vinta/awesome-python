@@ -664,7 +664,9 @@ class TestBuild:
 
             ## Stuff
 
-            - [no-pypi](https://example.com/none) - Not on PyPI.
+            - [betterleaks](https://example.com/none) - Listed with no PyPI package.
+            - [requests](https://github.com/psf/requests) - Missing from the restored cache.
+            - [unmeasured](https://example.com/unmeasured) - No downloads found in the measurement window.
             - [asyncio](https://docs.python.org/3/library/asyncio.html) - Stdlib.
             - [my-lib.thing](https://github.com/org/mylib) - (part of My-Lib) A bundled feature.
             - [My-Lib](https://github.com/org/mylib) - On PyPI.
@@ -679,7 +681,7 @@ class TestBuild:
         data_dir.mkdir(parents=True)
         # Keyed by normalized README display name, like fetch_pypi_downloads_via_clickpy.py writes it
         (data_dir / "pypi_downloads.tsv").write_text(
-            "name\tpackage\tdownloads\tfetched_at\nasyncio\tasyncio\t26305454\t2026-08-16\nmy-lib\tmy-lib\t1234567\t2026-08-16\n",
+            "name\tpackage\tdownloads\tfetched_at\nasyncio\tasyncio\t26305454\t2026-08-16\nmy-lib\tmy-lib\t1234567\t2026-08-16\nunmeasured\tunmeasured\tNOT_FOUND\t2026-08-16\n",
             encoding="utf-8",
         )
 
@@ -695,6 +697,7 @@ class TestBuild:
         assert html.count('<span class="source-badge">Stdlib</span>') == 1
         assert html.count('<span class="source-badge">Bundled</span>') == 1
         assert html.count('<span class="source-badge">Not on PyPI</span>') == 1
+        assert html.count('<span class="source-badge">No data</span>') == 2
 
     def test_build_fails_when_group_and_category_slug_collide(self, tmp_path):
         readme = textwrap.dedent("""\
@@ -1504,13 +1507,13 @@ class TestLoadStars:
 
 
 class TestLoadPypiBadges:
-    def test_only_entries_with_a_badge_are_returned(self):
+    def test_badges_reflect_curated_package_identity(self):
         badges = load_pypi_badges()
         assert badges["azure-sdk-for-python"] == "Multiple on PyPI"
         assert badges["google-cloud-python"] == "Multiple on PyPI"
-        # Entries whose missing count needs no explaining stay off the map
-        assert "cpython" not in badges
-        assert "tomllib" not in badges
+        assert badges["cpython"] == "Not on PyPI"
+        # A remapped package without a count is not evidence it is absent from PyPI.
+        assert "pytorch" not in badges
 
 
 def _template_entry(name: str, stars: int | None, source_type: str | None = None) -> TemplateEntry:
