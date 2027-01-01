@@ -181,8 +181,9 @@ def load_stars(path: Path) -> dict[str, dict]:
 def load_pypi_badges() -> dict[str, str]:
     """Load the badge each entry shows in place of a download count.
 
-    A null package override means no single package tracks this entry. SDK
-    monorepos can supply a more specific badge, e.g. "Multiple on PyPI".
+    Keyed by normalized README name. A null package override means no single
+    package tracks this entry. SDK monorepos can supply a more specific badge,
+    e.g. "Multiple on PyPI".
     """
     raw = json.loads(OVERRIDES_FILE.read_text())
     return {name: entry.get("badge") or "Not on PyPI" for name, entry in raw.items() if entry.get("badge") or entry["package"] is None}
