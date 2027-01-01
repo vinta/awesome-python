@@ -7,6 +7,8 @@ Before opening a PR, read the part that matches it:
 - [List Entries](#list-entries): add a project, or edit an existing entry
 - [Website Changes](#website-changes): fix something on [awesome-python.com](https://awesome-python.com/)
 
+Search previous Pull Requests and Issues before submitting, as yours may be a duplicate. PRs with an empty or placeholder description will be closed.
+
 ## List Entries
 
 ### Quality Requirements
@@ -62,7 +64,7 @@ Use the **PyPI package name** as the display name so developers can copy it dire
 
 #### Description Length
 
-Aim for a rendered line of 100 characters or fewer: the name, `-`, and the description, not counting the URL. Lines that long fit on one line in the GitHub README, which starts wrapping them around 105. This is a soft cap. When a draft lands near 105, cut filler words to get under it; when the content needs more room, let the line wrap rather than drop meaning.
+Aim for a rendered line of 100 characters or fewer: the name, the dash, and the description, not counting the URL. Lines that long fit on one line in the GitHub README, which starts wrapping them around 105. This is a soft cap. When a draft lands near 105, cut filler words to get under it; when the content needs more room, let the line wrap rather than drop meaning.
 
 #### Description Style
 
@@ -110,7 +112,7 @@ Within a use case, the obvious choices are listed first, ordered by PyPI downloa
 
 ### Review Process
 
-PRs are reviewed by automated tools and maintainers:
+Entry PRs are reviewed by automated tools and maintainers:
 
 1. **Format Check**: Entry follows the correct format
 2. **Category Check**: Placed in the appropriate use case
@@ -118,22 +120,19 @@ PRs are reviewed by automated tools and maintainers:
 4. **Activity Check**: Project shows recent activity
 5. **Admission Check**: Meets the Admission rules above, including Displacement when the use case is at its cap
 
-Search previous Pull Requests and Issues before submitting, as yours may be a duplicate.
-
 ### Automatic Rejection
 
-PRs will be **closed** if:
+An entry PR will be **closed** if:
 
-- Adding multiple projects in one PR
+- It adds multiple projects
 - The use case is at its cap and the PR makes no Displacement argument
-- The PR creates a new section or subcategory and fills it (structure changes are maintainer-only)
-- Coordinated multi-entry self-promotion: multiple related projects from the same organization or author, across one or several PRs
-- Duplicate of existing entry or recently-closed PR
-- Empty or placeholder PR descriptions
-- Placed under an inappropriate category
-- Project is archived or abandoned (no commits in 12+ months)
-- No documentation or unclear use case
-- Repository less than 1 month old
+- It creates a new section or subcategory and fills it (structure changes are maintainer-only)
+- It is coordinated multi-entry self-promotion: multiple related projects from the same organization or author, across one or several PRs
+- It duplicates an existing entry or a recently closed PR
+- The project is placed under an inappropriate category
+- The project is archived or abandoned (no commits in 12+ months)
+- The project has no documentation or an unclear use case
+- The repository is less than 1 month old
 
 ### Changing the Structure
 
