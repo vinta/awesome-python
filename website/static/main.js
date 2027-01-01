@@ -423,6 +423,7 @@ searchInput.addEventListener("compositionstart", cancelPendingSearch);
 searchInput.addEventListener("compositionend", scheduleFilters);
 
 document.addEventListener("keydown", function (e) {
+  if (e.isComposing) return;
   if (
     e.key === "/" &&
     !["INPUT", "TEXTAREA", "SELECT"].includes(
