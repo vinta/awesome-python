@@ -74,7 +74,6 @@
   --cta-bg: oklch(94% 0.025 72);
   --sponsor-bg: oklch(91% 0.04 68);
 
-  --text-2xs: 0.75rem;
   --text-xs: 0.8rem;
   --text-sm: 0.95rem;
   --text-base: 1rem;
@@ -860,6 +859,7 @@ kbd {
 }
 
 .table {
+  --table-gutter: max(var(--shell-pad), calc(50vw - (var(--shell-max) / 2) + var(--shell-pad)));
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
@@ -873,12 +873,12 @@ kbd {
 
 .table thead th:first-child,
 .table tbody td:first-child {
-  padding-left: max(var(--shell-pad), calc(50vw - (var(--shell-max) / 2) + var(--shell-pad)));
+  padding-left: var(--table-gutter);
 }
 
 .table thead th:last-child,
 .table tbody td:last-child {
-  padding-right: max(var(--shell-pad), calc(50vw - (var(--shell-max) / 2) + var(--shell-pad)));
+  padding-right: var(--table-gutter);
 }
 
 .table thead th {
@@ -938,7 +938,7 @@ kbd {
 .group-row th {
   padding-top: 2.25rem;
   padding-bottom: 0.85rem;
-  padding-inline: max(var(--shell-pad), calc(50vw - (var(--shell-max) / 2) + var(--shell-pad)));
+  padding-inline: var(--table-gutter);
   text-align: left;
   border-bottom: 1px solid var(--line-strong);
   background: var(--bg-paper);
@@ -1255,7 +1255,7 @@ th[data-sort][aria-sort="ascending"]::after {
   background: var(--accent-soft);
   color: var(--accent-deep);
   padding: 0.14rem 0.4rem;
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -1956,8 +1956,13 @@ th[data-sort][aria-sort="ascending"]::after {
   }
 }
 
-/* Every tag fits beside the other columns only from the full shell width up */
-@media (min-width: 84rem) and (pointer: fine) {
+/* Wider than the shell, so every tag fits beside the other columns even at a 14px minimum font size.
+   At 90rem the row numbers hang outside the shell and the names line up with its edge. */
+@media (min-width: 85rem) and (pointer: fine) {
+  .table-home {
+    --table-gutter: max(1.5rem, calc(50vw - 45rem));
+  }
+
   .table-home thead th,
   .table-home tbody td {
     padding-inline: 0.4rem;
@@ -1975,9 +1980,8 @@ th[data-sort][aria-sort="ascending"]::after {
 }
 
 /* Otherwise the tags get their own line under the name */
-@media (min-width: 681px) and (width < 84rem), (min-width: 681px) and (pointer: coarse) {
+@media (min-width: 681px) and (width < 85rem), (min-width: 681px) and (pointer: coarse) {
   .table-home {
-    --table-gutter: max(var(--shell-pad), calc(50vw - (var(--shell-max) / 2) + var(--shell-pad)));
     --cell-pad: 0.9rem;
     --tag-line: 2.7rem;
   }
@@ -2011,7 +2015,7 @@ th[data-sort][aria-sort="ascending"]::after {
 
   .table-home .tag {
     padding-inline: 0.4rem;
-    font-size: var(--text-2xs);
+    font-size: var(--text-xs);
   }
 
   .table-home .tag-group {
@@ -2028,6 +2032,13 @@ th[data-sort][aria-sort="ascending"]::after {
 @media (min-width: 681px) and (max-width: 960px), (min-width: 681px) and (pointer: coarse) {
   .table-home {
     --tag-line: 3.2rem;
+  }
+}
+
+/* Indented under the name, the longest tag line would run off-screen here */
+@media (min-width: 681px) and (width < 48rem) {
+  .table-home .tags {
+    left: var(--table-gutter);
   }
 }
 
