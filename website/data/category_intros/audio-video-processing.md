@@ -33,7 +33,7 @@ Pick MoviePy to [automate video editing](https://zulko.github.io/moviepy/getting
 
 ### Mutagen
 
-Pick Mutagen to write tags, through [an API that is roughly the same across tag formats](https://mutagen.readthedocs.io/en/latest/#why-mutagen), from MP3's ID3 to FLAC, MP4, and Ogg. [Open a file](https://mutagen.readthedocs.io/en/latest/user/gettingstarted.html) with `mutagen.File()`, which guesses its format, or with a format class like `FLAC`, set a key like `audio["title"]`, and call `audio.save()`.
+Pick Mutagen to write tags, through [an API that is roughly the same across tag formats](https://mutagen.readthedocs.io/en/latest/#why-mutagen), from MP3's ID3 to FLAC, MP4, and Ogg. [Open a file](https://mutagen.readthedocs.io/en/latest/user/gettingstarted.html) with `mutagen.File(path, easy=True)`, which guesses its format, or with a format class like `FLAC`, set a key like `audio["title"]`, and call `audio.save()`. Without [`easy=True`](https://mutagen.readthedocs.io/en/latest/api/base.html#mutagen.File), MP3 and MP4 files need their format's own keys.
 
 ### tinytag
 
