@@ -205,6 +205,19 @@ def test_search_waits_for_composition_to_end(page: Page, base_url: str) -> None:
     assert rows.locator(".col-name a").all_inner_texts() == ["django"]
 
 
+def test_escape_during_composition_keeps_search(page: Page) -> None:
+    page.goto("/")
+    search = page.locator(".search")
+    search.fill("django")
+    search.dispatch_event("keydown", {"key": "Escape", "isComposing": True})
+    expect(search).to_have_value("django")
+    expect(search).to_be_focused()
+
+    search.press("Escape")
+    expect(search).to_have_value("")
+    expect(search).not_to_be_focused()
+
+
 def test_topbar_brand_resets_the_homepage(page: Page, base_url: str) -> None:
     page.goto("/?q=widget")
     page.get_by_role("navigation", name="Site").get_by_role("link", name="Awesome Python").click()
