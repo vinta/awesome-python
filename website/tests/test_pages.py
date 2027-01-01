@@ -267,7 +267,7 @@ def test_opening_a_row_keeps_column_widths(page: Page, path: str) -> None:
     ("column", "names"),
     [
         ("Last Commit", ["fresh", "stale", "ancient", "undated"]),
-        ("GitHub Stars", ["undated", "stale", "fresh", "ancient"]),
+        ("Stars", ["undated", "stale", "fresh", "ancient"]),
         ("PyPI Downloads", ["fresh", "undated", "stale", "ancient"]),
     ],
 )
@@ -309,14 +309,31 @@ def test_back_to_top_shows_while_the_table_header_is_stuck(page: Page) -> None:
     expect(button).to_be_hidden()
 
 
-@pytest.mark.parametrize("width", [700, 1000, 1280])
-def test_long_tags_wrap_without_covering_each_other(page: Page, width: int) -> None:
+@pytest.mark.parametrize("width", [700, 1000, 1280, 1440])
+def test_homepage_tags_stay_on_one_line(page: Page, width: int) -> None:
     page.set_viewport_size({"width": width, "height": 800})
+    page.goto("/")
+    assert page.locator("tr.row").evaluate_all("rows => new Set(rows.map(row => row.offsetHeight)).size") == 1
+    row = page.locator("tr.row", has_text="langgraph")
+    row.scroll_into_view_if_needed()
+    tags = row.locator(".tag")
+    expect(tags).to_have_count(3)
+    for tag in tags.all():
+        expect(tag).to_be_in_viewport(ratio=1)
+    assert tags.evaluate_all("tags => new Set(tags.map(tag => tag.offsetTop)).size") == 1
+    # A cell taken out of the row shifts the arrows away from their header
+    left = "cell => cell.getBoundingClientRect().left"
+    assert row.locator(".col-arrow").evaluate(left) == page.locator("thead .col-arrow").evaluate(left)
+
+
+def test_long_tags_wrap_without_covering_each_other(page: Page) -> None:
+    page.set_viewport_size({"width": 1440, "height": 800})
     page.goto("/")
     row = page.locator("tr.row", has_text="langgraph")
     row.scroll_into_view_if_needed()
     expect(row.locator(".arrow")).to_be_in_viewport(ratio=1)
     tags = row.locator(".tag:visible")
+    tags.first.evaluate("tag => tag.textContent = tag.textContent.repeat(3)")
     assert tags.evaluate_all("tags => new Set(tags.map(tag => tag.offsetTop)).size") > 1
     for tag in tags.all():
         height = tag.evaluate("tag => tag.offsetHeight")

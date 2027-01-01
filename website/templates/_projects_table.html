@@ -1,4 +1,4 @@
-{% macro projects_table(count, scope, editorial=false) %}
+{% macro projects_table(count, scope, editorial=false, home=false) %}
   <div class="controls section-shell" data-nosnippet>
     <h2 class="sr-only">Search and filter</h2>
     <div class="search-wrap">
@@ -34,7 +34,7 @@
     role="region"
     aria-label="Projects table"
   >
-    <table class="table"{% if editorial %} data-default-sort="editorial"{% endif %}>
+    <table class="table{% if home %} table-home{% endif %}"{% if editorial %} data-default-sort="editorial"{% endif %}>
       <thead>
         <tr>
           <th class="col-num"><span class="sr-only">Row number</span></th>
@@ -45,7 +45,7 @@
             <button type="button" class="sort-btn" title="PyPI downloads, last 30 days">PyPI Downloads</button>
           </th>
           <th class="col-stars" data-sort="stars">
-            <button type="button" class="sort-btn">GitHub Stars</button>
+            <button type="button" class="sort-btn">Stars</button>
           </th>
           <th class="col-commit" data-sort="commit-time">
             <button type="button" class="sort-btn">Last Commit</button>

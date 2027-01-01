@@ -74,6 +74,7 @@
   --cta-bg: oklch(94% 0.025 72);
   --sponsor-bg: oklch(91% 0.04 68);
 
+  --text-2xs: 0.75rem;
   --text-xs: 0.8rem;
   --text-sm: 0.95rem;
   --text-base: 1rem;
@@ -1223,7 +1224,7 @@ th[data-sort][aria-sort="ascending"]::after {
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 0.4rem;
+  gap: 0.25rem;
 }
 
 .tag {
@@ -1232,10 +1233,9 @@ th[data-sort][aria-sort="ascending"]::after {
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent-deep);
-  padding: 0.14rem 0.48rem;
-  font-size: var(--text-xs);
+  padding: 0.14rem 0.4rem;
+  font-size: var(--text-2xs);
   font-weight: 700;
-  letter-spacing: 0.02em;
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -1932,6 +1932,81 @@ th[data-sort][aria-sort="ascending"]::after {
   .col-arrow {
     width: 1.8rem;
     text-align: right;
+  }
+}
+
+/* Every tag fits beside the other columns only from the full shell width up */
+@media (min-width: 84rem) and (pointer: fine) {
+  .table-home thead th,
+  .table-home tbody td {
+    padding-inline: 0.4rem;
+  }
+
+  .table-home .col-downloads,
+  .table-home .col-stars,
+  .table-home .col-commit {
+    width: auto;
+  }
+
+  .table-home .col-commit {
+    padding-left: 0.8rem;
+  }
+}
+
+/* Otherwise the tags get their own line under the name */
+@media (min-width: 681px) and (width < 84rem), (min-width: 681px) and (pointer: coarse) {
+  .table-home {
+    --table-gutter: max(var(--shell-pad), calc(50vw - (var(--shell-max) / 2) + var(--shell-pad)));
+    --cell-pad: 0.9rem;
+    --tag-line: 2.7rem;
+  }
+
+  .table-home .col-num {
+    width: calc(var(--table-gutter) + 3.5rem);
+  }
+
+  .table-home .row {
+    position: relative;
+  }
+
+  .table-home .row[aria-expanded] > td {
+    padding-top: 0.75rem;
+    padding-bottom: var(--tag-line);
+  }
+
+  /* The empty cell stays in the row: taking it out would shift the arrow column */
+  .table-home thead .col-cat,
+  .table-home tbody .col-cat {
+    padding-inline: 0;
+    font-size: 0;
+  }
+
+  .table-home .tags {
+    position: absolute;
+    bottom: 0.75rem;
+    left: calc(var(--table-gutter) + 3.5rem + var(--cell-pad));
+    flex-wrap: nowrap;
+  }
+
+  .table-home .tag {
+    padding-inline: 0.4rem;
+    font-size: var(--text-2xs);
+  }
+
+  .table-home .tag-group {
+    display: block;
+  }
+}
+
+@media (min-width: 681px) and (max-width: 1080px) {
+  .table-home {
+    --cell-pad: 0.55rem;
+  }
+}
+
+@media (min-width: 681px) and (max-width: 960px), (min-width: 681px) and (pointer: coarse) {
+  .table-home {
+    --tag-line: 3.2rem;
   }
 }
 

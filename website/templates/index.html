@@ -60,7 +60,7 @@
     </p>
   </div>
 
-  {% call projects_table(entries | length, "across " ~ total_categories ~ " categories") %}
+  {% call projects_table(entries | length, "across " ~ total_categories ~ " categories", home=true) %}
         {% for entry in entries %}
         {{ entry_rows(entry, loop.index, home=true) }}
         {% endfor %}
