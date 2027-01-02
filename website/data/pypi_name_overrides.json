@@ -16,6 +16,7 @@
   "django-rest-framework": { "package": "djangorestframework", "reason": "django-rest-framework is a dead alias package" },
   "django-rules": { "package": "rules", "reason": "PyPI django-rules is an abandoned unrelated fork; dfunckt's project publishes as rules" },
   "fasthtml": { "package": "python-fasthtml", "reason": null },
+  "freefall": { "package": null, "reason": "distributed as a desktop app via GitHub releases; PyPI freefall is an unrelated falling-object simulator" },
   "geodjango": { "package": null, "reason": "part of Django (django.contrib.gis), not a package" },
   "google-cloud-python": { "package": null, "reason": "monorepo umbrella; ships as many google-cloud-* packages", "badge": "Multiple on PyPI" },
   "graphify": { "package": "graphifyy", "reason": null },

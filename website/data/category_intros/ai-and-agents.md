@@ -8,6 +8,7 @@ How to choose:
 - MCP servers: fastmcp, or mcp for protocol-level control
 - Running AI-written code without a container: pydantic-monty
 - A personal agent that learns from use: hermes-agent, or AstrBot for a chatbot across chat apps
+- A voice agent that controls your Mac: freefall
 - Tuning prompts against a metric: dspy
 - Agent data: instructor for structured output, llama-index for RAG, mem0 for long-term memory
 - Pretrained models: transformers, or sentence-transformers for embeddings and reranking
