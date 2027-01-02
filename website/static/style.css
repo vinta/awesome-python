@@ -932,6 +932,12 @@ kbd {
 
 .row {
   cursor: pointer;
+}
+
+/* Keep keyboard focus and fragment targets below the sticky table header. */
+.row,
+.group-row h2,
+.table tbody a {
   scroll-margin-top: 4.5rem;
 }
 
@@ -952,7 +958,6 @@ kbd {
   font-size: var(--display-sm);
   font-weight: 600;
   line-height: 1;
-  scroll-margin-top: 4.5rem;
 }
 
 .group-row h2 a {
