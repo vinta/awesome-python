@@ -822,6 +822,7 @@ def build(repo_root: Path) -> None:
         parent_category: ParsedSection | None = None,
         group_categories: Sequence[ParsedSection] | None = None,
         entry_groups: Sequence[EntryGroup] = (),
+        default_sort: str = "",
     ) -> None:
         category_url = public_url(path)
         parent_name = parent_category["name"] if parent_category else None
@@ -850,6 +851,7 @@ def build(repo_root: Path) -> None:
             related_html=", ".join(CATEGORY_LINK_RE.findall(description_html)),
             entries=entries,
             entry_groups=entry_groups,
+            default_sort=default_sort or ("editorial" if entry_groups else ""),
             category_urls=category_urls,
             current_path=path,
             parent_category=parent_category,
@@ -887,6 +889,7 @@ def build(repo_root: Path) -> None:
             BUILTIN_FILTER,
             path=category_path(BUILTIN_SLUG),
             entries=builtin_entries,
+            default_sort="name",
         )
 
     use_cases = [(category, group) for category in categories for group in section_groups[category["name"]] if group["name"]]

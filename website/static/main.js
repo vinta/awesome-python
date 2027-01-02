@@ -1,9 +1,11 @@
 const table = document.querySelector(".table");
-// Category pages list rows in editorial (README) order until a column is sorted
+// Editorial category pages start in README order; /categories/built-in/ starts by name
 const defaultSort =
   table.dataset.defaultSort === "editorial"
     ? { col: "editorial", order: "asc" }
-    : { col: "downloads", order: "desc" };
+    : table.dataset.defaultSort === "name"
+      ? { col: "name", order: "asc" }
+      : { col: "downloads", order: "desc" };
 let activeSort = defaultSort;
 const searchInput = document.querySelector(".search");
 // The full placeholder is cut off on phones

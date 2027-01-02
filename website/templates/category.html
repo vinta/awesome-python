@@ -71,7 +71,7 @@
     </p>
   </div>
 
-  {% call projects_table(entries | length, "in " ~ category_name, entry_groups) %}
+  {% call projects_table(entries | length, "in " ~ category_name, default_sort=default_sort) %}
         {% if entry_groups %}
         {% set row = namespace(index=0) %}
         {% for group in entry_groups %}

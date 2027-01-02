@@ -77,6 +77,11 @@ README = textwrap.dedent("""\
     - [fresh](https://github.com/example/fresh) - Has a day-old commit.
     - [ancient](https://github.com/example/ancient) - Has a two-year-old commit.
 
+    ### Formats
+
+    - [zlib](https://docs.python.org/3/library/zlib.html) - Compresses data.
+    - [csv](https://docs.python.org/3/library/csv.html) - Reads tables.
+
     ## Contributing
 
     Help!
@@ -555,3 +560,35 @@ class TestGroupHeading:
         page.go_back()
         expect(heading).to_be_in_viewport()
         expect(page.locator(".search")).to_have_value("mocker")
+
+
+def test_builtin_page_defaults_to_name_sort_and_reverses_on_first_click(page: Page) -> None:
+    page.goto("/categories/built-in/")
+    names = page.locator("tr.row .col-name a")
+    name_header = page.locator("th.col-name")
+    downloads_header = page.locator("th.col-downloads")
+
+    assert names.all_inner_texts() == ["csv", "zlib"]
+    expect(name_header).to_have_attribute("aria-sort", "ascending")
+    assert downloads_header.get_attribute("aria-sort") is None
+
+    # First click reverses A-Z to Z-A rather than re-sorting ascending.
+    page.get_by_role("button", name="Project Name").click()
+    assert names.all_inner_texts() == ["zlib", "csv"]
+    expect(name_header).to_have_attribute("aria-sort", "descending")
+
+    # Second click returns to the default ascending order.
+    page.get_by_role("button", name="Project Name").click()
+    assert names.all_inner_texts() == ["csv", "zlib"]
+    expect(name_header).to_have_attribute("aria-sort", "ascending")
+
+    # Cycling another column restores the default name sort.
+    stars_button = page.get_by_role("button", name="GitHub Stars")
+    stars_button.click()
+    expect(page.locator("th.col-stars")).to_have_attribute("aria-sort", "descending")
+    stars_button.click()
+    expect(page.locator("th.col-stars")).to_have_attribute("aria-sort", "ascending")
+    stars_button.click()
+    expect(name_header).to_have_attribute("aria-sort", "ascending")
+    assert page.locator("th.col-stars").get_attribute("aria-sort") is None
+    assert names.all_inner_texts() == ["csv", "zlib"]
