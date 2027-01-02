@@ -496,6 +496,12 @@ class TestParseRealReadme:
                     bad.append(f"[{entry['name']}] needs a null entry in pypi_name_overrides.json")
         assert bad == [], "Bundled entries the download sweep would query:\n" + "\n".join(bad)
 
+    def test_pypi_name_overrides_match_readme_entries(self):
+        """Every key in pypi_name_overrides.json should correspond to a current README entry."""
+        readme_names = {normalize(entry["name"]) for cat in self.cats for entry in cat["entries"]}
+        stale = sorted(set(load_overrides()) - readme_names)
+        assert stale == [], "Stale entries in pypi_name_overrides.json not present in README.md:\n" + "\n".join(stale)
+
     def test_no_malformed_entry_lines(self):
         """Catch broken links like `- [name(url)`: list items that start with "[" but hold no link."""
         root = SyntaxTreeNode(MarkdownIt("commonmark").parse(self.readme_text))
