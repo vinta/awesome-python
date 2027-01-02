@@ -62,11 +62,9 @@ SPONSORSHIP_DESCRIPTION = "Sponsor Awesome Python from $99 a month. Reach Python
 
 # Category intros name projects as their docs do, README entries by their PyPI name
 PICK_ALIASES = {
-    "Airflow": "apache-airflow",
     "ast-grep": "ast-grep-cli",
     "AWS SDK for pandas": "awswrangler",
     "Beautiful Soup": "beautifulsoup4",
-    "Cacheops": "django-cacheops",
     "Chroma": "chromadb",
     "Colour": "colour-science",
     "Coverage.py": "coverage",
@@ -74,7 +72,6 @@ PICK_ALIASES = {
     "Django ORM": "django.db.models",
     "Faiss": "faiss-cpu",
     "gRPC": "grpcio",
-    "Google Cloud client libraries": "google-cloud-python",
     "Grappelli": "django-grappelli",
     "Hydra": "hydra-core",
     "Ibis": "ibis-framework",
