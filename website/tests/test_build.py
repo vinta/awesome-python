@@ -778,6 +778,21 @@ class TestBuild:
         assert 'id="hero-category-heading">Browse by category</h2>' in html
         assert 'class="hero-category-link" href="/categories/ai-and-agents/"' in html
 
+    def test_every_how_to_choose_situation_links_to_an_entry(self, tmp_path):
+        repo_root = Path(__file__).parents[2]
+        shutil.copytree(repo_root / "website" / "data" / "category_intros", tmp_path / "website" / "data" / "category_intros")
+        site = self._build(tmp_path, (repo_root / "README.md").read_text(encoding="utf-8"))
+
+        situations = []
+        for page in sorted((site / "categories").rglob("index.html")):
+            _, _, rest = page.read_text(encoding="utf-8").partition("<p>How to choose:</p>\n<ul>")
+            for item in re.findall(r"<li>(.*?)</li>", rest.partition("</ul>")[0]):
+                situations += [(page.parent.name, situation) for situation in re.split(r"; (?=[^;]*: )", unescape(item))]
+
+        assert situations
+        unlinked = [f"{page}: {situation}" for page, situation in situations if 'href="#entry-' not in situation]
+        assert unlinked == [], "Picks that link to no entry (the name may need an alias in PICK_ALIASES):\n" + "\n".join(unlinked)
+
     def test_index_contains_homepage_json_ld(self, tmp_path):
         readme = (Path(__file__).parents[2] / "README.md").read_text(encoding="utf-8")
         site = self._build(tmp_path, readme)
