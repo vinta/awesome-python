@@ -121,6 +121,10 @@ function filterProjects(query) {
   const fallback = words.slice();
   if (/^python\s/i.test(query)) fallback.shift();
   if (librarySuffix && fallback.length > 1) fallback.pop();
+  // A trailing language qualifier can leave just one project name.
+  if (fallback.length === 2 && fallback[1] === "python" && /\spython\b/i.test(query)) {
+    fallback.pop();
+  }
   if (fallback.length < words.length) {
     const fallbackCount = filterRows([fallback.join(" ")]);
     if (fallbackCount) return fallbackCount;
