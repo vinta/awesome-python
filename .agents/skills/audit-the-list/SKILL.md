@@ -25,6 +25,7 @@ Skip this search when the run only judges named proposals. Otherwise do it first
 - the official Python docs, and the docs of the frameworks and services the job involves
 - the listed entries' own docs, for successors and comparison pages
 - recent write-ups and discussions by people who use the tools
+- the "You might also like" list on a listed entry's Trendshift page, as a lead and never as evidence, since it picks similar repos in any language. Open <https://trendshift.io> in a browser and search for `{owner}/{repo}`: page URLs use numeric IDs, and its `robots.txt` disallows `/api/`.
 
 An unlisted tool that does the job and could hold a slot becomes a `candidate` row whose `source` is the page that named it (row kinds are the `preview-verdicts` skill's). A common job in the section that no use case covers becomes a `structure` row seeded `park`, unless the maintainer already declined that use case (`git log -i --grep=<topic>`).
 
