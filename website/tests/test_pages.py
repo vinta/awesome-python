@@ -292,6 +292,19 @@ def test_enter_on_link_in_row_follows_link(page: Page, base_url: str) -> None:
     expect(page).to_have_url(f"{base_url}/categories/web-scraping/")
 
 
+def test_tabbing_back_to_project_link_clears_sticky_header(page: Page) -> None:
+    page.goto("/")
+    row = page.locator("tr.row").nth(20)
+    project = row.locator(".col-name a")
+    row.locator(".tag").first.focus()
+    # With the project just behind the sticky header, Shift+Tab must scroll it into view.
+    project.evaluate("link => window.scrollBy(0, link.getBoundingClientRect().top - 10)")
+    page.keyboard.press("Shift+Tab")
+    expect(project).to_be_focused()
+    header_bottom = page.locator("thead th").first.evaluate("th => th.getBoundingClientRect().bottom")
+    assert project.evaluate("link => link.getBoundingClientRect().top") >= header_bottom
+
+
 def test_back_to_top_shows_while_the_table_header_is_stuck(page: Page) -> None:
     page.set_viewport_size({"width": 1280, "height": 400})
     page.goto("/categories/widgets/")
