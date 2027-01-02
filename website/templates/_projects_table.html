@@ -1,4 +1,4 @@
-{% macro projects_table(count, scope, editorial=false, home=false) %}
+{% macro projects_table(count, scope, default_sort="", home=false) %}
   <div class="controls section-shell" data-nosnippet>
     <h2 class="sr-only">Search and filter</h2>
     <div class="search-wrap">
@@ -34,7 +34,7 @@
     role="region"
     aria-label="Projects table"
   >
-    <table class="table{% if home %} table-home{% endif %}"{% if editorial %} data-default-sort="editorial"{% endif %}>
+    <table class="table{% if home %} table-home{% endif %}"{% if default_sort %} data-default-sort="{{ default_sort }}"{% endif %}>
       <thead>
         <tr>
           <th class="col-num"><span class="sr-only">Row number</span></th>

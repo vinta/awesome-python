@@ -1402,8 +1402,40 @@ class TestBuild:
         assert subcategory_html.index(">w2</a") < subcategory_html.index(">w1</a")
 
         builtin_html = (site / "built-in" / "index.html").read_text(encoding="utf-8")
-        assert "data-default-sort" not in builtin_html
+        assert 'data-default-sort="name"' in builtin_html
         assert "group-row" not in builtin_html
+
+    def test_builtin_page_renders_alphabetically_with_name_default_sort(self, tmp_path):
+        readme = textwrap.dedent("""\
+            # T
+
+            ## Projects
+
+            **Tools**
+
+            ### Formats
+
+            - [zlib](https://docs.python.org/3/library/zlib.html) - Compresses data.
+            - [asyncio](https://docs.python.org/3/library/asyncio.html) - Async I/O.
+            - [pathlib](https://docs.python.org/3/library/pathlib.html) - Paths.
+
+            # Contributing
+
+            Done.
+        """)
+        (tmp_path / "README.md").write_text(readme, encoding="utf-8")
+        data_dir = tmp_path / "website" / "data"
+        data_dir.mkdir(parents=True)
+        (data_dir / "github_stars.json").write_text(json.dumps({"python/cpython": {"stars": 65000, "owner": "python"}}), encoding="utf-8")
+        (data_dir / "pypi_downloads.tsv").write_text("name\tpackage\tdownloads\tfetched_at\nasyncio\tasyncio\t26305454\t2026-08-16\n", encoding="utf-8")
+        build(tmp_path)
+
+        site = tmp_path / "website" / "output"
+        index_html = (site / "index.html").read_text(encoding="utf-8")
+        builtin_html = (site / "categories" / "built-in" / "index.html").read_text(encoding="utf-8")
+        assert "data-default-sort" not in index_html
+        assert '<table class="table" data-default-sort="name">' in builtin_html
+        assert project_row_names(builtin_html) == ["asyncio", "pathlib", "zlib"]
 
     def test_group_page_groups_rows_by_section_with_links(self, tmp_path):
         readme = textwrap.dedent("""\
